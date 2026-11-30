@@ -119,3 +119,16 @@ test('--write-original keeps reviewed lines this render does not print; --prune 
     assert.equal(r.status, 1); assert.match(r.stderr, /renderedOnly lists a line that is not a reviewed original sentence/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+// the self-pay statement (a companion only, never a batch type): its stock and its template are judged like every
+// layout's
+test('verify-stock-sources judges the self-pay statement\'s stock and template', () => {
+  const lifted = 'Your plan paid this claim under the terms of your evidence of coverage document.';
+  let dir = scratchCopy();
+  const sp = path.join(dir, 'data/self-pay-statement/stock-content.json'); const st = JSON.parse(fs.readFileSync(sp, 'utf-8'));
+  st.labels.intro = lifted; fs.writeFileSync(sp, JSON.stringify(st));
+  let r = run(dir); assert.equal(r.status, 1, 'self-pay stock not checked'); assert.match(r.stderr, /self-pay-statement/); fs.rmSync(dir, { recursive: true, force: true });
+  dir = scratchCopy();
+  fs.appendFileSync(path.join(dir, 'templates/self-pay-statement/statement.html'), `\n<p>${lifted}</p>\n`);
+  r = run(dir); assert.equal(r.status, 1, 'self-pay template not checked'); fs.rmSync(dir, { recursive: true, force: true });
+});

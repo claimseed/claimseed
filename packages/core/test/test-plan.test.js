@@ -44,7 +44,7 @@ const cli = (root, ...args) => spawnSync(process.execPath, [path.join(root, 'pac
 const item = (file, seconds, ws = 'core') => ({ ws, file, render: 0, degraded: 0, single: 0, seconds });
 
 test('the plan\'s constants are the reviewed ones', () => {
-  assert.deepEqual({ ...P.CAPS }, { render: 600, degraded: 100 });
+  assert.equal(P.CAPS, undefined, 'no total is capped: the shards bound the time');
   assert.deepEqual([P.SHARD_SECONDS, P.PART_SECONDS, P.MAX_JOBS, P.DOC_SECONDS, P.JOB_TIMEOUT_MINUTES], [600, 600, 12, 5, 20]);
   assert.deepEqual({ ...P.DRIFT }, { factor: 1.5, plus: 10 });
   assert.equal(deadlineOf(1), 120); assert.equal(deadlineOf(100), 400); assert.equal(deadlineOf(500), 900, 'never past 1.5 shards');
@@ -88,7 +88,7 @@ test('i/n is whole numbers with 1 <= i <= n, and parts take every document exact
   assert.throws(() => P.partCount(0, 5)); assert.throws(() => P.partCount(5000, 5000), /more than 12 parts/);
 });
 
-test('the budget must name exactly the test files on disk, with whole counts, within the caps', () => {
+test('the budget must name exactly the test files on disk, with whole counts', () => {
   const good = scratchRepo({ core: { 'a.test.js': {}, 'b.test.js': { seconds: 3 } }, mcp: { 'c.test.js': {} } });
   try {
     const r = P.loadItems(good); assert.deepEqual(r.problems, []); assert.deepEqual(r.items.map((x) => `${x.ws}/${x.file}`), ['core/a.test.js', 'core/b.test.js', 'mcp/c.test.js']);
@@ -100,8 +100,6 @@ test('the budget must name exactly the test files on disk, with whole counts, wi
     plant((b) => { b.files['a.test.js'].render = -1; }, /needs whole/, 'a negative count');
     plant((b) => { b.files['a.test.js'].seconds = 0; }, /needs whole/, 'zero seconds');
     plant((b) => { b.files['a.test.js'].extra = 1; }, /needs whole/, 'an unknown key');
-    plant((b) => { b.files['a.test.js'].render = P.CAPS.render + 1; }, /render: \d+ recorded, over the cap of 600/, 'renders over the cap');
-    plant((b) => { b.files['a.test.js'].degraded = P.CAPS.degraded + 1; }, /degraded: \d+ recorded, over the cap of 100/, 'degraded copies over the cap');
     plant((b) => { b.files['a.test.js'].seconds = P.SHARD_SECONDS + 1; }, /over a shard's 600 s; split it/, 'a file over a shard');
     plant((b) => { b.reference = 'another machine'; }, /different reference machines/, 'two references');
     for (const stray of ['packages/core/test/sub/x.test.js', 'packages/core/x.test.js', 'packages/mcp/test/y.test.mjs']) {

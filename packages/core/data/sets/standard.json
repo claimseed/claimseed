@@ -1,5 +1,5 @@
 {
- "note": "The published set 'standard' (0.8.0), with the commercial EOB: every document fixed here, so batch --set standard and the salt in its answer keys remake the same set. Each type's scenarios take seeds set-1 to set-N; on a type with layout variants, seeds rotate through base, then its ids in order; every degradeEvery-th seed is a degraded copy, the presets in turn; the 835 goes beside each document of a type that has one. statements.every: a provider's statement goes beside each ppo-eob, hmo-eob or commercial-eob whose seed number is a multiple of every, or that is a degraded copy (it takes the same preset). Its variant (planted error, decoy, both or none) is set by the salt under quotas and recorded in both answer keys of the pair, the statement's own and the EOB's (pair.variant), not in the PDFs. floors: minimum counts the set must reach, checked before rendering. Seed number alone sets preset and statement, and the layout of every type but commercial-eob, alike for every scenario, so they say nothing about it. A commercial-eob's insurer, and with it its layout, is drawn for each document from its own seed and scenario under the insurer floor, so its seed number does not tell its layout.",
+ "note": "The published set 'standard' (0.9.0), with the five notice types: every document fixed here, so batch --set standard and the salt in its answer keys remake the same set. Each type's scenarios take seeds set-1 to set-N; on a type with layout variants, seeds rotate through base, then its ids in order; every degradeEvery-th seed is a degraded copy, the presets in turn; the 835 goes beside each document of a type that has one. The notice types take no layout variant and no 835. statements.every: a provider's statement goes beside each ppo-eob, hmo-eob or commercial-eob whose seed number is a multiple of every, or that is a degraded copy (it takes the same preset). Its variant (planted error, decoy, both or none) is set by the salt under quotas and recorded in both answer keys of the pair, the statement's own and the EOB's (pair.variant), not in the PDFs. A notice whose scenario has a companion is written with its companion, each with its own answer key, and pairs.jsonl lists them; a degraded copy of such a notice comes with a degraded copy of its companion, with the same preset. floors: minimum counts the set must reach, checked before rendering: each error kind and each decoy at least 20 times, for every type, the notices included. Seed number alone sets preset, statement and layout variant, alike for every scenario, so they say nothing about it. A commercial-eob's insurer, and with it its layout, is drawn for each document from its own seed and scenario under the insurer floor, so its seed number does not tell its layout.",
  "name": "standard",
  "canaryGuid": "9a5d897f-77b4-496a-b5a4-2bf22a3a4995",
  "seedPrefix": "set",
@@ -23,6 +23,26 @@
   {
    "type": "commercial-eob",
    "seeds": 32
+  },
+  {
+   "type": "commercial-denial",
+   "seeds": 20
+  },
+  {
+   "type": "ma-denial",
+   "seeds": 20
+  },
+  {
+   "type": "abn",
+   "seeds": 20
+  },
+  {
+   "type": "gfe",
+   "seeds": 20
+  },
+  {
+   "type": "part-d-eob",
+   "seeds": 20
   }
  ],
  "degradeEvery": 5,

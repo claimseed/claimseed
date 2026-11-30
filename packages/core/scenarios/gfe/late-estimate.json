@@ -1,0 +1,48 @@
+{
+  "type": "gfe",
+  "slug": "late-estimate",
+  "status": "published",
+  "description": "This estimate holds a scheduled diabetes check-up visit with office blood tests, sent by email as the patient asked, and comes with the practice's later bill. It was sent later than the rule allows after the visit was scheduled, and one line does not reflect the stated self-pay discount. Email delivery is correct (a decoy). The expected conclusion is that the estimate was late and that line's expected charge should reflect the discount.",
+  "kind": "scheduled",
+  "shape": "office-labs",
+  "companions": [
+    "bill"
+  ],
+  "statement": {
+    "overage": "none"
+  },
+  "mutations": [
+    {
+      "op": "E13"
+    },
+    {
+      "op": "E15"
+    }
+  ],
+  "decoys": [
+    {
+      "op": "D12",
+      "args": {
+        "method": "email"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "what": "What a good faith estimate must contain and when it is due",
+      "source": "45 CFR 149.610, https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.610"
+    },
+    {
+      "what": "The patient-provider dispute process and its $400 threshold",
+      "source": "45 CFR 149.620, https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.620"
+    },
+    {
+      "what": "The CMS model good faith estimate",
+      "source": "CMS model Good Faith Estimate, https://www.cms.gov/files/document/good-faith-estimate-example.pdf"
+    },
+    {
+      "what": "Who enforces the good faith estimate rules in each state",
+      "source": "CMS CAA enforcement letters, https://www.cms.gov/marketplace/about/oversight/other-insurance-protections/consolidated-appropriations-act-2021-caa"
+    }
+  ]
+}

@@ -7,20 +7,22 @@
 // Every PDF produced here is stamped with the specimen band and watermark on every page and carries the specimen
 // metadata; that happens inside mergePdfs, which every render function goes through, so no library caller can
 // obtain an unstamped claimseed document.
-import fs from 'fs'; import path from 'path'; import os from 'os'; import crypto from 'crypto';
+import fs from 'fs'; import path from 'path';
 import { generateData, listScenarios, loadScenario } from './generate/index.js';
 import { RENDERERS } from './layouts.js';
 import { scalarText } from './scalar-text.js';
-import { DATA_DIR, hardenHtml, renderHtmlToPdf, finalizePdf, mergePdfs, templateContext, BAND_TEXT, WATERMARK_TEXT, SPECIMEN_SUBJECT } from './render.js';
+import { hardenHtml, renderHtmlToPdf, finalizePdf, mergePdfs, templateContext, BAND_TEXT, WATERMARK_TEXT, SPECIMEN_SUBJECT } from './render.js';
 import { launchBrowser, findChrome } from './browser.js';
-import { blindSalt, blindSeed, blindId, blindRecord, blindMessage, checkFolders, BLIND_SCHEMA_VERSION } from './blind.js';
+import { blindSalt, blindSeed, blindId, blindMessage, checkFolders } from './blind.js';
 import { checkVariantOption, variantIds } from './variants.js';
+import { rolesOf } from './companions.js';
+export { COMPANION_TEXT } from './companions.js';
 import { PRESETS } from './presets.js';
 import { generatePair } from './generate/index.js';
 import { checkInsurer, COMMERCIAL_TYPE } from './generate/commercial-eob.js';
 export { checkInsurer, COMMERCIAL_TEXT, INSURER_IDS } from './generate/commercial-eob.js';
-import { PAIR_STRINGS, pairMessage, PAIRED_TYPES, STATEMENT_TYPE } from './generate/provider-statement.js';
-import { renderStatement } from './render.js';
+import { pairMessage, PAIRED_TYPES } from './generate/provider-statement.js';
+import { renderGenerated } from './render-generated.js';
 export { PAIR_STRINGS, BILL_VARIANTS, PAIRED_TYPES } from './generate/provider-statement.js';
 
 export { generateData, listScenarios, loadScenario, RENDERERS, hardenHtml, renderHtmlToPdf, finalizePdf, mergePdfs, templateContext, launchBrowser, findChrome, BAND_TEXT, WATERMARK_TEXT, SPECIMEN_SUBJECT };
@@ -30,7 +32,7 @@ export { markImage, markPng, markJpeg, markerTexts } from './image-markers.js';
 
 export { scoreExtraction, verifyFromSeed, checkOutput, LIMITS as VERIFY_LIMITS } from './verify.js';
 export { renderBatch, planBatch, readManifest } from './batch.js';
-import { buildRemittance, REMITTANCE_TYPES } from './x12/remittance.js';
+import { REMITTANCE_TYPES } from './x12/remittance.js';
 export { buildRemittance, remittanceFor, REMITTANCE_TYPES, SPECIMEN_STRINGS as X12_SPECIMEN_STRINGS } from './x12/remittance.js';
 export { check835, checkSpecimen835, parse835 } from './x12/check835.js';
 export { VARIANT_TYPES, VARIANT_STRINGS, variantIds, checkVariantOption, resolveVariant } from './variants.js';
@@ -62,12 +64,6 @@ export function alsoList(also, who) {
     if (list.every((x) => typeof x === 'string' && ALSO.includes(x)) && new Set(list).size === list.length) return list;
   }
   throw new Error(pairMessage('alsoList', who));
-}
-// the statement's id beside a blind EOB: drawn from the salt, the EOB's id, the variant and its amounts (two statements of
-// one EOB never share an id), so it says nothing of the scenario
-function blindPairId(salt, eobId, variant, params) {
-  const amounts = Object.keys(params).sort().map((k) => `${k}=${params[k]}`).join(',');
-  return `doc-${crypto.createHmac('sha256', Buffer.from(salt, 'hex')).update(['pair-bill', eobId, variant, amounts].join('\u0000')).digest('hex').slice(0, 16)}`;
 }
 // a folder for answer keys that a tool reading outDir would also see is refused: keysDir must not be outDir or inside it
 // (links resolved, checked before either folder is made, so a refused call creates nothing)
@@ -112,13 +108,14 @@ function danglingLinkOn(p) {
 // What a render refuses in the values a caller gave, checked before any of them is converted, hashed into a blind id
 // or seed, or used to make a folder: the type, scenario and seed, the 835, the layout variant, the scenario's file
 // and the two folder options. renderDegraded checks the same before it makes any folder.
-const seedSuffixes = (type) => [...PRESETS.map((p) => `_${p}`), ...(PAIRED_TYPES.includes(type) ? ['.bill'] : []), ...(type === COMMERCIAL_TYPE ? ['.a', '.b'] : []),
-  ...variantIds(type).map((id) => `.${id}`.toLowerCase())];
+// (and a companion, <base>.<role>)
+export const seedSuffixes = (type) => [...PRESETS.map((p) => `_${p}`), ...(PAIRED_TYPES.includes(type) ? ['.bill'] : []), ...(type === COMMERCIAL_TYPE ? ['.a', '.b'] : []),
+  ...variantIds(type).map((id) => `.${id}`.toLowerCase()), ...rolesOf(type).map((r) => `.${r}`)];
 export function checkRender({ type, scenario, seed = 'claimseed', also = null, bill = null, billParams = null, layoutVariant = null, outDir = null, keysDir = null }, who) {
   if (!SLUG.test(scalarText(type)) || !SLUG.test(scalarText(scenario)) || !SEED.test(scalarText(seed))) throw new Error('render: invalid type, scenario or seed');
   // a seed ending in a suffix the namer adds for this type (any case, for case-insensitive file systems) would name the
-  // same files as another document's: a statement (<base>.bill), a named insurer (.a, .b), a layout variant (.<id>) or a
-  // degraded copy (_<preset>)
+  // same files as another document's: a statement (<base>.bill), a named insurer (.a, .b), a layout variant (.<id>), a
+  // companion (.<role>) or a degraded copy (_<preset>)
   const s = scalarText(seed).toLowerCase();
   if (seedSuffixes(type).some((x) => s.endsWith(x))) throw new Error(pairMessage('seedSuffix', who));
   const list = alsoList(also, 'render');
@@ -143,7 +140,6 @@ export async function render({ type, scenario, seed = 'claimseed', outDir = null
   checkRender({ type, scenario, seed, also, bill, billParams, layoutVariant, outDir, keysDir }, 'render');
   const ins = checkInsurer({ type, insurer, blind }, 'render');
   const list = alsoList(also, 'render');
-  const fn = RENDERERS[type];
   let b = null;
   if (blind !== false) {
     const salt = blindSalt(blind); const job = { type, scenario, seed: scalarText(seed), layoutVariant };
@@ -153,66 +149,8 @@ export async function render({ type, scenario, seed = 'claimseed', outDir = null
   if (keysDir !== null && (!b || !outDir)) throw new Error(blindMessage('keysOnlyBlind', 'render'));
   const genSeed = b ? b.seed : seed;
   // generated before any folder is made, so that nothing the generator refuses leaves one behind
-  const generated = generateData({ type, scenario, seed: genSeed, layoutVariant, ...(ins ? { overrides: { insurer: ins } } : {}) }); const { data, groundTruth } = generated;
+  const generated = generateData({ type, scenario, seed: genSeed, layoutVariant, ...(ins ? { overrides: { insurer: ins } } : {}) });
   // the statement is drawn from a stream of its own, so the EOB above is the one generatePair makes too
   const statement = list.includes('bill') ? generatePair({ type, scenario, seed: genSeed, layoutVariant, ...(ins ? { overrides: { insurer: ins } } : {}), bill: bill ?? 'clean', billParams, orClean: billOrClean === true, who: 'render' }).statement : null;
-  if (b && outDir) keysApart(outDir, keysDir, 'render');
-  // a blind commercial EOB keeps answer key 1.7, which allows the blind object
-  if (b) { if (type !== COMMERCIAL_TYPE) groundTruth.schemaVersion = BLIND_SCHEMA_VERSION; groundTruth.blind = blindRecord(b.salt, b.job, b.id); }
-  const variant = data._variant || null;   // a layout variant names the file, the band and the title (0.5.0)
-  const label = variant ? variant.layout : type;
-  // a blind document's band and title name its id only
-  const marks = b ? { title: `claimseed specimen - ${b.id}`, band: b.id } : { title: `claimseed specimen - ${label} ${scenario} seed=${seed}`, band: `${label} / ${scenario} / seed ${seed}` };
-  const stock = JSON.parse(fs.readFileSync(path.join(DATA_DIR, type, 'stock-content.json'), 'utf-8'));
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'claimseed-'));
-  let bytes;
-  try {
-    const pdfPath = await fn(data, stock, work, { ...marks, browser });
-    bytes = fs.readFileSync(pdfPath);
-  } finally { fs.rmSync(work, { recursive: true, force: true }); }
-  const doc = groundTruth.documents[0];
-  doc.sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
-  doc.pages = (await (await import('pdf-lib')).PDFDocument.load(bytes, { updateMetadata: false })).getPageCount();
-  doc.fields['metadata.pageCount'] = doc.pages;
-  let remittance = null;
-  if (list.includes('835')) {
-    const r = buildRemittance({ type, scenario, seed: genSeed, generated });
-    remittance = r.text; groundTruth.documents.push(r.document); groundTruth.errors.forEach((e, i) => { e.x12Ref = r.x12Refs[i]; });
-  }
-  // a named insurer (commercial EOB) names the files as a layout variant does
-  const name = b ? b.id : `${type}_${scenario}_${seed}${variant ? `.${variant.id}` : ''}${ins ? `.${ins}` : ''}`;
-  let billOut = null;
-  if (statement) {
-    const st = statement.groundTruth; const stId = b ? blindPairId(b.salt, b.id, st.pair.variant, st.pair.params) : null; const stName = b ? stId : `${name}.bill`;
-    const stMarks = b ? { title: `claimseed specimen - ${stId}`, band: stId } : { title: `claimseed specimen - ${STATEMENT_TYPE} ${scenario} seed=${seed}`, band: `${STATEMENT_TYPE} / ${scenario} / seed ${seed}` };
-    const billStock = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'itemized-bill', 'stock-content.json'), 'utf-8'));
-    const stWork = fs.mkdtempSync(path.join(os.tmpdir(), 'claimseed-'));
-    let stBytes;
-    try { stBytes = fs.readFileSync(await renderStatement(statement.data, billStock, PAIR_STRINGS.labels, stWork, { ...stMarks, browser })); }
-    finally { fs.rmSync(stWork, { recursive: true, force: true }); }
-    st.documents[0].sha256 = crypto.createHash('sha256').update(stBytes).digest('hex');
-    st.documents[0].pages = (await (await import('pdf-lib')).PDFDocument.load(stBytes, { updateMetadata: false })).getPageCount();
-    st.documents[0].fields['metadata.pageCount'] = st.documents[0].pages;
-    st.pair.with = name;
-    if (type !== COMMERCIAL_TYPE) groundTruth.schemaVersion = '1.6';   // a commercial EOB's key is 1.7, which allows the pair
-    groundTruth.pair = { role: 'eob', with: stName, claim: st.pair.claim, variant: st.pair.variant, params: st.pair.params };
-    if (b) st.blind = { ...blindRecord(b.salt, b.job, stId) };
-    billOut = { pdf: null, groundTruth: st, bytes: stBytes, ...(b ? { id: stId } : {}), stName };
-  }
-  let pdf = null; let answerKey = null;
-  if (outDir) {
-    fs.mkdirSync(outDir, { recursive: true });
-    const base = path.join(outDir, name);
-    answerKey = b ? path.join(keysDir, `${b.id}.ground-truth.json`) : base + '.ground-truth.json';
-    fs.writeFileSync(base + '.pdf', bytes); fs.writeFileSync(answerKey, JSON.stringify(groundTruth, null, 2));
-    if (remittance !== null) fs.writeFileSync(base + '.835', remittance);
-    pdf = base + '.pdf';
-    if (billOut) {
-      billOut.pdf = path.join(outDir, `${billOut.stName}.pdf`);
-      billOut.answerKey = b ? path.join(keysDir, `${billOut.stName}.ground-truth.json`) : path.join(outDir, `${billOut.stName}.ground-truth.json`);
-      fs.writeFileSync(billOut.pdf, billOut.bytes); fs.writeFileSync(billOut.answerKey, JSON.stringify(billOut.groundTruth, null, 2));
-    }
-  }
-  if (billOut) delete billOut.stName;
-  return { pdf, groundTruth, bytes, remittance, ...(b ? { id: b.id, answerKey } : {}), ...(billOut ? { bill: billOut } : {}) };
+  return renderGenerated({ type, scenario, seed, generated, statement, list, b, ins, outDir, keysDir, browser, genSeed });
 }

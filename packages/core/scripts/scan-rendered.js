@@ -17,14 +17,15 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { findBrands } from './lib/brand-denylist.js';
 import { phoneProblems, mixedScriptWords, REAL_MBI } from './lib/text-rules.js';
 import { luhnCheckDigit } from '../src/generate/identifiers.js';
-import { listScenarios } from '../src/generate/index.js';
+import { listScenarios, loadScenario } from '../src/generate/index.js';
 import { RENDERERS } from '../src/layouts.js';
 import { watermarkRectsPerPage } from './lib/pdf-markers.js';
 import { norm, words, loadPublic, loadOriginal, loadVerifiedSentences, PLAN_NAMES, inlineSelectors, cssOf, textByLayout, pdfWords, assembledLines } from './lib/provenance.js';
 import { generateData, generatePair } from '../src/generate/index.js';
 import { PAIRED_TYPES } from '../src/generate/provider-statement.js';
 import { variantIds } from '../src/variants.js';
-import { blindSeed, blindId } from '../src/blind.js';
+import { blindSeed, blindId, blindCompanionId } from '../src/blind.js';
+import { scenarioRoles } from '../src/companions.js';
 import { scanJobs, CI_SCAN, ciPartCount } from './lib/rendered-plan.js';
 import { parseIndex, partOf, partTooSlow, DOC_SECONDS, DRIFT } from './lib/test-plan.js';
 
@@ -199,15 +200,26 @@ async function scanOne(type, scenario, seed, { id = null, blind = false, bill = 
   // a blind document's values come from the seed drawn from the salt, and its band carries the id alone
   const gen = blind ? blindSeed(SCAN_SALT, job) : seed; const band = blind ? bid : `${layout} ${scenario} seed ${seed}`;
   const data = generateData({ type, scenario, seed: gen }).data, dataAlts = ['-alt', '-alt2', '-alt3'].map((x) => generateData({ type, scenario, seed: gen + x }).data);
+  let tokens = null;   // blind: what the notice's key would give away (its companions are checked for it too)
   if (blind) {
     const keyFile = path.join(keys, `${bid}.ground-truth.json`); const key = JSON.parse(fs.readFileSync(keyFile, 'utf-8'));
     if (key.blind?.id !== bid) problems.push(`${where}: the answer key does not name the blind document's id`);
-    const tokens = leak.tokensOf(key);
+    tokens = leak.tokensOf(key);
     if (!tokens.includes(scenario) || !tokens.includes(seed)) problems.push(`${where}: the leak check was given no scenario or seed to look for`);
     for (const l of leak.leaksIn({ files: [pdf] }, tokens)) problems.push(`${where}: ${l.where} gives away "${l.token}"`);
   }
   await checkPdf(pdf, where, data, dataAlts, band);
   fs.rmSync(pdf, { force: true }); fs.rmSync(path.join(blind ? keys : work, `${stem}.ground-truth.json`), { force: true });
+  // each companion a notice renders with (companions.js), judged as a document of its own with its own data and band;
+  // blind, it must give away nothing of the notice's scenario either
+  for (const [i, role] of scenarioRoles(type, loadScenario(type, scenario)).entries()) {
+    const cid = blind ? blindCompanionId(SCAN_SALT, bid, role) : null; const cStem = blind ? cid : `${stem}.${role}`; const cPdf = path.join(work, `${cStem}.pdf`); rendered++;
+    const cd = (s) => generateData({ type, scenario, seed: s }).companions[i];
+    const ctype = cd(gen).type; const cWhere = blind ? `${ctype} (${type} ${role})/${scenario} blind ${cid}` : `${ctype} (${type} ${role})/${scenario} seed ${seed}`;
+    if (blind) for (const l of leak.leaksIn({ files: [cPdf] }, tokens)) problems.push(`${cWhere}: ${l.where} gives away "${l.token}"`);
+    await checkPdf(cPdf, cWhere, cd(gen).data, ['-alt', '-alt2', '-alt3'].map((x) => cd(gen + x).data), blind ? cid : `${ctype} ${scenario} seed ${seed}`);
+    fs.rmSync(cPdf, { force: true }); fs.rmSync(path.join(blind ? keys : work, `${cStem}.ground-truth.json`), { force: true });
+  }
 }
 // every scenario for each seed, then every layout variant id once (on the scenarios in turn, seed scan-v), so the
 // printed text of every label set and continuation rule is judged; the count is checked against that formula

@@ -1,0 +1,33 @@
+{
+  "type": "abn",
+  "slug": "hospital-clean",
+  "status": "published",
+  "description": "This ABN comes from a hospital's outpatient department and stands alone, with no MSN. It lists a service Medicare may find not reasonable and necessary, so the notice is mandatory. Every part is filled in: a specific item, a specific reason, an estimated cost, the notifier's name and phone number, Option 1 marked, and the patient's signature and date. The notice holds no errors. The expected conclusion is that it is a valid notice that would shift the cost to the patient if Medicare denies the service.",
+  "kind": "hospital-outpatient",
+  "notifier": "hospital",
+  "use": "mandatory",
+  "option": 1,
+  "signed": true,
+  "dates": "standalone",
+  "rows": [
+    {
+      "service": [
+        "lab",
+        "diagnostic",
+        "imaging"
+      ]
+    }
+  ],
+  "mutations": [],
+  "decoys": [],
+  "sources": [
+    {
+      "what": "What the notice must contain and how to fill it in",
+      "source": "Form CMS-R-131 and its instructions, https://www.cms.gov/medicare/forms-notices/beneficiary-notices-initiative/ffs-abn"
+    },
+    {
+      "what": "When a notice is required and when it is valid",
+      "source": "Medicare Claims Processing Manual, chapter 30, sections 40 and 50, https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/clm104c30.pdf"
+    }
+  ]
+}

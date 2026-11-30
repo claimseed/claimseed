@@ -226,6 +226,14 @@ test('every refusal stops the operation, with a message that carries no caller v
   refuses('ppo-eob', { claimCount: 1, claimShapes: ['DERM'], maPriorOop: 300, maDeductibleMetBefore: 100, decoys: [{ op: 'ma-oop-cap-partial-share', args: { claim: 0, line: 1 }, rule: 'r' }] }, M('notPartialCap'));
   // a deductible taken again in a month too close to the maximum
   refuses('ppo-eob', { claimCount: 1, claimShapes: ['DERM'], maPriorOop: P('ppo-eob').oopMax - 40, maDeductibleMetBefore: 150, mutations: [{ op: 'ma-reapply-deductible', args: { claim: 0, line: 1 } }] }, M('capBelowDeductible', { op: 'ma-reapply-deductible' }));
+  // the out-of-network denial: the HMO's only, on a claim of one line, with a note of capped text
+  const oon = (type, shape, args) => ({ claimCount: 1, claimShapes: [shape], mutations: [{ op: 'ma-deny-out-of-network', args }] });
+  refuses('ppo-eob', oon('ppo-eob', 'RAD', { claim: 0, note: { text: 'x' } }), M('oonHmoOnly'));
+  refuses('hmo-eob', oon('hmo-eob', 'DERM', { claim: 0, note: { text: 'x' } }), M('oonOneLine'));
+  refuses('hmo-eob', oon('hmo-eob', 'RAD', { claim: 0, note: { text: '  ' } }), M('oonNeedsNote'));
+  refuses('hmo-eob', oon('hmo-eob', 'RAD', { claim: 0 }), M('oonNeedsNote'));
+  for (const note of [{ text: 'x'.repeat(501) }, { text: 'x', rule: 'r'.repeat(1001) }, { text: 'x', rule: 7 }]) refuses('hmo-eob', oon('hmo-eob', 'RAD', { claim: 0, note }), M('oonNoteTooLong'));
+  refuses('hmo-eob', oon('hmo-eob', 'RAD', { claim: 9, note: { text: 'x' } }), M('noLine', { op: 'ma-deny-out-of-network' }));
   // entries are checked the same way on every layout: kind and severity (MA and Part B), rule and note caps (Part B)
   refuses('hmo-eob', { claimCount: 1, claimShapes: ['DERM'], mutations: [{ op: 'ma-duplicate-line', args: { claim: 0, line: 0 }, kind: 'Bad Kind' }] }, M('entryKindInvalid', { what: 'mutation' }));
   refuses('ppo-eob', { claimCount: 1, claimShapes: ['DERM'], mutations: [{ op: 'ma-duplicate-line', args: { claim: 0, line: 0 }, severity: 'urgent' }] }, M('entrySeverityInvalid', { what: 'mutation' }));
@@ -534,7 +542,8 @@ test('the example set holds the 20 scenarios of 0.4.0 and the 14 Medicare Advant
   assert.equal(ma.length, 14, 'Medicare Advantage error and decoy scenarios');
   assert.equal(published.length, 34, 'published scenarios');
   // the Medicare examples (the commercial EOB's, one per insurer, are checked in commercial-eob.test.js)
-  const plain = manifest.examples.filter((e) => !e.layoutVariant && e.type !== 'commercial-eob');
+  const MEDICARE = ['msn', 'itemized-bill', 'ppo-eob', 'hmo-eob'];
+  const plain = manifest.examples.filter((e) => !e.layoutVariant && MEDICARE.includes(e.type));
   assert.deepEqual(plain.map((e) => `${e.type}/${e.scenario}`).sort(), published.sort());
   assert.equal(plain.length, 34);
   // and one per layout variant id, on the type's published scenarios in turn (0.5.0)
@@ -542,6 +551,6 @@ test('the example set holds the 20 scenarios of 0.4.0 and the 14 Medicare Advant
   const pub = (t) => listScenarios(t).filter((s) => published.includes(`${t}/${s}`));
   const want = ['itemized-bill', 'ppo-eob', 'hmo-eob'].flatMap((t) => variantIds(t).map((id, i) => `${t}/${pub(t)[i % pub(t).length]}.${id}`));
   assert.deepEqual(varied.map((e) => `${e.type}/${e.scenario}.${e.layoutVariant}`), want);
-  assert.equal(varied.length, 36); assert.equal(manifest.examples.filter((e) => e.type !== 'commercial-eob').length, 70);
+  assert.equal(varied.length, 36); assert.equal(manifest.examples.filter((e) => MEDICARE.includes(e.type)).length, 70);
   for (const e of varied) assert.equal(e.file, `${e.type}_${e.scenario}_example.${e.layoutVariant}.pdf`);
 });

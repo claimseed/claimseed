@@ -21,9 +21,10 @@
         "1.4",
         "1.5",
         "1.6",
-        "1.7"
+        "1.7",
+        "1.8"
       ],
-      "description": "1.1 adds decoys and, on errors, relatedLineRef and relatedFieldRef (claimseed 0.3.0). 1.2 adds degradationParams on documents (no published claimseed release writes 1.2). 1.3 adds the patient's share in its parts on each claim line (coinsurance, copay, nonCovered, with toDeductible), deductibleMetBefore, the X12 835 remittance as a document (format x12, transactions, payer) and x12Ref on errors (claimseed 0.4.0 and later write 1.3). 1.4 adds documents[0].layoutVariant ({ id, columns, labels, style, breaks }) and a documents[0].layout of the form <type>.<id> (claimseed 0.5.0 and later write 1.4 only for a document rendered with a layout variant and still write 1.3 for every other document). Version 1.5 adds the `blind` object, and claimseed 0.6.0 writes 1.5 for every blind document, with or without a layout variant, and never for any other document. Version 1.6 adds the `pair` object and, on the errors and decoys of a provider's statement, `relatedDocumentFieldRef`, and claimseed 0.7.0 writes 1.6 for both documents of a pair, blind or not, with or without a layout variant on the EOB, and never for any other document. In every version it writes (1.3 to 1.6), claimseed 0.7.0 also writes relatedLineRef and relatedFieldRef on a decoy that repeats another line; keys written by 0.6.0 and earlier never have them. Version 1.7 adds a top-level plan object and, on each claim and claim line, the plan's facts as the plan applied them. claimseed 0.8.0 writes 1.7 for every commercial EOB, blind or not, with or without a paired provider's statement. The provider's statement beside a commercial EOB is written at 1.6, like every provider's statement, without the plan's facts, and no other document is written at 1.7."
+      "description": "1.1 adds decoys and, on errors, relatedLineRef and relatedFieldRef (claimseed 0.3.0). 1.2 adds degradationParams on documents (no published claimseed release writes 1.2). 1.3 adds the patient's share in its parts on each claim line (coinsurance, copay, nonCovered, with toDeductible), deductibleMetBefore, the X12 835 remittance as a document (format x12, transactions, payer) and x12Ref on errors (claimseed 0.4.0 and later write 1.3). 1.4 adds documents[0].layoutVariant ({ id, columns, labels, style, breaks }) and a documents[0].layout of the form <type>.<id> (claimseed 0.5.0 and later write 1.4 only for a document rendered with a layout variant and still write 1.3 for every other document). Version 1.5 adds the `blind` object, and claimseed 0.6.0 writes 1.5 for every blind document, with or without a layout variant, and never for any other document. Version 1.6 adds the `pair` object and, on the errors and decoys of a provider's statement, `relatedDocumentFieldRef`, and claimseed 0.7.0 writes 1.6 for both documents of a pair, blind or not, with or without a layout variant on the EOB, and never for any other document. In every version it writes (1.3 to 1.6), claimseed 0.7.0 also writes relatedLineRef and relatedFieldRef on a decoy that repeats another line; keys written by 0.6.0 and earlier never have them. Version 1.7 adds a top-level plan object and, on each claim and claim line, the plan's facts as the plan applied them. claimseed 0.8.0 writes 1.7 for every commercial EOB, blind or not, with or without a paired provider's statement. The provider's statement beside a commercial EOB is written at 1.6, like every provider's statement, without the plan's facts, and no other document is written at 1.7. Version 1.8 adds a `companions` list linking a document to the one it renders with, a `notice` object on the notice types, and on each error and decoy a `settled` grade for the public rule behind it. claimseed 0.9.0 writes 1.8 for every document of the five notice types and for every companion beside one (a commercial EOB, a Medicare Advantage EOB, an MSN or a self-pay provider's statement), blind or not; every other document keeps the version it had."
     },
     "seed": {
       "type": "string",
@@ -146,6 +147,58 @@
         }
       }
     },
+    "companions": {
+      "description": "Links this document to the document it renders with, in a list of at most one entry: on a notice, its companion; on a companion, its notice. An empty list on a notice that stands alone.",
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "with"
+        ],
+        "properties": {
+          "role": {
+            "description": "The role of the linked document: on a notice, `eob` for the EOB, `msn` for the MSN or `bill` for the self-pay provider's statement; on a companion, `notice` for the notice.",
+            "enum": [
+              "notice",
+              "eob",
+              "msn",
+              "bill"
+            ]
+          },
+          "with": {
+            "description": "The id of the linked document. Null until both documents are written, as `pair.with` is.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "notice": {
+      "description": "The notice's facts, present only on the notice types: its `kind` and the other facts of the scenario as plain values.",
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "description": "Which kind of notice this is, one of its type's kinds, such as `post-service`, `pre-service` or `final` for `commercial-denial`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
     "plan": {
       "type": "object",
       "description": "The plan behind these claims: its option, coverage tier, insurer and sponsor, the deductible and out-of-pocket amounts met before and after them, and the No Surprises Act notices it sends providers.",
@@ -228,7 +281,7 @@
           },
           "type": {
             "type": "string",
-            "description": "The document type slug (msn, itemized-bill, ppo-eob, hmo-eob or commercial-eob), x12-835 for an X12 835 remittance file written beside one, or provider-statement for the provider's statement paired with a ppo-eob, hmo-eob or commercial-eob."
+            "description": "The document type slug (msn, itemized-bill, ppo-eob, hmo-eob or commercial-eob), x12-835 for an X12 835 remittance file written beside one, or provider-statement for the provider's statement paired with a ppo-eob, hmo-eob or commercial-eob. The slug may also be one of the notice types (commercial-denial, ma-denial, abn, gfe, part-d-eob), or self-pay-statement for the provider's statement beside a good faith estimate."
           },
           "layout": {
             "type": "string",
@@ -570,6 +623,15 @@
             "type": "string",
             "description": "Public rule the error violates (statute, CFR, NCCI, NCD, fee schedule), as cited in docs/error-taxonomy.md"
           },
+          "settled": {
+            "description": "How settled the public rule behind this error or decoy is: `regulation` for a statute or regulation, `manual` for a CMS manual, `form-instructions` for the OMB-approved instructions of a standardized form, or `model` for an instruction or sample in a CMS or Department of Labor model notice.",
+            "enum": [
+              "regulation",
+              "manual",
+              "form-instructions",
+              "model"
+            ]
+          },
           "note": {
             "type": "string"
           },
@@ -667,6 +729,15 @@
           "rule": {
             "type": "string",
             "description": "Public rule that makes the line correct"
+          },
+          "settled": {
+            "description": "How settled the public rule behind this error or decoy is: `regulation` for a statute or regulation, `manual` for a CMS manual, `form-instructions` for the OMB-approved instructions of a standardized form, or `model` for an instruction or sample in a CMS or Department of Labor model notice.",
+            "enum": [
+              "regulation",
+              "manual",
+              "form-instructions",
+              "model"
+            ]
           },
           "note": {
             "type": "string"
@@ -999,19 +1070,62 @@
   "allOf": [
     {
       "if": {
-        "properties": {
-          "schemaVersion": {
-            "enum": [
-              "1.3",
-              "1.4",
-              "1.5",
-              "1.6",
-              "1.7"
-            ]
-          }
-        },
         "required": [
           "schemaVersion"
+        ],
+        "anyOf": [
+          {
+            "properties": {
+              "schemaVersion": {
+                "enum": [
+                  "1.3",
+                  "1.4",
+                  "1.5",
+                  "1.6",
+                  "1.7"
+                ]
+              }
+            }
+          },
+          {
+            "allOf": [
+              {
+                "properties": {
+                  "schemaVersion": {
+                    "const": "1.8"
+                  }
+                },
+                "required": [
+                  "schemaVersion"
+                ]
+              },
+              {
+                "properties": {
+                  "documents": {
+                    "prefixItems": [
+                      {
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "commercial-eob",
+                              "hmo-eob",
+                              "msn"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "documents"
+                ]
+              }
+            ]
+          }
         ]
       },
       "then": {
@@ -1437,13 +1551,52 @@
     },
     {
       "if": {
-        "properties": {
-          "schemaVersion": {
-            "const": "1.7"
+        "anyOf": [
+          {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.7"
+              }
+            },
+            "required": [
+              "schemaVersion"
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "properties": {
+                  "schemaVersion": {
+                    "const": "1.8"
+                  }
+                },
+                "required": [
+                  "schemaVersion"
+                ]
+              },
+              {
+                "properties": {
+                  "documents": {
+                    "prefixItems": [
+                      {
+                        "properties": {
+                          "type": {
+                            "const": "commercial-eob"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "documents"
+                ]
+              }
+            ]
           }
-        },
-        "required": [
-          "schemaVersion"
         ]
       },
       "then": {
@@ -1461,13 +1614,52 @@
     },
     {
       "if": {
-        "properties": {
-          "schemaVersion": {
-            "const": "1.7"
+        "anyOf": [
+          {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.7"
+              }
+            },
+            "required": [
+              "schemaVersion"
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "properties": {
+                  "schemaVersion": {
+                    "const": "1.8"
+                  }
+                },
+                "required": [
+                  "schemaVersion"
+                ]
+              },
+              {
+                "properties": {
+                  "documents": {
+                    "prefixItems": [
+                      {
+                        "properties": {
+                          "type": {
+                            "const": "commercial-eob"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "documents"
+                ]
+              }
+            ]
           }
-        },
-        "required": [
-          "schemaVersion"
         ]
       },
       "then": {
@@ -1614,19 +1806,2033 @@
         }
       },
       "else": {
+        "anyOf": [
+          {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.8"
+              }
+            },
+            "required": [
+              "schemaVersion"
+            ]
+          },
+          {
+            "properties": {
+              "documents": {
+                "prefixItems": [
+                  {
+                    "properties": {
+                      "type": {
+                        "not": {
+                          "const": "commercial-eob"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schemaVersion": {
+            "const": "1.8"
+          }
+        },
+        "required": [
+          "schemaVersion"
+        ]
+      },
+      "then": {
+        "required": [
+          "companions"
+        ],
+        "not": {
+          "required": [
+            "pair"
+          ]
+        },
         "properties": {
           "documents": {
-            "prefixItems": [
+            "allOf": [
               {
-                "properties": {
-                  "type": {
-                    "not": {
-                      "const": "commercial-eob"
+                "prefixItems": [
+                  {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "commercial-denial",
+                          "ma-denial",
+                          "abn",
+                          "gfe",
+                          "part-d-eob",
+                          "commercial-eob",
+                          "hmo-eob",
+                          "msn",
+                          "self-pay-statement"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  }
+                ]
+              },
+              {
+                "items": {
+                  "properties": {
+                    "fields": {
+                      "additionalProperties": {
+                        "maxLength": 1000
+                      }
                     }
                   }
                 }
               }
             ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schemaVersion": {
+            "enum": [
+              "1.0",
+              "1.1",
+              "1.2",
+              "1.3",
+              "1.4",
+              "1.5",
+              "1.6",
+              "1.7"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "companions"
+              ]
+            },
+            {
+              "required": [
+                "notice"
+              ]
+            }
+          ]
+        },
+        "properties": {
+          "errors": {
+            "items": {
+              "not": {
+                "required": [
+                  "settled"
+                ]
+              }
+            }
+          },
+          "decoys": {
+            "items": {
+              "not": {
+                "required": [
+                  "settled"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.8"
+              }
+            },
+            "required": [
+              "schemaVersion"
+            ]
+          },
+          {
+            "properties": {
+              "documents": {
+                "prefixItems": [
+                  {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "commercial-eob",
+                          "hmo-eob",
+                          "msn",
+                          "self-pay-statement"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "documents"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "notice"
+          ]
+        },
+        "properties": {
+          "companions": {
+            "minItems": 1,
+            "items": {
+              "properties": {
+                "role": {
+                  "const": "notice"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.8"
+              }
+            },
+            "required": [
+              "schemaVersion"
+            ]
+          },
+          {
+            "properties": {
+              "documents": {
+                "prefixItems": [
+                  {
+                    "properties": {
+                      "type": {
+                        "const": "commercial-denial"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "documents"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "notice"
+        ],
+        "properties": {
+          "notice": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "post-service",
+                  "pre-service",
+                  "final"
+                ]
+              }
+            }
+          },
+          "documents": {
+            "prefixItems": [
+              {
+                "properties": {
+                  "fields": {
+                    "propertyNames": {
+                      "pattern": "^(commercial-denial\\.[A-Za-z0-9.\\[\\]]+|metadata\\.pageCount)$"
+                    },
+                    "required": [
+                      "commercial-denial.noticeKind",
+                      "commercial-denial.claimType",
+                      "commercial-denial.date",
+                      "commercial-denial.received",
+                      "commercial-denial.extensionNotice",
+                      "commercial-denial.claimant",
+                      "commercial-denial.memberId",
+                      "commercial-denial.plan",
+                      "commercial-denial.planStatus",
+                      "commercial-denial.claimNumber",
+                      "commercial-denial.dateOfService",
+                      "commercial-denial.provider",
+                      "commercial-denial.claimAmount",
+                      "commercial-denial.service",
+                      "commercial-denial.denialCode",
+                      "commercial-denial.denialCodeMeaning",
+                      "commercial-denial.reason",
+                      "commercial-denial.planStandard",
+                      "commercial-denial.decisionDiscussion",
+                      "commercial-denial.planProvision",
+                      "commercial-denial.informationNeeded",
+                      "commercial-denial.internalRule",
+                      "commercial-denial.clinicalRationale",
+                      "commercial-denial.diagnosisAndTreatmentCodes",
+                      "commercial-denial.codesOnRequest",
+                      "commercial-denial.appealWindow",
+                      "commercial-denial.appealProcedure",
+                      "commercial-denial.appealDecisionTime",
+                      "commercial-denial.appealLevels",
+                      "commercial-denial.voluntaryAppeal",
+                      "commercial-denial.externalReview",
+                      "commercial-denial.externalReviewDeadline",
+                      "commercial-denial.expeditedExternalReviewTime",
+                      "commercial-denial.rightToSue",
+                      "commercial-denial.documentAccess",
+                      "commercial-denial.adrStatement",
+                      "commercial-denial.consumerAssistance"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "errors": {
+            "items": {
+              "required": [
+                "settled",
+                "rule"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "fieldRef"
+                  ],
+                  "properties": {
+                    "fieldRef": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "lineRef"
+                  ],
+                  "properties": {
+                    "lineRef": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "decoys": {
+            "items": {
+              "required": [
+                "settled"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "fieldRef"
+                  ],
+                  "properties": {
+                    "fieldRef": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "lineRef"
+                  ],
+                  "properties": {
+                    "lineRef": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "notice": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "post-service"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "companions": {
+              "minItems": 1,
+              "items": {
+                "properties": {
+                  "role": {
+                    "const": "eob"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "companions": {
+              "maxItems": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.8"
+              }
+            },
+            "required": [
+              "schemaVersion"
+            ]
+          },
+          {
+            "properties": {
+              "documents": {
+                "prefixItems": [
+                  {
+                    "properties": {
+                      "type": {
+                        "const": "ma-denial"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "documents"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "notice"
+        ],
+        "properties": {
+          "notice": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "payment",
+                  "service",
+                  "reduction"
+                ]
+              }
+            }
+          },
+          "documents": {
+            "prefixItems": [
+              {
+                "properties": {
+                  "fields": {
+                    "propertyNames": {
+                      "pattern": "^(ma-denial\\.[A-Za-z0-9.\\[\\]]+|metadata\\.pageCount)$"
+                    },
+                    "required": [
+                      "ma-denial.title",
+                      "ma-denial.date",
+                      "ma-denial.enrolleeName",
+                      "ma-denial.memberNumber",
+                      "ma-denial.planName",
+                      "ma-denial.dateOfService",
+                      "ma-denial.provider",
+                      "ma-denial.decision",
+                      "ma-denial.effectiveDate",
+                      "ma-denial.reason",
+                      "ma-denial.informationNeeded",
+                      "ma-denial.requestType",
+                      "ma-denial.requestReceived",
+                      "ma-denial.priorAuthorization",
+                      "ma-denial.extension",
+                      "ma-denial.planAppealNote",
+                      "ma-denial.doctorCopy",
+                      "ma-denial.appealWindow",
+                      "ma-denial.continuingServices",
+                      "ma-denial.representative",
+                      "ma-denial.standardAppealTime",
+                      "ma-denial.paymentAppealTime",
+                      "ma-denial.fastAppeal",
+                      "ma-denial.noFastPaymentAppeal",
+                      "ma-denial.whatHappensNext",
+                      "ma-denial.stateFairHearing",
+                      "ma-denial.copySentTo",
+                      "ma-denial.getHelp",
+                      "ma-denial.footer"
+                    ],
+                    "allOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "ma-denial.howToAppeal"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "ma-denial.howToAppeal[0]"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "ma-denial.otherFormat"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "ma-denial.otherFormat[0]"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "errors": {
+            "items": {
+              "required": [
+                "settled",
+                "rule"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "fieldRef"
+                  ],
+                  "properties": {
+                    "fieldRef": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "lineRef"
+                  ],
+                  "properties": {
+                    "lineRef": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "decoys": {
+            "items": {
+              "required": [
+                "settled"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "fieldRef"
+                  ],
+                  "properties": {
+                    "fieldRef": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "lineRef"
+                  ],
+                  "properties": {
+                    "lineRef": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "notice": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "payment"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "companions": {
+              "minItems": 1,
+              "items": {
+                "properties": {
+                  "role": {
+                    "const": "eob"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "companions": {
+              "maxItems": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.8"
+              }
+            },
+            "required": [
+              "schemaVersion"
+            ]
+          },
+          {
+            "properties": {
+              "documents": {
+                "prefixItems": [
+                  {
+                    "properties": {
+                      "type": {
+                        "const": "abn"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "documents"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "notice"
+        ],
+        "properties": {
+          "notice": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "professional",
+                  "hospital-outpatient"
+                ]
+              }
+            }
+          },
+          "documents": {
+            "prefixItems": [
+              {
+                "properties": {
+                  "fields": {
+                    "propertyNames": {
+                      "pattern": "^(abn\\.[A-Za-z0-9.\\[\\]]+|metadata\\.pageCount)$"
+                    },
+                    "required": [
+                      "abn.notifier.name",
+                      "abn.notifier.address",
+                      "abn.notifier.phone",
+                      "abn.notifier.secondName",
+                      "abn.patientName",
+                      "abn.identificationNumber",
+                      "abn.options.selected",
+                      "abn.additionalInformation",
+                      "abn.signature.signer",
+                      "abn.signature.date",
+                      "abn.text.title",
+                      "abn.text.opening",
+                      "abn.text.tableHeadings",
+                      "abn.text.whatToDoNow",
+                      "abn.text.chooseOne",
+                      "abn.text.otherInsurance",
+                      "abn.text.option1",
+                      "abn.text.option2",
+                      "abn.text.option3",
+                      "abn.text.closing",
+                      "abn.text.accessibility",
+                      "abn.footer.formNumber",
+                      "abn.footer.ombNumber",
+                      "abn.items[0].item",
+                      "abn.items[0].reason",
+                      "abn.items[0].cost"
+                    ],
+                    "dependentRequired": {
+                      "abn.items[0].item": [
+                        "abn.items[0].reason",
+                        "abn.items[0].cost"
+                      ],
+                      "abn.items[0].reason": [
+                        "abn.items[0].item",
+                        "abn.items[0].cost"
+                      ],
+                      "abn.items[0].cost": [
+                        "abn.items[0].item",
+                        "abn.items[0].reason"
+                      ],
+                      "abn.items[1].item": [
+                        "abn.items[1].reason",
+                        "abn.items[1].cost"
+                      ],
+                      "abn.items[1].reason": [
+                        "abn.items[1].item",
+                        "abn.items[1].cost"
+                      ],
+                      "abn.items[1].cost": [
+                        "abn.items[1].item",
+                        "abn.items[1].reason"
+                      ],
+                      "abn.items[2].item": [
+                        "abn.items[2].reason",
+                        "abn.items[2].cost"
+                      ],
+                      "abn.items[2].reason": [
+                        "abn.items[2].item",
+                        "abn.items[2].cost"
+                      ],
+                      "abn.items[2].cost": [
+                        "abn.items[2].item",
+                        "abn.items[2].reason"
+                      ]
+                    },
+                    "allOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "abn.text.disclosure"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "abn.text.disclosure[0]"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "errors": {
+            "items": {
+              "required": [
+                "settled",
+                "rule"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "fieldRef"
+                  ],
+                  "properties": {
+                    "fieldRef": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "lineRef"
+                  ],
+                  "properties": {
+                    "lineRef": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "decoys": {
+            "items": {
+              "required": [
+                "settled"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "fieldRef"
+                  ],
+                  "properties": {
+                    "fieldRef": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "lineRef"
+                  ],
+                  "properties": {
+                    "lineRef": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "notice": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "professional"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "companions": {
+              "minItems": 1,
+              "items": {
+                "properties": {
+                  "role": {
+                    "const": "msn"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "companions": {
+              "maxItems": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.8"
+              }
+            },
+            "required": [
+              "schemaVersion"
+            ]
+          },
+          {
+            "properties": {
+              "documents": {
+                "prefixItems": [
+                  {
+                    "properties": {
+                      "type": {
+                        "const": "gfe"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "documents"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "notice"
+        ],
+        "properties": {
+          "notice": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "scheduled",
+                  "requested"
+                ]
+              }
+            }
+          },
+          "documents": {
+            "prefixItems": [
+              {
+                "properties": {
+                  "fields": {
+                    "propertyNames": {
+                      "pattern": "^(gfe\\.[A-Za-z0-9.\\[\\]]+|metadata\\.pageCount)$"
+                    },
+                    "required": [
+                      "gfe.patientName",
+                      "gfe.patientDob",
+                      "gfe.primaryService",
+                      "gfe.serviceDate",
+                      "gfe.provider.name",
+                      "gfe.provider.npi",
+                      "gfe.provider.tin",
+                      "gfe.provider.location",
+                      "gfe.provider.type",
+                      "gfe.provider.contact",
+                      "gfe.provider.totalExpected",
+                      "gfe.disclaimer.additionalItems",
+                      "gfe.disclaimer.estimateOnly",
+                      "gfe.disclaimer.dispute.threshold",
+                      "gfe.disclaimer.dispute.window",
+                      "gfe.disclaimer.dispute.info",
+                      "gfe.disclaimer.dispute.quality",
+                      "gfe.disclaimer.notContract",
+                      "gfe.recurringScope",
+                      "gfe.issueDate",
+                      "gfe.schedulingDate",
+                      "gfe.requestDate",
+                      "gfe.delivery",
+                      "gfe.patientCoverage",
+                      "gfe.selfPayDiscount",
+                      "gfe.accountNumberLast4",
+                      "gfe.ombNumber",
+                      "gfe.lines[0].description",
+                      "gfe.lines[0].diagnosisCode",
+                      "gfe.lines[0].expectedCharge",
+                      "gfe.lines[0].quantity",
+                      "gfe.lines[0].serviceCode"
+                    ],
+                    "dependentRequired": {
+                      "gfe.lines[0].description": [
+                        "gfe.lines[0].diagnosisCode",
+                        "gfe.lines[0].expectedCharge",
+                        "gfe.lines[0].quantity",
+                        "gfe.lines[0].serviceCode"
+                      ],
+                      "gfe.lines[0].diagnosisCode": [
+                        "gfe.lines[0].description",
+                        "gfe.lines[0].expectedCharge",
+                        "gfe.lines[0].quantity",
+                        "gfe.lines[0].serviceCode"
+                      ],
+                      "gfe.lines[0].expectedCharge": [
+                        "gfe.lines[0].description",
+                        "gfe.lines[0].diagnosisCode",
+                        "gfe.lines[0].quantity",
+                        "gfe.lines[0].serviceCode"
+                      ],
+                      "gfe.lines[0].quantity": [
+                        "gfe.lines[0].description",
+                        "gfe.lines[0].diagnosisCode",
+                        "gfe.lines[0].expectedCharge",
+                        "gfe.lines[0].serviceCode"
+                      ],
+                      "gfe.lines[0].serviceCode": [
+                        "gfe.lines[0].description",
+                        "gfe.lines[0].diagnosisCode",
+                        "gfe.lines[0].expectedCharge",
+                        "gfe.lines[0].quantity"
+                      ],
+                      "gfe.lines[1].description": [
+                        "gfe.lines[1].diagnosisCode",
+                        "gfe.lines[1].expectedCharge",
+                        "gfe.lines[1].quantity",
+                        "gfe.lines[1].serviceCode"
+                      ],
+                      "gfe.lines[1].diagnosisCode": [
+                        "gfe.lines[1].description",
+                        "gfe.lines[1].expectedCharge",
+                        "gfe.lines[1].quantity",
+                        "gfe.lines[1].serviceCode"
+                      ],
+                      "gfe.lines[1].expectedCharge": [
+                        "gfe.lines[1].description",
+                        "gfe.lines[1].diagnosisCode",
+                        "gfe.lines[1].quantity",
+                        "gfe.lines[1].serviceCode"
+                      ],
+                      "gfe.lines[1].quantity": [
+                        "gfe.lines[1].description",
+                        "gfe.lines[1].diagnosisCode",
+                        "gfe.lines[1].expectedCharge",
+                        "gfe.lines[1].serviceCode"
+                      ],
+                      "gfe.lines[1].serviceCode": [
+                        "gfe.lines[1].description",
+                        "gfe.lines[1].diagnosisCode",
+                        "gfe.lines[1].expectedCharge",
+                        "gfe.lines[1].quantity"
+                      ],
+                      "gfe.lines[2].description": [
+                        "gfe.lines[2].diagnosisCode",
+                        "gfe.lines[2].expectedCharge",
+                        "gfe.lines[2].quantity",
+                        "gfe.lines[2].serviceCode"
+                      ],
+                      "gfe.lines[2].diagnosisCode": [
+                        "gfe.lines[2].description",
+                        "gfe.lines[2].expectedCharge",
+                        "gfe.lines[2].quantity",
+                        "gfe.lines[2].serviceCode"
+                      ],
+                      "gfe.lines[2].expectedCharge": [
+                        "gfe.lines[2].description",
+                        "gfe.lines[2].diagnosisCode",
+                        "gfe.lines[2].quantity",
+                        "gfe.lines[2].serviceCode"
+                      ],
+                      "gfe.lines[2].quantity": [
+                        "gfe.lines[2].description",
+                        "gfe.lines[2].diagnosisCode",
+                        "gfe.lines[2].expectedCharge",
+                        "gfe.lines[2].serviceCode"
+                      ],
+                      "gfe.lines[2].serviceCode": [
+                        "gfe.lines[2].description",
+                        "gfe.lines[2].diagnosisCode",
+                        "gfe.lines[2].expectedCharge",
+                        "gfe.lines[2].quantity"
+                      ]
+                    },
+                    "allOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "gfe.separatelyScheduled"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "gfe.separatelyScheduled.disclaimer",
+                              "gfe.separatelyScheduled.howToObtain"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "errors": {
+            "items": {
+              "required": [
+                "settled",
+                "rule"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "fieldRef"
+                  ],
+                  "properties": {
+                    "fieldRef": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "lineRef"
+                  ],
+                  "properties": {
+                    "lineRef": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "decoys": {
+            "items": {
+              "required": [
+                "settled"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "fieldRef"
+                  ],
+                  "properties": {
+                    "fieldRef": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "lineRef"
+                  ],
+                  "properties": {
+                    "lineRef": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "notice": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "scheduled"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "companions": {
+              "minItems": 1,
+              "items": {
+                "properties": {
+                  "role": {
+                    "const": "bill"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "companions": {
+              "maxItems": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.8"
+              }
+            },
+            "required": [
+              "schemaVersion"
+            ]
+          },
+          {
+            "properties": {
+              "documents": {
+                "prefixItems": [
+                  {
+                    "properties": {
+                      "type": {
+                        "const": "part-d-eob"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "documents"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "notice"
+        ],
+        "properties": {
+          "notice": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "monthly"
+                ]
+              }
+            }
+          },
+          "documents": {
+            "prefixItems": [
+              {
+                "properties": {
+                  "fields": {
+                    "propertyNames": {
+                      "pattern": "^(part-d-eob\\.[A-Za-z0-9.\\[\\]]+|metadata\\.pageCount)$"
+                    },
+                    "required": [
+                      "part-d-eob.planName",
+                      "part-d-eob.planDesign",
+                      "part-d-eob.notABill",
+                      "part-d-eob.title",
+                      "part-d-eob.member.name",
+                      "part-d-eob.member.address",
+                      "part-d-eob.memberId",
+                      "part-d-eob.noticeDate",
+                      "part-d-eob.claimsFor",
+                      "part-d-eob.coverBullets.notABill",
+                      "part-d-eob.coverBullets.notEveryMonth",
+                      "part-d-eob.coverBullets.mistakes",
+                      "part-d-eob.memberServices",
+                      "part-d-eob.languageBox",
+                      "part-d-eob.largePrint",
+                      "part-d-eob.itemizedStatementNotice",
+                      "part-d-eob.pageNumbers",
+                      "part-d-eob.footer",
+                      "part-d-eob.chart1.month",
+                      "part-d-eob.oop.month",
+                      "part-d-eob.chart1.monthTotalDrugCosts",
+                      "part-d-eob.chart1.totals.youPaid",
+                      "part-d-eob.chart1.totals.planPaid",
+                      "part-d-eob.chart1.totals.otherPayments",
+                      "part-d-eob.chart1.totals.drugPrice",
+                      "part-d-eob.countsNote.chart1",
+                      "part-d-eob.countsNote.chart2Ytd",
+                      "part-d-eob.oop.ytd",
+                      "part-d-eob.chart2.month.youPaid",
+                      "part-d-eob.chart2.month.planPaid",
+                      "part-d-eob.chart2.month.otherPayments",
+                      "part-d-eob.chart2.month.totalDrugCosts",
+                      "part-d-eob.chart2.ytd.youPaid",
+                      "part-d-eob.chart2.ytd.planPaid",
+                      "part-d-eob.chart2.ytd.otherPayments",
+                      "part-d-eob.chart2.ytd.totalDrugCosts",
+                      "part-d-eob.chart2.oopIncludes",
+                      "part-d-eob.chart2.oopExcludes",
+                      "part-d-eob.stage.current.column",
+                      "part-d-eob.stage.current.narrative",
+                      "part-d-eob.stage.current.whatHappensNext",
+                      "part-d-eob.oop.stageTable",
+                      "part-d-eob.stage.deductibleAmount",
+                      "part-d-eob.stage.threshold",
+                      "part-d-eob.stage.deductibleText",
+                      "part-d-eob.chart4",
+                      "part-d-eob.rights.mistakes",
+                      "part-d-eob.rights.options",
+                      "part-d-eob.rights.extraHelp",
+                      "part-d-eob.rights.spap",
+                      "part-d-eob.rights.mppp",
+                      "part-d-eob.rights.appeal",
+                      "part-d-eob.rights.problems",
+                      "part-d-eob.rights.eoc",
+                      "part-d-eob.chart1.rows[0].drug",
+                      "part-d-eob.chart1.rows[0].drugPrice",
+                      "part-d-eob.chart1.rows[0].fillDate",
+                      "part-d-eob.chart1.rows[0].lowerCostAlternative",
+                      "part-d-eob.chart1.rows[0].otherPayer",
+                      "part-d-eob.chart1.rows[0].otherPayments",
+                      "part-d-eob.chart1.rows[0].pharmacy",
+                      "part-d-eob.chart1.rows[0].planPaid",
+                      "part-d-eob.chart1.rows[0].priceChange",
+                      "part-d-eob.chart1.rows[0].rxNumber",
+                      "part-d-eob.chart1.rows[0].supply",
+                      "part-d-eob.chart1.rows[0].youPaid"
+                    ],
+                    "dependentRequired": {
+                      "part-d-eob.chart1.rows[0].drug": [
+                        "part-d-eob.chart1.rows[0].drugPrice",
+                        "part-d-eob.chart1.rows[0].fillDate",
+                        "part-d-eob.chart1.rows[0].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[0].otherPayer",
+                        "part-d-eob.chart1.rows[0].otherPayments",
+                        "part-d-eob.chart1.rows[0].pharmacy",
+                        "part-d-eob.chart1.rows[0].planPaid",
+                        "part-d-eob.chart1.rows[0].priceChange",
+                        "part-d-eob.chart1.rows[0].rxNumber",
+                        "part-d-eob.chart1.rows[0].supply",
+                        "part-d-eob.chart1.rows[0].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[0].drugPrice": [
+                        "part-d-eob.chart1.rows[0].drug",
+                        "part-d-eob.chart1.rows[0].fillDate",
+                        "part-d-eob.chart1.rows[0].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[0].otherPayer",
+                        "part-d-eob.chart1.rows[0].otherPayments",
+                        "part-d-eob.chart1.rows[0].pharmacy",
+                        "part-d-eob.chart1.rows[0].planPaid",
+                        "part-d-eob.chart1.rows[0].priceChange",
+                        "part-d-eob.chart1.rows[0].rxNumber",
+                        "part-d-eob.chart1.rows[0].supply",
+                        "part-d-eob.chart1.rows[0].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[0].fillDate": [
+                        "part-d-eob.chart1.rows[0].drug",
+                        "part-d-eob.chart1.rows[0].drugPrice",
+                        "part-d-eob.chart1.rows[0].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[0].otherPayer",
+                        "part-d-eob.chart1.rows[0].otherPayments",
+                        "part-d-eob.chart1.rows[0].pharmacy",
+                        "part-d-eob.chart1.rows[0].planPaid",
+                        "part-d-eob.chart1.rows[0].priceChange",
+                        "part-d-eob.chart1.rows[0].rxNumber",
+                        "part-d-eob.chart1.rows[0].supply",
+                        "part-d-eob.chart1.rows[0].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[0].lowerCostAlternative": [
+                        "part-d-eob.chart1.rows[0].drug",
+                        "part-d-eob.chart1.rows[0].drugPrice",
+                        "part-d-eob.chart1.rows[0].fillDate",
+                        "part-d-eob.chart1.rows[0].otherPayer",
+                        "part-d-eob.chart1.rows[0].otherPayments",
+                        "part-d-eob.chart1.rows[0].pharmacy",
+                        "part-d-eob.chart1.rows[0].planPaid",
+                        "part-d-eob.chart1.rows[0].priceChange",
+                        "part-d-eob.chart1.rows[0].rxNumber",
+                        "part-d-eob.chart1.rows[0].supply",
+                        "part-d-eob.chart1.rows[0].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[0].otherPayer": [
+                        "part-d-eob.chart1.rows[0].drug",
+                        "part-d-eob.chart1.rows[0].drugPrice",
+                        "part-d-eob.chart1.rows[0].fillDate",
+                        "part-d-eob.chart1.rows[0].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[0].otherPayments",
+                        "part-d-eob.chart1.rows[0].pharmacy",
+                        "part-d-eob.chart1.rows[0].planPaid",
+                        "part-d-eob.chart1.rows[0].priceChange",
+                        "part-d-eob.chart1.rows[0].rxNumber",
+                        "part-d-eob.chart1.rows[0].supply",
+                        "part-d-eob.chart1.rows[0].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[0].otherPayments": [
+                        "part-d-eob.chart1.rows[0].drug",
+                        "part-d-eob.chart1.rows[0].drugPrice",
+                        "part-d-eob.chart1.rows[0].fillDate",
+                        "part-d-eob.chart1.rows[0].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[0].otherPayer",
+                        "part-d-eob.chart1.rows[0].pharmacy",
+                        "part-d-eob.chart1.rows[0].planPaid",
+                        "part-d-eob.chart1.rows[0].priceChange",
+                        "part-d-eob.chart1.rows[0].rxNumber",
+                        "part-d-eob.chart1.rows[0].supply",
+                        "part-d-eob.chart1.rows[0].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[0].pharmacy": [
+                        "part-d-eob.chart1.rows[0].drug",
+                        "part-d-eob.chart1.rows[0].drugPrice",
+                        "part-d-eob.chart1.rows[0].fillDate",
+                        "part-d-eob.chart1.rows[0].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[0].otherPayer",
+                        "part-d-eob.chart1.rows[0].otherPayments",
+                        "part-d-eob.chart1.rows[0].planPaid",
+                        "part-d-eob.chart1.rows[0].priceChange",
+                        "part-d-eob.chart1.rows[0].rxNumber",
+                        "part-d-eob.chart1.rows[0].supply",
+                        "part-d-eob.chart1.rows[0].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[0].planPaid": [
+                        "part-d-eob.chart1.rows[0].drug",
+                        "part-d-eob.chart1.rows[0].drugPrice",
+                        "part-d-eob.chart1.rows[0].fillDate",
+                        "part-d-eob.chart1.rows[0].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[0].otherPayer",
+                        "part-d-eob.chart1.rows[0].otherPayments",
+                        "part-d-eob.chart1.rows[0].pharmacy",
+                        "part-d-eob.chart1.rows[0].priceChange",
+                        "part-d-eob.chart1.rows[0].rxNumber",
+                        "part-d-eob.chart1.rows[0].supply",
+                        "part-d-eob.chart1.rows[0].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[0].priceChange": [
+                        "part-d-eob.chart1.rows[0].drug",
+                        "part-d-eob.chart1.rows[0].drugPrice",
+                        "part-d-eob.chart1.rows[0].fillDate",
+                        "part-d-eob.chart1.rows[0].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[0].otherPayer",
+                        "part-d-eob.chart1.rows[0].otherPayments",
+                        "part-d-eob.chart1.rows[0].pharmacy",
+                        "part-d-eob.chart1.rows[0].planPaid",
+                        "part-d-eob.chart1.rows[0].rxNumber",
+                        "part-d-eob.chart1.rows[0].supply",
+                        "part-d-eob.chart1.rows[0].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[0].rxNumber": [
+                        "part-d-eob.chart1.rows[0].drug",
+                        "part-d-eob.chart1.rows[0].drugPrice",
+                        "part-d-eob.chart1.rows[0].fillDate",
+                        "part-d-eob.chart1.rows[0].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[0].otherPayer",
+                        "part-d-eob.chart1.rows[0].otherPayments",
+                        "part-d-eob.chart1.rows[0].pharmacy",
+                        "part-d-eob.chart1.rows[0].planPaid",
+                        "part-d-eob.chart1.rows[0].priceChange",
+                        "part-d-eob.chart1.rows[0].supply",
+                        "part-d-eob.chart1.rows[0].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[0].supply": [
+                        "part-d-eob.chart1.rows[0].drug",
+                        "part-d-eob.chart1.rows[0].drugPrice",
+                        "part-d-eob.chart1.rows[0].fillDate",
+                        "part-d-eob.chart1.rows[0].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[0].otherPayer",
+                        "part-d-eob.chart1.rows[0].otherPayments",
+                        "part-d-eob.chart1.rows[0].pharmacy",
+                        "part-d-eob.chart1.rows[0].planPaid",
+                        "part-d-eob.chart1.rows[0].priceChange",
+                        "part-d-eob.chart1.rows[0].rxNumber",
+                        "part-d-eob.chart1.rows[0].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[0].youPaid": [
+                        "part-d-eob.chart1.rows[0].drug",
+                        "part-d-eob.chart1.rows[0].drugPrice",
+                        "part-d-eob.chart1.rows[0].fillDate",
+                        "part-d-eob.chart1.rows[0].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[0].otherPayer",
+                        "part-d-eob.chart1.rows[0].otherPayments",
+                        "part-d-eob.chart1.rows[0].pharmacy",
+                        "part-d-eob.chart1.rows[0].planPaid",
+                        "part-d-eob.chart1.rows[0].priceChange",
+                        "part-d-eob.chart1.rows[0].rxNumber",
+                        "part-d-eob.chart1.rows[0].supply"
+                      ],
+                      "part-d-eob.chart1.rows[1].drug": [
+                        "part-d-eob.chart1.rows[1].drugPrice",
+                        "part-d-eob.chart1.rows[1].fillDate",
+                        "part-d-eob.chart1.rows[1].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[1].otherPayer",
+                        "part-d-eob.chart1.rows[1].otherPayments",
+                        "part-d-eob.chart1.rows[1].pharmacy",
+                        "part-d-eob.chart1.rows[1].planPaid",
+                        "part-d-eob.chart1.rows[1].priceChange",
+                        "part-d-eob.chart1.rows[1].rxNumber",
+                        "part-d-eob.chart1.rows[1].supply",
+                        "part-d-eob.chart1.rows[1].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[1].drugPrice": [
+                        "part-d-eob.chart1.rows[1].drug",
+                        "part-d-eob.chart1.rows[1].fillDate",
+                        "part-d-eob.chart1.rows[1].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[1].otherPayer",
+                        "part-d-eob.chart1.rows[1].otherPayments",
+                        "part-d-eob.chart1.rows[1].pharmacy",
+                        "part-d-eob.chart1.rows[1].planPaid",
+                        "part-d-eob.chart1.rows[1].priceChange",
+                        "part-d-eob.chart1.rows[1].rxNumber",
+                        "part-d-eob.chart1.rows[1].supply",
+                        "part-d-eob.chart1.rows[1].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[1].fillDate": [
+                        "part-d-eob.chart1.rows[1].drug",
+                        "part-d-eob.chart1.rows[1].drugPrice",
+                        "part-d-eob.chart1.rows[1].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[1].otherPayer",
+                        "part-d-eob.chart1.rows[1].otherPayments",
+                        "part-d-eob.chart1.rows[1].pharmacy",
+                        "part-d-eob.chart1.rows[1].planPaid",
+                        "part-d-eob.chart1.rows[1].priceChange",
+                        "part-d-eob.chart1.rows[1].rxNumber",
+                        "part-d-eob.chart1.rows[1].supply",
+                        "part-d-eob.chart1.rows[1].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[1].lowerCostAlternative": [
+                        "part-d-eob.chart1.rows[1].drug",
+                        "part-d-eob.chart1.rows[1].drugPrice",
+                        "part-d-eob.chart1.rows[1].fillDate",
+                        "part-d-eob.chart1.rows[1].otherPayer",
+                        "part-d-eob.chart1.rows[1].otherPayments",
+                        "part-d-eob.chart1.rows[1].pharmacy",
+                        "part-d-eob.chart1.rows[1].planPaid",
+                        "part-d-eob.chart1.rows[1].priceChange",
+                        "part-d-eob.chart1.rows[1].rxNumber",
+                        "part-d-eob.chart1.rows[1].supply",
+                        "part-d-eob.chart1.rows[1].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[1].otherPayer": [
+                        "part-d-eob.chart1.rows[1].drug",
+                        "part-d-eob.chart1.rows[1].drugPrice",
+                        "part-d-eob.chart1.rows[1].fillDate",
+                        "part-d-eob.chart1.rows[1].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[1].otherPayments",
+                        "part-d-eob.chart1.rows[1].pharmacy",
+                        "part-d-eob.chart1.rows[1].planPaid",
+                        "part-d-eob.chart1.rows[1].priceChange",
+                        "part-d-eob.chart1.rows[1].rxNumber",
+                        "part-d-eob.chart1.rows[1].supply",
+                        "part-d-eob.chart1.rows[1].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[1].otherPayments": [
+                        "part-d-eob.chart1.rows[1].drug",
+                        "part-d-eob.chart1.rows[1].drugPrice",
+                        "part-d-eob.chart1.rows[1].fillDate",
+                        "part-d-eob.chart1.rows[1].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[1].otherPayer",
+                        "part-d-eob.chart1.rows[1].pharmacy",
+                        "part-d-eob.chart1.rows[1].planPaid",
+                        "part-d-eob.chart1.rows[1].priceChange",
+                        "part-d-eob.chart1.rows[1].rxNumber",
+                        "part-d-eob.chart1.rows[1].supply",
+                        "part-d-eob.chart1.rows[1].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[1].pharmacy": [
+                        "part-d-eob.chart1.rows[1].drug",
+                        "part-d-eob.chart1.rows[1].drugPrice",
+                        "part-d-eob.chart1.rows[1].fillDate",
+                        "part-d-eob.chart1.rows[1].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[1].otherPayer",
+                        "part-d-eob.chart1.rows[1].otherPayments",
+                        "part-d-eob.chart1.rows[1].planPaid",
+                        "part-d-eob.chart1.rows[1].priceChange",
+                        "part-d-eob.chart1.rows[1].rxNumber",
+                        "part-d-eob.chart1.rows[1].supply",
+                        "part-d-eob.chart1.rows[1].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[1].planPaid": [
+                        "part-d-eob.chart1.rows[1].drug",
+                        "part-d-eob.chart1.rows[1].drugPrice",
+                        "part-d-eob.chart1.rows[1].fillDate",
+                        "part-d-eob.chart1.rows[1].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[1].otherPayer",
+                        "part-d-eob.chart1.rows[1].otherPayments",
+                        "part-d-eob.chart1.rows[1].pharmacy",
+                        "part-d-eob.chart1.rows[1].priceChange",
+                        "part-d-eob.chart1.rows[1].rxNumber",
+                        "part-d-eob.chart1.rows[1].supply",
+                        "part-d-eob.chart1.rows[1].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[1].priceChange": [
+                        "part-d-eob.chart1.rows[1].drug",
+                        "part-d-eob.chart1.rows[1].drugPrice",
+                        "part-d-eob.chart1.rows[1].fillDate",
+                        "part-d-eob.chart1.rows[1].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[1].otherPayer",
+                        "part-d-eob.chart1.rows[1].otherPayments",
+                        "part-d-eob.chart1.rows[1].pharmacy",
+                        "part-d-eob.chart1.rows[1].planPaid",
+                        "part-d-eob.chart1.rows[1].rxNumber",
+                        "part-d-eob.chart1.rows[1].supply",
+                        "part-d-eob.chart1.rows[1].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[1].rxNumber": [
+                        "part-d-eob.chart1.rows[1].drug",
+                        "part-d-eob.chart1.rows[1].drugPrice",
+                        "part-d-eob.chart1.rows[1].fillDate",
+                        "part-d-eob.chart1.rows[1].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[1].otherPayer",
+                        "part-d-eob.chart1.rows[1].otherPayments",
+                        "part-d-eob.chart1.rows[1].pharmacy",
+                        "part-d-eob.chart1.rows[1].planPaid",
+                        "part-d-eob.chart1.rows[1].priceChange",
+                        "part-d-eob.chart1.rows[1].supply",
+                        "part-d-eob.chart1.rows[1].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[1].supply": [
+                        "part-d-eob.chart1.rows[1].drug",
+                        "part-d-eob.chart1.rows[1].drugPrice",
+                        "part-d-eob.chart1.rows[1].fillDate",
+                        "part-d-eob.chart1.rows[1].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[1].otherPayer",
+                        "part-d-eob.chart1.rows[1].otherPayments",
+                        "part-d-eob.chart1.rows[1].pharmacy",
+                        "part-d-eob.chart1.rows[1].planPaid",
+                        "part-d-eob.chart1.rows[1].priceChange",
+                        "part-d-eob.chart1.rows[1].rxNumber",
+                        "part-d-eob.chart1.rows[1].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[1].youPaid": [
+                        "part-d-eob.chart1.rows[1].drug",
+                        "part-d-eob.chart1.rows[1].drugPrice",
+                        "part-d-eob.chart1.rows[1].fillDate",
+                        "part-d-eob.chart1.rows[1].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[1].otherPayer",
+                        "part-d-eob.chart1.rows[1].otherPayments",
+                        "part-d-eob.chart1.rows[1].pharmacy",
+                        "part-d-eob.chart1.rows[1].planPaid",
+                        "part-d-eob.chart1.rows[1].priceChange",
+                        "part-d-eob.chart1.rows[1].rxNumber",
+                        "part-d-eob.chart1.rows[1].supply"
+                      ],
+                      "part-d-eob.chart1.rows[2].drug": [
+                        "part-d-eob.chart1.rows[2].drugPrice",
+                        "part-d-eob.chart1.rows[2].fillDate",
+                        "part-d-eob.chart1.rows[2].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[2].otherPayer",
+                        "part-d-eob.chart1.rows[2].otherPayments",
+                        "part-d-eob.chart1.rows[2].pharmacy",
+                        "part-d-eob.chart1.rows[2].planPaid",
+                        "part-d-eob.chart1.rows[2].priceChange",
+                        "part-d-eob.chart1.rows[2].rxNumber",
+                        "part-d-eob.chart1.rows[2].supply",
+                        "part-d-eob.chart1.rows[2].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[2].drugPrice": [
+                        "part-d-eob.chart1.rows[2].drug",
+                        "part-d-eob.chart1.rows[2].fillDate",
+                        "part-d-eob.chart1.rows[2].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[2].otherPayer",
+                        "part-d-eob.chart1.rows[2].otherPayments",
+                        "part-d-eob.chart1.rows[2].pharmacy",
+                        "part-d-eob.chart1.rows[2].planPaid",
+                        "part-d-eob.chart1.rows[2].priceChange",
+                        "part-d-eob.chart1.rows[2].rxNumber",
+                        "part-d-eob.chart1.rows[2].supply",
+                        "part-d-eob.chart1.rows[2].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[2].fillDate": [
+                        "part-d-eob.chart1.rows[2].drug",
+                        "part-d-eob.chart1.rows[2].drugPrice",
+                        "part-d-eob.chart1.rows[2].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[2].otherPayer",
+                        "part-d-eob.chart1.rows[2].otherPayments",
+                        "part-d-eob.chart1.rows[2].pharmacy",
+                        "part-d-eob.chart1.rows[2].planPaid",
+                        "part-d-eob.chart1.rows[2].priceChange",
+                        "part-d-eob.chart1.rows[2].rxNumber",
+                        "part-d-eob.chart1.rows[2].supply",
+                        "part-d-eob.chart1.rows[2].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[2].lowerCostAlternative": [
+                        "part-d-eob.chart1.rows[2].drug",
+                        "part-d-eob.chart1.rows[2].drugPrice",
+                        "part-d-eob.chart1.rows[2].fillDate",
+                        "part-d-eob.chart1.rows[2].otherPayer",
+                        "part-d-eob.chart1.rows[2].otherPayments",
+                        "part-d-eob.chart1.rows[2].pharmacy",
+                        "part-d-eob.chart1.rows[2].planPaid",
+                        "part-d-eob.chart1.rows[2].priceChange",
+                        "part-d-eob.chart1.rows[2].rxNumber",
+                        "part-d-eob.chart1.rows[2].supply",
+                        "part-d-eob.chart1.rows[2].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[2].otherPayer": [
+                        "part-d-eob.chart1.rows[2].drug",
+                        "part-d-eob.chart1.rows[2].drugPrice",
+                        "part-d-eob.chart1.rows[2].fillDate",
+                        "part-d-eob.chart1.rows[2].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[2].otherPayments",
+                        "part-d-eob.chart1.rows[2].pharmacy",
+                        "part-d-eob.chart1.rows[2].planPaid",
+                        "part-d-eob.chart1.rows[2].priceChange",
+                        "part-d-eob.chart1.rows[2].rxNumber",
+                        "part-d-eob.chart1.rows[2].supply",
+                        "part-d-eob.chart1.rows[2].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[2].otherPayments": [
+                        "part-d-eob.chart1.rows[2].drug",
+                        "part-d-eob.chart1.rows[2].drugPrice",
+                        "part-d-eob.chart1.rows[2].fillDate",
+                        "part-d-eob.chart1.rows[2].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[2].otherPayer",
+                        "part-d-eob.chart1.rows[2].pharmacy",
+                        "part-d-eob.chart1.rows[2].planPaid",
+                        "part-d-eob.chart1.rows[2].priceChange",
+                        "part-d-eob.chart1.rows[2].rxNumber",
+                        "part-d-eob.chart1.rows[2].supply",
+                        "part-d-eob.chart1.rows[2].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[2].pharmacy": [
+                        "part-d-eob.chart1.rows[2].drug",
+                        "part-d-eob.chart1.rows[2].drugPrice",
+                        "part-d-eob.chart1.rows[2].fillDate",
+                        "part-d-eob.chart1.rows[2].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[2].otherPayer",
+                        "part-d-eob.chart1.rows[2].otherPayments",
+                        "part-d-eob.chart1.rows[2].planPaid",
+                        "part-d-eob.chart1.rows[2].priceChange",
+                        "part-d-eob.chart1.rows[2].rxNumber",
+                        "part-d-eob.chart1.rows[2].supply",
+                        "part-d-eob.chart1.rows[2].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[2].planPaid": [
+                        "part-d-eob.chart1.rows[2].drug",
+                        "part-d-eob.chart1.rows[2].drugPrice",
+                        "part-d-eob.chart1.rows[2].fillDate",
+                        "part-d-eob.chart1.rows[2].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[2].otherPayer",
+                        "part-d-eob.chart1.rows[2].otherPayments",
+                        "part-d-eob.chart1.rows[2].pharmacy",
+                        "part-d-eob.chart1.rows[2].priceChange",
+                        "part-d-eob.chart1.rows[2].rxNumber",
+                        "part-d-eob.chart1.rows[2].supply",
+                        "part-d-eob.chart1.rows[2].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[2].priceChange": [
+                        "part-d-eob.chart1.rows[2].drug",
+                        "part-d-eob.chart1.rows[2].drugPrice",
+                        "part-d-eob.chart1.rows[2].fillDate",
+                        "part-d-eob.chart1.rows[2].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[2].otherPayer",
+                        "part-d-eob.chart1.rows[2].otherPayments",
+                        "part-d-eob.chart1.rows[2].pharmacy",
+                        "part-d-eob.chart1.rows[2].planPaid",
+                        "part-d-eob.chart1.rows[2].rxNumber",
+                        "part-d-eob.chart1.rows[2].supply",
+                        "part-d-eob.chart1.rows[2].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[2].rxNumber": [
+                        "part-d-eob.chart1.rows[2].drug",
+                        "part-d-eob.chart1.rows[2].drugPrice",
+                        "part-d-eob.chart1.rows[2].fillDate",
+                        "part-d-eob.chart1.rows[2].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[2].otherPayer",
+                        "part-d-eob.chart1.rows[2].otherPayments",
+                        "part-d-eob.chart1.rows[2].pharmacy",
+                        "part-d-eob.chart1.rows[2].planPaid",
+                        "part-d-eob.chart1.rows[2].priceChange",
+                        "part-d-eob.chart1.rows[2].supply",
+                        "part-d-eob.chart1.rows[2].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[2].supply": [
+                        "part-d-eob.chart1.rows[2].drug",
+                        "part-d-eob.chart1.rows[2].drugPrice",
+                        "part-d-eob.chart1.rows[2].fillDate",
+                        "part-d-eob.chart1.rows[2].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[2].otherPayer",
+                        "part-d-eob.chart1.rows[2].otherPayments",
+                        "part-d-eob.chart1.rows[2].pharmacy",
+                        "part-d-eob.chart1.rows[2].planPaid",
+                        "part-d-eob.chart1.rows[2].priceChange",
+                        "part-d-eob.chart1.rows[2].rxNumber",
+                        "part-d-eob.chart1.rows[2].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[2].youPaid": [
+                        "part-d-eob.chart1.rows[2].drug",
+                        "part-d-eob.chart1.rows[2].drugPrice",
+                        "part-d-eob.chart1.rows[2].fillDate",
+                        "part-d-eob.chart1.rows[2].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[2].otherPayer",
+                        "part-d-eob.chart1.rows[2].otherPayments",
+                        "part-d-eob.chart1.rows[2].pharmacy",
+                        "part-d-eob.chart1.rows[2].planPaid",
+                        "part-d-eob.chart1.rows[2].priceChange",
+                        "part-d-eob.chart1.rows[2].rxNumber",
+                        "part-d-eob.chart1.rows[2].supply"
+                      ],
+                      "part-d-eob.chart1.rows[3].drug": [
+                        "part-d-eob.chart1.rows[3].drugPrice",
+                        "part-d-eob.chart1.rows[3].fillDate",
+                        "part-d-eob.chart1.rows[3].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[3].otherPayer",
+                        "part-d-eob.chart1.rows[3].otherPayments",
+                        "part-d-eob.chart1.rows[3].pharmacy",
+                        "part-d-eob.chart1.rows[3].planPaid",
+                        "part-d-eob.chart1.rows[3].priceChange",
+                        "part-d-eob.chart1.rows[3].rxNumber",
+                        "part-d-eob.chart1.rows[3].supply",
+                        "part-d-eob.chart1.rows[3].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[3].drugPrice": [
+                        "part-d-eob.chart1.rows[3].drug",
+                        "part-d-eob.chart1.rows[3].fillDate",
+                        "part-d-eob.chart1.rows[3].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[3].otherPayer",
+                        "part-d-eob.chart1.rows[3].otherPayments",
+                        "part-d-eob.chart1.rows[3].pharmacy",
+                        "part-d-eob.chart1.rows[3].planPaid",
+                        "part-d-eob.chart1.rows[3].priceChange",
+                        "part-d-eob.chart1.rows[3].rxNumber",
+                        "part-d-eob.chart1.rows[3].supply",
+                        "part-d-eob.chart1.rows[3].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[3].fillDate": [
+                        "part-d-eob.chart1.rows[3].drug",
+                        "part-d-eob.chart1.rows[3].drugPrice",
+                        "part-d-eob.chart1.rows[3].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[3].otherPayer",
+                        "part-d-eob.chart1.rows[3].otherPayments",
+                        "part-d-eob.chart1.rows[3].pharmacy",
+                        "part-d-eob.chart1.rows[3].planPaid",
+                        "part-d-eob.chart1.rows[3].priceChange",
+                        "part-d-eob.chart1.rows[3].rxNumber",
+                        "part-d-eob.chart1.rows[3].supply",
+                        "part-d-eob.chart1.rows[3].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[3].lowerCostAlternative": [
+                        "part-d-eob.chart1.rows[3].drug",
+                        "part-d-eob.chart1.rows[3].drugPrice",
+                        "part-d-eob.chart1.rows[3].fillDate",
+                        "part-d-eob.chart1.rows[3].otherPayer",
+                        "part-d-eob.chart1.rows[3].otherPayments",
+                        "part-d-eob.chart1.rows[3].pharmacy",
+                        "part-d-eob.chart1.rows[3].planPaid",
+                        "part-d-eob.chart1.rows[3].priceChange",
+                        "part-d-eob.chart1.rows[3].rxNumber",
+                        "part-d-eob.chart1.rows[3].supply",
+                        "part-d-eob.chart1.rows[3].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[3].otherPayer": [
+                        "part-d-eob.chart1.rows[3].drug",
+                        "part-d-eob.chart1.rows[3].drugPrice",
+                        "part-d-eob.chart1.rows[3].fillDate",
+                        "part-d-eob.chart1.rows[3].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[3].otherPayments",
+                        "part-d-eob.chart1.rows[3].pharmacy",
+                        "part-d-eob.chart1.rows[3].planPaid",
+                        "part-d-eob.chart1.rows[3].priceChange",
+                        "part-d-eob.chart1.rows[3].rxNumber",
+                        "part-d-eob.chart1.rows[3].supply",
+                        "part-d-eob.chart1.rows[3].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[3].otherPayments": [
+                        "part-d-eob.chart1.rows[3].drug",
+                        "part-d-eob.chart1.rows[3].drugPrice",
+                        "part-d-eob.chart1.rows[3].fillDate",
+                        "part-d-eob.chart1.rows[3].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[3].otherPayer",
+                        "part-d-eob.chart1.rows[3].pharmacy",
+                        "part-d-eob.chart1.rows[3].planPaid",
+                        "part-d-eob.chart1.rows[3].priceChange",
+                        "part-d-eob.chart1.rows[3].rxNumber",
+                        "part-d-eob.chart1.rows[3].supply",
+                        "part-d-eob.chart1.rows[3].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[3].pharmacy": [
+                        "part-d-eob.chart1.rows[3].drug",
+                        "part-d-eob.chart1.rows[3].drugPrice",
+                        "part-d-eob.chart1.rows[3].fillDate",
+                        "part-d-eob.chart1.rows[3].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[3].otherPayer",
+                        "part-d-eob.chart1.rows[3].otherPayments",
+                        "part-d-eob.chart1.rows[3].planPaid",
+                        "part-d-eob.chart1.rows[3].priceChange",
+                        "part-d-eob.chart1.rows[3].rxNumber",
+                        "part-d-eob.chart1.rows[3].supply",
+                        "part-d-eob.chart1.rows[3].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[3].planPaid": [
+                        "part-d-eob.chart1.rows[3].drug",
+                        "part-d-eob.chart1.rows[3].drugPrice",
+                        "part-d-eob.chart1.rows[3].fillDate",
+                        "part-d-eob.chart1.rows[3].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[3].otherPayer",
+                        "part-d-eob.chart1.rows[3].otherPayments",
+                        "part-d-eob.chart1.rows[3].pharmacy",
+                        "part-d-eob.chart1.rows[3].priceChange",
+                        "part-d-eob.chart1.rows[3].rxNumber",
+                        "part-d-eob.chart1.rows[3].supply",
+                        "part-d-eob.chart1.rows[3].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[3].priceChange": [
+                        "part-d-eob.chart1.rows[3].drug",
+                        "part-d-eob.chart1.rows[3].drugPrice",
+                        "part-d-eob.chart1.rows[3].fillDate",
+                        "part-d-eob.chart1.rows[3].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[3].otherPayer",
+                        "part-d-eob.chart1.rows[3].otherPayments",
+                        "part-d-eob.chart1.rows[3].pharmacy",
+                        "part-d-eob.chart1.rows[3].planPaid",
+                        "part-d-eob.chart1.rows[3].rxNumber",
+                        "part-d-eob.chart1.rows[3].supply",
+                        "part-d-eob.chart1.rows[3].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[3].rxNumber": [
+                        "part-d-eob.chart1.rows[3].drug",
+                        "part-d-eob.chart1.rows[3].drugPrice",
+                        "part-d-eob.chart1.rows[3].fillDate",
+                        "part-d-eob.chart1.rows[3].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[3].otherPayer",
+                        "part-d-eob.chart1.rows[3].otherPayments",
+                        "part-d-eob.chart1.rows[3].pharmacy",
+                        "part-d-eob.chart1.rows[3].planPaid",
+                        "part-d-eob.chart1.rows[3].priceChange",
+                        "part-d-eob.chart1.rows[3].supply",
+                        "part-d-eob.chart1.rows[3].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[3].supply": [
+                        "part-d-eob.chart1.rows[3].drug",
+                        "part-d-eob.chart1.rows[3].drugPrice",
+                        "part-d-eob.chart1.rows[3].fillDate",
+                        "part-d-eob.chart1.rows[3].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[3].otherPayer",
+                        "part-d-eob.chart1.rows[3].otherPayments",
+                        "part-d-eob.chart1.rows[3].pharmacy",
+                        "part-d-eob.chart1.rows[3].planPaid",
+                        "part-d-eob.chart1.rows[3].priceChange",
+                        "part-d-eob.chart1.rows[3].rxNumber",
+                        "part-d-eob.chart1.rows[3].youPaid"
+                      ],
+                      "part-d-eob.chart1.rows[3].youPaid": [
+                        "part-d-eob.chart1.rows[3].drug",
+                        "part-d-eob.chart1.rows[3].drugPrice",
+                        "part-d-eob.chart1.rows[3].fillDate",
+                        "part-d-eob.chart1.rows[3].lowerCostAlternative",
+                        "part-d-eob.chart1.rows[3].otherPayer",
+                        "part-d-eob.chart1.rows[3].otherPayments",
+                        "part-d-eob.chart1.rows[3].pharmacy",
+                        "part-d-eob.chart1.rows[3].planPaid",
+                        "part-d-eob.chart1.rows[3].priceChange",
+                        "part-d-eob.chart1.rows[3].rxNumber",
+                        "part-d-eob.chart1.rows[3].supply"
+                      ]
+                    },
+                    "allOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "part-d-eob.stage.labels"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "part-d-eob.stage.labels[0]"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "part-d-eob.stage.about"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "part-d-eob.stage.about[0]"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "errors": {
+            "items": {
+              "required": [
+                "settled",
+                "rule"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "fieldRef"
+                  ],
+                  "properties": {
+                    "fieldRef": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "lineRef"
+                  ],
+                  "properties": {
+                    "lineRef": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "decoys": {
+            "items": {
+              "required": [
+                "settled"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "fieldRef"
+                  ],
+                  "properties": {
+                    "fieldRef": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "lineRef"
+                  ],
+                  "properties": {
+                    "lineRef": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "companions": {
+            "maxItems": 0
           }
         }
       }

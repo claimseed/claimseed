@@ -329,7 +329,7 @@
   <div class="notes-section">
     <div class="notes-title">{{ stock.page3.notesForClaimsTitle }}</div>
     {% for note in page.pageNotes %}
-    <div class="note-item"><span class="note-letter">{{ note.letter }}.</span> {{ note.text }}</div>
+    <div class="note-item"><span class="note-letter">{{ note.letter }}.</span> {% if note.lead %}<b>{{ note.lead }}</b> {% endif %}{{ note.text }}</div>
     {% endfor %}
   </div>
   {% endif %}

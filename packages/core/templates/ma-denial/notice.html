@@ -1,0 +1,25 @@
+{% extends "base-portrait.html" %}
+{# The integrated denial notice, form CMS-10003-NDMCP: the plan's block, the form's title and header fields, then the
+   form's sections in its order, and the form's footer (its number and OMB line) on every page. Every printed word is
+   the form's (data/ma-denial/stock-content.json, cms.cms-10003-ndmcp) or the notice's own (the plan's inserts and
+   sentences, the enrollee). The pages are planned in render-ma-denial.js; each page holds the blocks planned for it. #}
+{% macro line(segs) %}{% for g in segs %}{% if g.nowrap %}<span class="nw">{{ g.t }}</span>{% else %}{{ g.t }}{% endif %}{% endfor %}{% endmacro %}
+{% block extra_styles %}
+{% include "ma-denial/style.css" %}
+{% endblock %}
+{% block body %}
+{% for pg in _d.pages %}
+<div class="page">
+  {% if loop.first %}
+  <div class="hdr">
+    <div class="plan">{% for l in _d.planLines %}<div class="{{ 'pname' if loop.first else 'pline' }}">{{ line(l) }}</div>{% endfor %}</div>
+    <span class="specimen-badge">SPECIMEN</span>
+  </div>
+  <div class="title">{{ _d.notice.title }}</div>
+  <table class="kv">{% for r in _d.top %}<tr><td class="k">{{ r.label }}</td><td class="v">{{ r.value }}</td></tr>{% endfor %}</table>
+  {% endif %}
+  {% for b in pg %}<div class="r-{{ b.role }}">{% if b.role == 'b' %}<span class="dot"></span>{% endif %}{{ line(b.segments) }}</div>{% endfor %}
+  {% if _d.footLines %}<div class="foot">{% for l in _d.footLines %}<div>{{ l }}</div>{% endfor %}</div>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

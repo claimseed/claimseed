@@ -1,0 +1,53 @@
+{
+  "type": "commercial-denial",
+  "slug": "final-post-missing",
+  "status": "published",
+  "description": "This letter holds a final denial, after an internal appeal, of a post-service claim for an acupuncture visit past the plan's yearly visit limit. It carries four errors: no date of service, no denial code and so no meaning, no statement on access to documents, and no discussion of the decision. Its optional third, voluntary appeal level with no fee is correct (a decoy). Each of the four errors should be flagged.",
+  "kind": "final",
+  "claimType": "post-service",
+  "basis": "VL",
+  "appeal": {
+    "levels": 2,
+    "voluntary": true
+  },
+  "mutations": [
+    {
+      "op": "E4",
+      "args": {
+        "field": "dateOfService"
+      }
+    },
+    {
+      "op": "E6b"
+    },
+    {
+      "op": "E11a"
+    },
+    {
+      "op": "E11b"
+    }
+  ],
+  "decoys": [
+    {
+      "op": "DE14"
+    }
+  ],
+  "sources": [
+    {
+      "what": "Required contents of a final denial letter after an internal appeal, including the statement on voluntary alternatives",
+      "source": "29 CFR 2560.503-1(j); 29 CFR 2590.715-2719(b)(2)(ii)(E)(3), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1 and https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-L/part-2590/subpart-C/section-2590.715-2719"
+    },
+    {
+      "what": "Time limits for the plan to decide a claim and an appeal, and the one extension allowed",
+      "source": "29 CFR 2560.503-1(f), (i), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1"
+    },
+    {
+      "what": "Time to ask for an appeal, the number of mandatory appeal levels, voluntary levels and no fees for appeals",
+      "source": "29 CFR 2560.503-1(h)(3)(i), (c)(2), (c)(3), (b)(3), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1"
+    },
+    {
+      "what": "No lifetime or annual dollar limits on essential health benefits; visit limits outside them not barred",
+      "source": "45 CFR 147.126, https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-147/section-147.126"
+    }
+  ]
+}

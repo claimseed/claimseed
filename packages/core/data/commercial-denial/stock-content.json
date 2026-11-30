@@ -1,0 +1,158 @@
+{
+  "title": {
+    "initial": "Notice of Denial (Adverse Benefit Determination)",
+    "final": "Notice of Final Denial After Your Internal Appeal"
+  },
+  "opening": {
+    "post-service": "This letter is a notice that {plan} will not pay the claim described below, for care you have already received. The explanation of benefits (EOB) sent with this letter shows the same claim.",
+    "pre-service": "This letter is a notice that {plan} has not approved the request described below to approve care before you receive it. The plan decided that the care requested is not medically necessary.",
+    "final": "This letter is a notice of the plan's decision on your internal appeal. {plan} reviewed your appeal and upholds its denial of the claim or request described below. This is the plan's final decision on your internal appeal."
+  },
+  "retain": "Please keep this letter with your records.",
+  "labels": {
+    "date": "Date of this letter",
+    "claimant": "Patient",
+    "memberId": "Member ID",
+    "plan": "Plan name",
+    "claimType": "Type of claim",
+    "appealedClaimType": "Type of claim appealed",
+    "claimNumber": "Claim number",
+    "dateOfService": "Date of service",
+    "plannedDate": "Planned date of service",
+    "provider": "Provider",
+    "requestingProvider": "Requesting provider",
+    "claimAmount": "Amount billed",
+    "service": "Service",
+    "received": "Date received by the plan",
+    "appealReceived": "Date the plan received your appeal",
+    "extension": "Extension notice",
+    "denialCode": "Denial code",
+    "denialCodeMeaning": "What the denial code means",
+    "reason": "Reason for the denial",
+    "planProvision": "Plan terms used for this decision",
+    "planStandard": "Standard used in this decision",
+    "informationNeeded": "Information needed for approval",
+    "internalRule": "Internal rule or guideline",
+    "clinicalRationale": "Clinical reasons for the decision",
+    "decisionDiscussion": "Discussion of the decision",
+    "codes": "Diagnosis and treatment codes",
+    "appealWindow": "Time limit to appeal",
+    "appealProcedure": "How to appeal",
+    "appealDecisionTime": "Time for the appeal decision",
+    "appealLevels": "Levels of appeal",
+    "voluntaryAppeal": "Optional voluntary appeal",
+    "externalReview": "Independent external review",
+    "externalReviewDeadline": "Time limit for external review",
+    "expeditedExternalReview": "Faster (expedited) external review",
+    "rightToSue": "Your right to file a lawsuit",
+    "documentAccess": "Access to your claim documents",
+    "otherOptions": "Other ways to settle a disagreement",
+    "help": "Where to get help"
+  },
+  "sections": {
+    "details": "Details of your claim or request",
+    "why": "Reasons for the denial",
+    "decision": "The decision on your appeal",
+    "appeal": "Your right to an internal appeal",
+    "review": "Your right to an independent external review",
+    "lawsuit": "Your right to file a lawsuit",
+    "documents": "Your right to see your documents",
+    "help": "Where to get help"
+  },
+  "claimTypes": {
+    "post-service": "Post-service claim",
+    "pre-service": "Pre-service claim"
+  },
+  "planText": "{plan} is a self-funded group health plan sponsored by {sponsor}. {insurer} administers claims for the plan and signs this letter on the plan's behalf.",
+  "planStatus": "Under the Affordable Care Act, the plan is not a grandfathered health plan, so the Act's rules for appeals and external review apply to it.",
+  "reasons": {
+    "priorApproval": "The plan requires approval in advance for this elective knee surgery, and the surgery took place without that approval.",
+    "VL": "The plan covers 12 acupuncture visits each year, and you had already used all 12 this year before this visit, so this visit is not covered. The plan makes no exception to this limit for medical need."
+  },
+  "medicalNecessity": {
+    "MN1": {
+      "code": "NT",
+      "meaning": "Not medically necessary: the records do not show a trial of nonsurgical care before surgery.",
+      "reason": "The records sent with this request do not show that you tried at least six weeks of nonsurgical care, such as physical therapy and medicine, before surgery. Without that, the plan cannot find that the surgery is medically necessary at this time.",
+      "reasonCriteria": "The plan reviewed this request using its clinical criteria for this surgery and found that the request does not meet them, so the surgery is not medically necessary at this time.",
+      "standard": "The plan defines medically necessary care as care that is needed to diagnose or treat an illness or injury, meets generally accepted standards of medical practice, is right for your condition, and is not mainly for convenience or more costly than another option likely to work as well.",
+      "informationNeeded": "Office or therapy notes that show at least six weeks of nonsurgical care, such as physical therapy and medicine, and how your knee responded. These would show whether the surgery meets the plan's standard for medically necessary care.",
+      "rationale": "A plan reviewer compared your records with the plan's terms for medically necessary care. Under those terms, surgery to trim torn knee cartilage is needed only when nonsurgical care, such as physical therapy and medicine, has been tried for at least six weeks without enough relief. Your records do not show that care, so the reviewer could not find that surgery is needed for your knee at this time.",
+      "discussion": "A doctor with training in treating knee problems, who did not make the first decision and is not supervised by the person who did, reviewed your appeal, the records sent with it and the records from the first request. The reviewer looked for records of at least six weeks of nonsurgical care, such as physical therapy and medicine, before surgery. The records still do not show that care, so the surgery does not meet the plan's standard for medically necessary care, and the plan upholds its denial.",
+      "reasonBare": "The plan decided that the surgery requested is not medically necessary at this time."
+    },
+    "MN2": {
+      "code": "IM",
+      "meaning": "Not medically necessary: the imaging does not show the kind of cartilage tear this surgery treats.",
+      "reason": "The imaging sent with this request does not show a tear of the knee cartilage of the kind this surgery treats. Without that finding, the plan cannot find that the surgery is medically necessary at this time.",
+      "reasonCriteria": "The plan reviewed this request using its clinical criteria for this surgery and found that the request does not meet them, so the surgery is not medically necessary at this time.",
+      "standard": "The plan defines medically necessary care as care that is needed to diagnose or treat an illness or injury, meets generally accepted standards of medical practice, is right for your condition, and is not mainly for convenience or more costly than another option likely to work as well.",
+      "informationNeeded": "Imaging reports, and the images if available, that show a tear of the knee cartilage of the kind this surgery treats. These would show whether the surgery meets the plan's standard for medically necessary care.",
+      "rationale": "A plan reviewer compared your records with the plan's terms for medically necessary care. This surgery treats a specific kind of tear in the knee cartilage, and under those terms imaging must show that kind of tear. The imaging sent does not show it, so the surgery is not expected to help your knee, and the reviewer could not find that it is needed at this time.",
+      "discussion": "A doctor with training in treating knee problems, who did not make the first decision and is not supervised by the person who did, reviewed your appeal, the records sent with it and the records from the first request. The reviewer looked for imaging that shows a tear of the knee cartilage of the kind this surgery treats. The imaging still does not show that kind of tear, so the surgery does not meet the plan's standard for medically necessary care, and the plan upholds its denial.",
+      "reasonBare": "The plan decided that the surgery requested is not medically necessary at this time."
+    }
+  },
+  "postDiscussion": {
+    "PO": "A plan reviewer who did not make the first decision reviewed your appeal and the records sent with it against the plan's terms. Under those terms, this elective surgery needed the plan's approval in advance, and the records show that the surgery took place without that approval. For that reason the plan upholds its denial. Because the provider is out of network, you may owe the provider's full charge.",
+    "VL": "A plan reviewer who did not make the first decision reviewed your appeal and the records sent with it against the plan's terms. Under those terms, the plan covers 12 acupuncture visits each year, and the records show that you had used all 12 before this visit. The plan's terms make no exception to this limit for medical need, so the plan upholds its denial."
+  },
+  "internalRule": {
+    "clean": "The plan relied on an internal rule, guideline, protocol or similar criterion in making this decision. You may ask for a copy at no cost.",
+    "hedged": "The plan may have relied on an internal rule, guideline, protocol or similar criterion in making this decision. If so, you may ask for a copy at no cost."
+  },
+  "rationaleOnRequest": "You may ask, at no cost, for an explanation of the scientific or clinical judgment for this decision, applying the plan's terms to your medical circumstances.",
+  "codes": {
+    "clean": "You may ask, at no cost, for the diagnosis and treatment codes for this claim or request and what they mean. Asking for them does not start an appeal.",
+    "countsAsAppeal": "You may ask, at no cost, for the diagnosis and treatment codes for this claim or request and what they mean. Asking for them counts as a request for an internal appeal."
+  },
+  "appealWindow": {
+    "fromReceipt": "You must ask for an internal appeal within {days} days after you receive this letter.",
+    "fromService": "You must ask for an internal appeal within {days} days after the date of service."
+  },
+  "appealProcedure": "To ask for an internal appeal, write to {insurer} or call {insurer} at {phone}. Give the claim number or describe the request, say why you disagree with the decision, and include any records that support your appeal. You may send written comments, documents and other information, and you may name someone, such as your doctor or a family member, to act for you.",
+  "appealDecisionTime": {
+    "oneLevel": "The plan will decide your appeal within {days} days after the plan receives your appeal.",
+    "twoLevels": "The plan has two levels of internal appeal, and it will decide each level within {days} days after it receives the appeal for that level."
+  },
+  "appealLevels": {
+    "1": "You must complete one level of internal appeal before you may file a lawsuit.",
+    "2": "You must complete two levels of internal appeal before you may file a lawsuit.",
+    "3": "You must complete three levels of internal appeal before you may file a lawsuit."
+  },
+  "voluntaryAppeal": {
+    "clean": "After the required levels of internal appeal, the plan offers an optional voluntary level of appeal. It costs nothing, you do not have to use it before you file a lawsuit, and choosing it does not affect your other rights.",
+    "fee": "After the required levels of internal appeal, the plan offers an optional voluntary level of appeal. It has a fee of {amount}, you do not have to use it before you file a lawsuit, and choosing it does not affect your other rights."
+  },
+  "externalReview": {
+    "availableInitial": "An independent review organization, which does not work for the plan, can review this decision because it is based on medical necessity. You can request this external review if the plan still denies the request after your internal appeal.",
+    "availableFinal": "An independent review organization, which does not work for the plan, can review this decision because it is based on medical necessity. Your internal appeal is complete, so you can request this external review.",
+    "notAvailable": "External review by an independent review organization is not available for this decision."
+  },
+  "externalReviewDeadline": {
+    "clean": "You must ask for external review within four months after you receive this letter.",
+    "dated": "If you receive this letter on {noticeDate}, the last day to ask for external review is {date}.",
+    "shorter": "You must ask for external review within {days} days after you receive this letter."
+  },
+  "expedited": {
+    "hours": "An expedited (faster) external review is decided within {hours} hours, for cases where waiting could seriously harm your health.",
+    "days": "An expedited (faster) external review is decided within {days} days, for cases where waiting could seriously harm your health."
+  },
+  "rightToSue": {
+    "final": "After this decision, you have the right to file a civil action (a lawsuit) under section 502(a) of ERISA."
+  },
+  "documentAccess": "You may ask, at no cost, for reasonable access to and copies of all documents, records and other information relevant to your claim.",
+  "extension": {
+    "notice": "On {date}, the plan told you it needed more time to decide because {circumstance}, and that it expected to decide by {expected}.",
+    "circumstances": [
+      "a storm closed the plan's claims office for several days",
+      "a computer system failure stopped all claims processing for several days"
+    ]
+  },
+  "requestedService": "Arthroscopic knee surgery to trim torn cartilage",
+  "cms": {
+    "ecfr-29cfr2560-503-1-j5iii": {
+      "adrStatement": "You and your plan may have other voluntary alternative dispute resolution options, such as mediation. One way to find out what may be available is to contact your local U.S. Department of Labor Office and your State insurance regulatory agency."
+    }
+  }
+}

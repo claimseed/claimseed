@@ -7,7 +7,7 @@ import fs from 'fs'; import os from 'os'; import path from 'path';
 import { fileURLToPath } from 'url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { generateData, findChrome, verifyFromSeed, VARIANT_STRINGS, variantIds } from '@claimseed/core';
+import { generateData, findChrome, verifyFromSeed, VARIANT_STRINGS, variantIds, RENDERERS, listScenarios, loadScenario } from '@claimseed/core';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(here, '../src/cli.js');
@@ -116,7 +116,7 @@ test('agent text: the instructions, describe_document_type and build_test_case n
   assert.match(c.getInstructions(), /commercial-eob takes no layout_variant: its insurer option/); assert.match(c.getInstructions(), /provider's statement/);
   assert.match(tools.find((t) => t.name === 'describe_document_type').description, /layout variant ids/);
   const kinds = { errors: new Set(), decoys: new Set() };
-  for (const type of ['msn', 'itemized-bill', 'ppo-eob', 'hmo-eob', 'commercial-eob']) {
+  for (const type of (await call('list_document_types')).structuredContent.types.map((t) => t.type)) {
     const r = await call('describe_document_type', { type });
     assert.ok(!r.isError, r.content?.[0]?.text);
     assert.deepEqual(r.structuredContent.layoutVariants, variantIds(type), `${type}: the published ids`);
@@ -126,7 +126,14 @@ test('agent text: the instructions, describe_document_type and build_test_case n
   // the kinds the published scenarios produce, as the mutation catalog derives them from the operations
   const cat = JSON.parse((await c.readResource({ uri: 'catalog://mutations' })).contents[0].text);
   assert.deepEqual([...kinds.errors].sort(), [...new Set(cat.ops.flatMap((o) => o.errorKinds))].sort(), 'error kinds');
-  assert.deepEqual([...kinds.decoys].sort(), [...new Set(cat.decoyOps.flatMap((o) => o.decoyKinds))].sort(), 'decoy kinds');
+  // a notice's standing decoys (lines its form or model always prints, after the scenario's own decoys in its key) come
+  // from no operation
+  const standing = new Set();
+  for (const type of Object.keys(RENDERERS)) for (const s of listScenarios(type)) {
+    const ops = (loadScenario(type, s).decoys || []).length;
+    for (const d of generateData({ type, scenario: s, seed: 'describe' }).groundTruth.decoys.slice(ops)) standing.add(d.kind);
+  }
+  assert.deepEqual([...kinds.decoys].sort(), [...new Set([...cat.decoyOps.flatMap((o) => o.decoyKinds), ...standing])].sort(), 'decoy kinds');
   const taxonomy = (await c.readResource({ uri: 'docs://error-taxonomy' })).contents[0].text;
   for (const k of [...kinds.errors, ...kinds.decoys]) assert.ok(taxonomy.includes(`\`${k}\``), `${k} in the error taxonomy`);
   const p = await c.getPrompt({ name: 'build_test_case', arguments: { goal: 'read every line' } });

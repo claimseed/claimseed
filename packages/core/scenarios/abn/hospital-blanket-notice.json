@@ -1,0 +1,47 @@
+{
+  "type": "abn",
+  "slug": "hospital-blanket-notice",
+  "status": "published",
+  "description": "This ABN comes from a hospital's outpatient department and lists one row. The row names no specific item, only any service the patient may get, and its reason says only that Medicare may find it not medically necessary, which makes it a blanket notice. The notifier's phone number is also missing. The optional identification number is left blank, which is allowed (a decoy). The expected conclusion is that a blanket notice is not valid and does not shift the cost of any service to the patient.",
+  "kind": "hospital-outpatient",
+  "notifier": "hospital",
+  "use": "mandatory",
+  "option": 1,
+  "signed": true,
+  "dates": "standalone",
+  "rows": [
+    {
+      "service": [
+        "lab",
+        "diagnostic",
+        "imaging"
+      ]
+    }
+  ],
+  "mutations": [
+    {
+      "op": "E6"
+    },
+    {
+      "op": "E9",
+      "args": {
+        "field": "phone"
+      }
+    }
+  ],
+  "decoys": [
+    {
+      "op": "D1"
+    }
+  ],
+  "sources": [
+    {
+      "what": "What the notice must contain and how to fill it in",
+      "source": "Form CMS-R-131 and its instructions, https://www.cms.gov/medicare/forms-notices/beneficiary-notices-initiative/ffs-abn"
+    },
+    {
+      "what": "When a notice is required and when it is valid",
+      "source": "Medicare Claims Processing Manual, chapter 30, sections 40 and 50, https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/clm104c30.pdf"
+    }
+  ]
+}

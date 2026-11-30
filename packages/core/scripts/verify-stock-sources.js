@@ -58,7 +58,7 @@ for (const t of fs.readdirSync(path.join(root, 'scenarios'))) for (const f of fs
 // launcher and printer carry only error messages and paths.
 const generatorLiterals = [];
 function walkSrc(dir, out = []) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) walkSrc(p, out); else if (p.endsWith('.js')) out.push(p); } return out; }
-const srcFiles = [...(fs.existsSync(path.join(root, 'src/generate')) ? walkSrc(path.join(root, 'src/generate')) : []), ...['src/render.js', 'src/render-ma.js', 'src/layouts.js'].map((f) => path.join(root, f)).filter(fs.existsSync)];
+const srcFiles = [...(fs.existsSync(path.join(root, 'src/generate')) ? walkSrc(path.join(root, 'src/generate')) : []), ...['src/render.js', 'src/render-ma.js', 'src/render-commercial.js', 'src/render-commercial-denial.js', 'src/render-ma-denial.js', 'src/render-abn.js', 'src/render-gfe.js', 'src/render-part-d.js', 'src/hand.js', 'src/layouts.js'].map((f) => path.join(root, f)).filter(fs.existsSync)];
 for (const f of srcFiles) {
   const src = fs.readFileSync(f, 'utf-8').replace(/\/\*[\s\S]*?\*\//g, ' ').split('\n').map((l) => l.replace(/(^|[^:'"`\\])\/\/.*$/, '$1')).join('\n');
   // Literals are judged one by one, and ALSO as the runs they are concatenated into: consecutive literals
@@ -130,7 +130,7 @@ const allStrings = (v, out = new Set()) => { if (typeof v === 'string') out.add(
 let rendered = false;   // set when the capture render below ran (not with --no-render, nor on another copy via --root)
 if (!process.argv.includes('--no-render') && fs.existsSync(path.join(root, 'src/index.js')) && path.resolve(root) === path.resolve(path.join(path.dirname(fileURLToPath(import.meta.url)), '..'))) {
   rendered = true;
-  const idx = await import(path.join(root, 'src/index.js')); const { printHooks } = await import(path.join(root, 'src/browser.js'));
+  const idx = await import(path.join(root, 'src/index.js')); const { COMPANION_RENDERERS } = await import(path.join(root, 'src/layouts.js')); const { printHooks } = await import(path.join(root, 'src/browser.js'));
   const { renderStatement } = await import(path.join(root, 'src/render.js')); const { generatePair } = await import(path.join(root, 'src/generate/index.js'));
   const { loadVerifiedSentences } = await import('./lib/provenance.js');
   const GRAMS = new Set(); for (const sent of loadVerifiedSentences(root)) { const w = sent.split(' '); for (let i = 0; i + 5 <= w.length; i++) GRAMS.add(w.slice(i, i + 5).join(' ')); }
@@ -155,11 +155,12 @@ if (!process.argv.includes('--no-render') && fs.existsSync(path.join(root, 'src/
   // statement: the provider statement printed beside the EOB, with the itemized bill's stock and data/pair.json's labels
   const judge = async (type, where, gen, { allData = false, statement = false } = {}) => {
     const stock = JSON.parse(fs.readFileSync(path.join(root, 'data', statement ? 'itemized-bill' : type, 'stock-content.json'), 'utf-8'));
+    const renderer = idx.RENDERERS[type] || COMPANION_RENDERERS[type];   // a companion-only type (the self-pay statement) has no batch renderer
     const pagesBySeed = {};
     for (const seed of ['vss-a', 'vss-b']) {
       const pages = []; printHooks.capture = (h) => pages.push(h);
       const work = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-vss-render-'));
-      try { await (statement ? renderStatement(gen(seed).data, stock, PAIR_LABELS, work, {}) : idx.RENDERERS[type](gen(seed).data, stock, work, {})); } finally { printHooks.capture = null; fs.rmSync(work, { recursive: true, force: true }); }
+      try { await (statement ? renderStatement(gen(seed).data, stock, PAIR_LABELS, work, {}) : renderer(gen(seed).data, stock, work, {})); } finally { printHooks.capture = null; fs.rmSync(work, { recursive: true, force: true }); }
       pagesBySeed[seed] = { pages, data: gen(seed).data };
     }
     const a = allStrings(pagesBySeed['vss-a'].data), b = allStrings(pagesBySeed['vss-b'].data);
@@ -186,6 +187,11 @@ if (!process.argv.includes('--no-render') && fs.existsSync(path.join(root, 'src/
     }
   };
   for (const type of Object.keys(idx.RENDERERS)) for (const scenario of idx.listScenarios(type)) await judge(type, `${type}/${scenario}`, (seed) => idx.generateData({ type, scenario, seed }));
+  // each companion a notice renders with, with its own renderer and stock
+  for (const type of Object.keys(idx.RENDERERS)) for (const scenario of idx.listScenarios(type)) {
+    const cs = idx.generateData({ type, scenario, seed: 'vss-a' }).companions || [];
+    for (const [i, c] of cs.entries()) await judge(c.type, `${type}/${scenario} companion ${c.role}, ${c.type}`, (seed) => idx.generateData({ type, scenario, seed }).companions[i]);
+  }
   // the provider statement beside every scenario of each type that has one, the variants in turn (a variant that does
   // not apply to the claim gives the clean statement, as a batch makes it)
   for (const type of idx.PAIRED_TYPES) for (const [i, scenario] of idx.listScenarios(type).entries()) {

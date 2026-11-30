@@ -1,0 +1,3 @@
+29 CFR 2560.503-1(j)(5)(iii), public domain. Source: https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1; no file downloaded, so no sha256 is recorded; the text below, read on 2026-11-23 from three copies that agree word for word (eCFR, the LII copy and the govinfo 2025 annual edition), is checked by eye against eCFR before a release.
+
+(iii) The following statement: "You and your plan may have other voluntary alternative dispute resolution options, such as mediation. One way to find out what may be available is to contact your local U.S. Department of Labor Office and your State insurance regulatory agency."

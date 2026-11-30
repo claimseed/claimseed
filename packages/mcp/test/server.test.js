@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { LATEST_PROTOCOL_VERSION } from '@modelcontextprotocol/sdk/types.js';
-import { generateData, findChrome, BAND_TEXT, verifyFromSeed } from '@claimseed/core';
+import { generateData, findChrome, BAND_TEXT, verifyFromSeed, listScenarios, VARIANT_STRINGS } from '@claimseed/core';
 import { PDFDocument } from 'pdf-lib';
 import { VIEW_HTML } from '../src/view.js';
 import { readMarkers } from '../../core/test/markers-read.js';
@@ -82,8 +82,9 @@ test('degrade_document writes a degraded copy and its answer key into the worksp
 test('list_document_types and describe_document_type describe every type and scenario, with its expected findings', async () => {
   const r = await call(s.client, 'list_document_types');
   assert.ok(!r.isError);
-  assert.deepEqual(r.structuredContent.types.map((t) => t.type).sort(), ['commercial-eob', 'hmo-eob', 'itemized-bill', 'msn', 'ppo-eob']);
-  for (const t of r.structuredContent.types) assert.ok(t.title && t.description && t.scenarios.includes('baseline-clean'), t.type);
+  assert.deepEqual(r.structuredContent.types.map((t) => t.type).sort(), ['abn', 'commercial-denial', 'commercial-eob', 'gfe', 'hmo-eob', 'itemized-bill', 'ma-denial', 'msn', 'part-d-eob', 'ppo-eob']);
+  // each type lists exactly its scenarios
+  for (const t of r.structuredContent.types) { assert.ok(t.title && t.description, t.type); assert.deepEqual(t.scenarios, listScenarios(t.type), t.type); }
   const d = (await call(s.client, 'describe_document_type', { type: 'msn' })).structuredContent;
   const by = Object.fromEntries(d.scenarios.map((x) => [x.scenario, x]));
   assert.deepEqual(by['baseline-clean'].injectedErrors, []);
@@ -131,12 +132,22 @@ test('bad arguments are refused as tool errors: unknown type, path-like scenario
     [{ type: 'msn', scenario: 'baseline-clean', seed: 'a/b' }, /seed|invalid/i],
     [{ type: 'msn', scenario: 'baseline-clean', seed: '.hidden' }, /seed|invalid/i],
     [{ type: 'msn', scenario: 'baseline-clean', seed: 'x'.repeat(65) }, /seed|invalid/i],
-    [{ type: 'msn', scenario: 'no-such-scenario' }, /no scenario "no-such-scenario" for msn/],
   ];
   for (const tool of ['generate_data', 'render_document']) for (const [args, re] of cases) {
     const r = await call(s.client, tool, args);
     assert.equal(r.isError, true, `${tool} ${JSON.stringify(args)} was accepted`);
     assert.match(r.content[0].text, re, `${tool} ${JSON.stringify(args)}`);
+  }
+  // a scenario the type does not have: every tool that takes one names the type and its scenarios, never the one sent
+  const probe = 'zz-unlisted-probe-91';
+  for (const type of ['msn', 'abn', 'gfe']) {
+    const want = VARIANT_STRINGS.messages.unknownScenario.replace('{type}', type).replace('{scenarios}', listScenarios(type).join(', '));
+    for (const [tool, extra] of [['generate_data', {}], ['render_document', {}], ['degrade_document', { preset: 'scan' }], ['render_blind', {}], ['verify_document', { output: {} }]]) {
+      const r = await call(s.client, tool, { type, scenario: probe, ...extra });
+      assert.equal(r.isError, true, `${tool} ${type} was accepted`);
+      assert.equal(r.content[0].text, want, `${tool} ${type}`);
+      assert.ok(!r.content.some((c) => (c.text || '').includes(probe)), `${tool} ${type} repeats the scenario sent`);
+    }
   }
   assert.deepEqual(fs.readdirSync(s.workspace), [], 'a refused call wrote something');
 });
@@ -153,7 +164,7 @@ test('resources: the schema, catalogs, taxonomy and policy are served, and the s
   assert.equal(await read('schema://ground-truth'), fs.readFileSync(path.join(ROOT, 'schemas/ground-truth.schema.json'), 'utf-8'));
   assert.equal(await read('policy://synthetic-data'), fs.readFileSync(path.join(ROOT, 'docs/synthetic-data-policy.md'), 'utf-8'));
   const scen = JSON.parse(await read('catalog://scenarios'));
-  assert.deepEqual(Object.keys(scen).sort(), ['commercial-eob', 'hmo-eob', 'itemized-bill', 'msn', 'ppo-eob']);
+  assert.deepEqual(Object.keys(scen).sort(), ['abn', 'commercial-denial', 'commercial-eob', 'gfe', 'hmo-eob', 'itemized-bill', 'ma-denial', 'msn', 'part-d-eob', 'ppo-eob']);
   const { ops, decoyOps } = JSON.parse(await read('catalog://mutations'));
   const dup = ops.find((o) => o.op === 'duplicate-line');
   assert.ok(dup && dup.errorKinds.includes('duplicate-charge') && dup.usedBy.includes('msn/duplicate-office-visit'));

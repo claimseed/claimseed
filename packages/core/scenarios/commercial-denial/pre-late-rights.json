@@ -1,0 +1,45 @@
+{
+  "type": "commercial-denial",
+  "slug": "pre-late-rights",
+  "status": "published",
+  "description": "This denial letter holds a pre-service denial of a request for knee surgery as not medically necessary, whose reason says the plan applied its clinical criteria. It carries four errors: it is dated 31 or more days after the plan received the request, with no extension; it has no statement of the right to sue; it says external review is not available; and it says only that an internal rule may have been relied on. Its appeal window longer than 180 days is correct (a decoy). Each of the four errors should be flagged.",
+  "kind": "pre-service",
+  "basis": "medical-necessity",
+  "mutations": [
+    {
+      "op": "E14"
+    },
+    {
+      "op": "E3"
+    },
+    {
+      "op": "E9b"
+    },
+    {
+      "op": "C16"
+    }
+  ],
+  "decoys": [
+    {
+      "op": "DE13"
+    }
+  ],
+  "sources": [
+    {
+      "what": "Contents required in an initial denial letter",
+      "source": "29 CFR 2560.503-1(g); 29 CFR 2590.715-2719(b)(2)(ii)(E), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1 and https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-L/part-2590/subpart-C/section-2590.715-2719"
+    },
+    {
+      "what": "Time limits for the plan to decide a claim and an appeal, and the one extension allowed",
+      "source": "29 CFR 2560.503-1(f), (i), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1"
+    },
+    {
+      "what": "Time to ask for an appeal, the number of mandatory appeal levels, voluntary levels and no fees for appeals",
+      "source": "29 CFR 2560.503-1(h)(3)(i), (c)(2), (c)(3), (b)(3), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1"
+    },
+    {
+      "what": "External review of medical-necessity denials: who may ask, by when, and the expedited review",
+      "source": "29 CFR 2590.715-2719(d), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-L/part-2590/subpart-C/section-2590.715-2719"
+    }
+  ]
+}

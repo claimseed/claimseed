@@ -1,0 +1,70 @@
+{
+  "type": "part-d-eob",
+  "slug": "deductible-stage-decoys",
+  "status": "published",
+  "description": "This EOB covers February for a member without Extra Help in Stage 1. A 90-day insulin fill costs the capped amount while a generic pays full price, the shingles vaccine costs $0, one row prints whole dollars without cents, and the member number is the plan's own, not the Medicare number; all of these are correct (decoys). The error is that the year-to-date out-of-pocket figure leaves out this month's costs. The expected conclusion is that the year-to-date figure should include this month's out-of-pocket costs.",
+  "month": 2,
+  "stage": 1,
+  "fills": [
+    {
+      "drug": "generic"
+    },
+    {
+      "drug": "insulin",
+      "days": 90
+    },
+    {
+      "drug": "vaccine"
+    }
+  ],
+  "mutations": [
+    {
+      "op": "E1-b"
+    }
+  ],
+  "decoys": [
+    {
+      "op": "D12",
+      "args": {
+        "row": 0
+      }
+    },
+    {
+      "op": "D4",
+      "args": {
+        "row": 1
+      }
+    },
+    {
+      "op": "D5",
+      "args": {
+        "row": 2
+      }
+    },
+    {
+      "op": "D19"
+    }
+  ],
+  "sources": [
+    {
+      "what": "Required contents and due date of the Part D Explanation of Benefits",
+      "source": "42 CFR 423.128(e), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.128"
+    },
+    {
+      "what": "Standard Part D benefit, its deductible and its out-of-pocket threshold",
+      "source": "42 CFR 423.104, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.104"
+    },
+    {
+      "what": "No deductible and capped cost sharing for insulin, and no cost sharing for recommended adult vaccines",
+      "source": "42 CFR 423.120, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.120"
+    },
+    {
+      "what": "Cost sharing for members who get Extra Help",
+      "source": "42 CFR 423.782, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.782"
+    },
+    {
+      "what": "CMS model Part D Explanation of Benefits for 2026",
+      "source": "CMS model Part D EOB, CY 2026, https://www.cms.gov/files/zip/cy-2026-part-d-eob.zip"
+    }
+  ]
+}

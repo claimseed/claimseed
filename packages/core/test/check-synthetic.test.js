@@ -308,3 +308,28 @@ test('a lockfile integrity digest that happens to spell a short denylisted name 
   assert.equal(run({ 'package-lock.json': lock({ integrity: digest.replace('==', 'A==') }) }).code, 1, 'a value one character longer than a digest was exempted');
   assert.equal(run({ 'examples/package-lock.json': lock({}) }).code, 1, 'a lockfile below the root was exempted');
 });
+
+// The IDN help block (form CMS-10003-NDMCP) prints three national help lines as CMS prints them; each passes only in
+// the block's own words, line breaks allowed. The numbers are assembled here, so this file never holds one.
+test('the IDN help block\'s three lines pass in its own words only; any other toll-free or vanity number still fails', () => {
+  const MRC = J('1-888-H', 'MO-9050'); const ECL = J('1-800-6', '77-1116'); const SHIP = J('1-877-8', '39-2675');
+  const lines = { mrc: (n) => J('Medicare Rights Center: ', n), ecl: (n) => J('Elder Care Locator: ', n, ' or eldercare.acl.gov/home to find help in your community'),
+    ship: (n) => J('State Health Insurance Program: call your State Health Insurance Assistance Program for free, personalized health insurance counseling. Visit SHIPhelp.org or call ', n, ' to get the number for your local SHIP.') };
+  const block = [lines.mrc(MRC), lines.ecl(ECL), lines.ship(SHIP)];
+  assert.equal(run({ 'a.md': block.join('\n') }).code, 0, 'the block as CMS prints it');
+  assert.equal(run({ 'a.md': block.join(' ').replace(/ /g, '\n') }).code, 0, 'a line break between every word');
+  assert.equal(run({ 'a.md': [lines.mrc(MRC.replace('HMO-', 'HMO-\n')), lines.ecl(ECL.replace('-677-', '-677 -\n'))].join('\n') }).code, 0, 'a break inside a number');
+  assert.equal(run({ 'a.md': [...block, J('Plan: 614-555-', '0150'), J('Medicare: 1-800-MEDICARE (1-800-633-', '4227. TTY users call: 1-877-486-', '2048')].join('\n') }).code, 0, 'the plan\'s and Medicare\'s lines beside them');
+  for (const n of [MRC, ECL, SHIP]) {
+    assert.equal(run({ 'a.md': `call ${n}` }).code, 1, `bare: ${n}`);
+    assert.equal(run({ 'a.md': `Help line: ${n}` }).code, 1, `another label: ${n}`);
+  }
+  assert.equal(run({ 'a.md': lines.mrc(ECL) }).code, 1, 'the locator\'s number under the rights center\'s label');
+  assert.equal(run({ 'a.md': lines.ecl(SHIP) }).code, 1, 'the SHIP number under the locator\'s label');
+  assert.equal(run({ 'a.md': lines.ship(MRC) }).code, 1, 'the rights center\'s number in the SHIP sentence');
+  for (const v of [J('1-888-MEDI', 'CARE'), J('1-800-H', 'MO-9050'), J('1-888-H', 'MO-9051'), J('1 (888) MEDI', 'CARE')]) {
+    assert.equal(run({ 'a.md': `call ${v}` }).code, 1, `not caught: ${v}`);
+    assert.equal(run({ 'a.md': [lines.mrc(v), lines.ecl(ECL)].join('\n') }).code, 1, `not caught in the block: ${v}`);
+  }
+  assert.equal(run({ 'a.md': J('call 1-800-MEDI', 'CARE or 1 800 MEDI', 'CARE') }).code, 0, '1-800-MEDICARE in any spacing');
+});

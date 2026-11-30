@@ -90,6 +90,9 @@ export const WATERMARK_COLOR = rgb(0.72, 0.325, 0.118);
 // The watermark's opacity: the lightest that keeps its words readable on every output, with a margin (the floors in
 // test/marks-floors.test.js and test/degrade.test.js)
 export const WATERMARK_OPACITY = 0.07;
+// A phone photo's copy is stamped stronger: its soft focus, grain and uneven light take the most from the stamp drawn
+// on top of it (degrade.js)
+export const PHOTO_STAMP_OPACITY = 0.14;
 function drawBlockText(page, text, { x, y, cell, angleDeg, color, opacity }) {
   const a = (angleDeg * Math.PI) / 180; const cos = Math.cos(a); const sin = Math.sin(a);
   let col = 0;
@@ -141,6 +144,17 @@ function watermarkPlacement(ox, oy, width, height, mark = null) {
   const textW = cols * cell; const textH = 7 * cell; const reach = textW * Math.sin(a) + textH * Math.cos(a);
   const cx = ox + width / 2; const cy = markCentre(oy, height, reach, mark);
   const x0 = cx - (textW / 2) * Math.cos(a) + (textH / 2) * Math.sin(a); const y0 = cy - (textW / 2) * Math.sin(a) - (textH / 2) * Math.cos(a);
+  // a scanned copy's stamp is carried as the scan carried the page under it (copyMarks): turned `mark.turn` degrees
+  // about the page's centre, then moved by `mark.shift` ([x, y] points); on a page so large that the carried run
+  // would leave the page or reach the band, it stays where it was
+  const turn = mark && Number.isFinite(mark.turn) ? mark.turn : 0;
+  const shift = mark && Array.isArray(mark.shift) && mark.shift.length === 2 && mark.shift.every(Number.isFinite) ? mark.shift : [0, 0];
+  if (turn || shift[0] || shift[1]) {
+    const r = (turn * Math.PI) / 180; const px = ox + width / 2; const py = oy + height / 2; const ux = x0 - px; const uy = y0 - py;
+    const x1 = px + ux * Math.cos(r) - uy * Math.sin(r) + shift[0]; const y1 = py + ux * Math.sin(r) + uy * Math.cos(r) + shift[1];
+    const b = a + r; const corners = [[0, 0], [textW, 0], [0, textH], [textW, textH]].map(([u, v]) => [x1 + u * Math.cos(b) - v * Math.sin(b), y1 + u * Math.sin(b) + v * Math.cos(b)]);
+    if (corners.every(([x, y]) => x >= ox && x <= ox + width && y >= oy + BAND_H && y <= oy + height)) return { x0: x1, y0: y1, cell, cy, angle: angle + turn };
+  }
   return { x0, y0, cell, cy, angle };
 }
 // The watermark's centre height: as near the middle of the page as it can go (every point from the lowest height to
@@ -288,7 +302,7 @@ function visibleBox(page) {
 // remove it; the band text is the PDF-standard Helvetica (not embedded, so bytes stay deterministic) in fixed colours.
 // A visible page at least 3.6 in wide and 3 in tall: the band's fixed text fits its width at 6 pt or larger.
 const MIN_WIDTH = 259.2; const MIN_HEIGHT = 216;
-async function stampPages(doc, bandSuffix, marks = []) {
+async function stampPages(doc, bandSuffix, marks = [], opacity = WATERMARK_OPACITY) {
   // document-level actions and scripts (OpenAction, additional actions, JavaScript name tree) and the form dictionary
   // go too: a viewer could otherwise run code that hides or covers the markers when the document opens
   const cat = doc.catalog; for (const k of ['OpenAction', 'AA', 'AcroForm']) cat.delete(PDFName.of(k));
@@ -325,7 +339,7 @@ async function stampPages(doc, bandSuffix, marks = []) {
     if (!(size >= 6)) throw small();
     const tw = font.widthOfTextAtSize(text, size);
     page.drawText(text, { x: ox + Math.max(4, (width - tw) / 2), y: oy + 3, size, font, color: rgb(0.42, 0.29, 0.17) });
-    drawWatermark(page, { ox, oy, width, height }, WATERMARK_OPACITY, marks[index]);
+    drawWatermark(page, { ox, oy, width, height }, opacity, marks[index]);
   }
   dropUnreferenced(doc.context, replaced);
 }
@@ -350,7 +364,7 @@ export async function finalizePdfAt(pdfPath, meta, marks) {
 }
 async function stampFile(pdfPath, bytes, meta, marks) {
   const doc = await PDFDocument.load(bytes, { updateMetadata: false });
-  await stampPages(doc, meta.band, marks);
+  await stampPages(doc, meta.band, marks, meta.stamp === 'photo' ? PHOTO_STAMP_OPACITY : WATERMARK_OPACITY);
   setSpecimenMetadata(doc, meta);
   fs.writeFileSync(pdfPath, await doc.save());
   logStamped(meta.degraded ? 'degraded' : 'single');
@@ -432,6 +446,26 @@ export async function renderStatement(data, stock, labels, outputDir, opts = {})
       await printPage(browser, hardenHtml(html), page, { landscape: false });
     } finally { if (ownBrowser) await browser.close(); }
     const finalPdf = path.join(outputDir, 'provider-statement.pdf');
+    await mergePdfs([page], finalPdf, { ...stampMeta(opts), expectedPages: 1 });
+    return finalPdf;
+  } finally { fs.rmSync(work, { recursive: true, force: true }); }
+}
+
+// The provider's statement to a self-pay patient (generate/self-pay-statement.js), beside a good faith estimate: one
+// portrait page with its own labels and colours (data/self-pay-statement/stock-content.json), stamped like every other
+// document.
+export async function renderSelfPayStatement(data, stock, outputDir, opts = {}) {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'claimseed-pages-'));   // see renderMsn
+  try {
+    const ownBrowser = !opts.browser;   // a caller-supplied browser (opts.browser) is shared and left open
+    const browser = opts.browser || await launchBrowser();
+    const page = path.join(work, '.p1.pdf');
+    try {
+      const html = nunjucks.render('self-pay-statement/statement.html', templateContext(data, stock, {
+        labels: stock.labels, questions: stock.labels.questions.replace('{billingPhone}', data.billingPhone) }));
+      await printPage(browser, hardenHtml(html), page, { landscape: false });
+    } finally { if (ownBrowser) await browser.close(); }
+    const finalPdf = path.join(outputDir, 'self-pay-statement.pdf');
     await mergePdfs([page], finalPdf, { ...stampMeta(opts), expectedPages: 1 });
     return finalPdf;
   } finally { fs.rmSync(work, { recursive: true, force: true }); }

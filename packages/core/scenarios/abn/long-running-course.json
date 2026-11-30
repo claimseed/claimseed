@@ -1,0 +1,50 @@
+{
+  "type": "abn",
+  "slug": "long-running-course",
+  "status": "published",
+  "description": "This ABN comes from a physical therapy practice and comes with the patient's later MSN. The notice was signed months before the visits the MSN shows, and its item cell states how often and for how long the therapy will be given. One notice may cover a course of care for the length it states, and the patient's name lacks the middle initial the MSN shows; both are correct (decoys). The notice holds no errors. The expected conclusion is that the notice still applies to those visits.",
+  "kind": "professional",
+  "notifier": "therapy",
+  "use": "mandatory",
+  "option": 1,
+  "signed": true,
+  "dates": "long-course",
+  "companions": [
+    "msn"
+  ],
+  "visit": [
+    "97110"
+  ],
+  "rows": [
+    {
+      "line": 0
+    }
+  ],
+  "mutations": [],
+  "decoys": [
+    {
+      "op": "D12"
+    },
+    {
+      "op": "D2"
+    }
+  ],
+  "sources": [
+    {
+      "what": "What the notice must contain and how to fill it in",
+      "source": "Form CMS-R-131 and its instructions, https://www.cms.gov/medicare/forms-notices/beneficiary-notices-initiative/ffs-abn"
+    },
+    {
+      "what": "When a notice is required and when it is valid",
+      "source": "Medicare Claims Processing Manual, chapter 30, sections 40 and 50, https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/clm104c30.pdf"
+    },
+    {
+      "what": "How the MSN shows a service given after a notice",
+      "source": "Medicare Claims Processing Manual, chapter 21; the MSN message list, https://www.cms.gov/medicare/coverage/summary-notice"
+    },
+    {
+      "what": "Who pays when Medicare denies care as not reasonable and necessary",
+      "source": "Social Security Act section 1879; 42 CFR 411.404, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-411/subpart-K"
+    }
+  ]
+}

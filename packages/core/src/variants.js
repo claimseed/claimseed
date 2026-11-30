@@ -6,6 +6,7 @@
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { makeRng } from './generate/rng.js';
 import { scalarText } from './scalar-text.js';
+import { COMPANION_ROLES } from './companions.js';
 
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
 export const VARIANT_TYPES = Object.freeze(['itemized-bill', 'ppo-eob', 'hmo-eob']);
@@ -31,7 +32,7 @@ export function checkVariantOption(type, value, { allowAll = false } = {}) {
   if (value === undefined || value === null) return null;
   if (typeof value !== 'string') throw new VariantError('variantUnknown');
   if (value === '') throw new VariantError('variantEmpty');
-  if (!own(FAMILY, type)) throw new VariantError(type === 'commercial-eob' ? 'variantCommercial' : 'variantMsn');
+  if (!own(FAMILY, type)) throw new VariantError(type === 'commercial-eob' ? 'variantCommercial' : own(COMPANION_ROLES, type) ? 'variantNotice' : 'variantMsn');
   if (value === 'all') { if (allowAll) return value; throw new VariantError('variantAllHere'); }
   if (value === 'seeded') return value;
   if (value.length > 64 || !own(FAMILY[type].ids, value)) throw new VariantError('variantUnknown');

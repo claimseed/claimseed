@@ -1,0 +1,222 @@
+{
+  "description": "The Part D EOB's drugs (type part-d-eob): 15 generics approved under an ANDA (so not applicable drugs), insulin glargine and zoster vaccine as the two applicable drugs, and the three Part B vaccine categories a Part D EOB must not list. Each product is bound by its application number and RxCUI; no brand or labeler name is stored or printed. None is a selected drug for 2026 (re-check before each release). Each carries its source, the date it was checked and verified; scripts/check-release-ready.js refuses a release while any is unverified.",
+  "products": {
+    "atorvastatin": {
+      "kind": "generic",
+      "application": "A205519",
+      "rxcui": "617311",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "lisinopril": {
+      "kind": "generic",
+      "application": "A075944",
+      "rxcui": "314076",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "amlodipine": {
+      "kind": "generic",
+      "application": "A207821",
+      "rxcui": "197361",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "metformin": {
+      "kind": "generic",
+      "application": "A203686",
+      "rxcui": "861007",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "losartan": {
+      "kind": "generic",
+      "application": "A078232",
+      "rxcui": "979492",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "simvastatin": {
+      "kind": "generic",
+      "application": "A077691",
+      "rxcui": "312961",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "metoprolol": {
+      "kind": "generic",
+      "application": "A207206",
+      "rxcui": "866436",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "pantoprazole": {
+      "kind": "generic",
+      "application": "A090807",
+      "rxcui": "314200",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "gabapentin": {
+      "kind": "generic",
+      "application": "A206943",
+      "rxcui": "310431",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "sertraline": {
+      "kind": "generic",
+      "application": "A077206",
+      "rxcui": "312941",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "tamsulosin": {
+      "kind": "generic",
+      "application": "A202433",
+      "rxcui": "863669",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "furosemide": {
+      "kind": "generic",
+      "application": "A076796",
+      "rxcui": "310429",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "donepezil": {
+      "kind": "generic",
+      "application": "A203034",
+      "rxcui": "997223",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "carvedilol": {
+      "kind": "generic",
+      "application": "A077614",
+      "rxcui": "200032",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "clopidogrel": {
+      "kind": "generic",
+      "application": "A076274",
+      "rxcui": "309362",
+      "applicable": false,
+      "selected": false,
+      "source": "FDA Orange Book (Prescription, TE AB, RLD No) and the CMS Formulary Reference File",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/ob/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "insulinGlargine": {
+      "kind": "insulin",
+      "application": "BLA021081",
+      "rxcui": "847232",
+      "applicable": true,
+      "selected": false,
+      "covered": "covered insulin product (42 CFR 423.100)",
+      "source": "openFDA NDC directory and the CMS Formulary Reference File; the 2026 selected-drug list names no insulin glargine",
+      "url": "https://open.fda.gov/apis/drug/ndc/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    },
+    "zosterVaccine": {
+      "kind": "vaccine",
+      "application": "BLA125614",
+      "rxcui": "2719778",
+      "applicable": true,
+      "selected": false,
+      "covered": "Part D vaccine, ACIP-recommended for adults (MLN908764)",
+      "source": "openFDA NDC directory and the CMS Formulary Reference File",
+      "url": "https://open.fda.gov/apis/drug/ndc/",
+      "frf": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/formulary-guidance",
+      "checked": "2026-11-23",
+      "verified": true
+    }
+  },
+  "partBVaccines": {
+    "categories": [
+      "flu",
+      "pneumococcal",
+      "covid"
+    ],
+    "source": "MLN908764, Medicare Part D Vaccines (Part B covers these)",
+    "url": "https://www.cms.gov/files/document/mln908764-medicare-part-d-vaccines.pdf",
+    "checked": "2026-11-23",
+    "verified": true
+  }
+}

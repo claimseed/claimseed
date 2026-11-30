@@ -1,0 +1,142 @@
+{
+  "description": "Federal legal public holidays of 5 U.S.C. 6103(a) and the days observed in their place, by year. A holiday on a Saturday is observed on the Friday before (5 U.S.C. 6103(b)); one on a Sunday, on the Monday after (Executive Order 11582). claimseed uses this file to count business days and to keep printed dates off holidays. Each entry is one year; a date in a year not listed is refused.",
+  "years": {
+    "2026": {
+      "holidays": [
+        {
+          "date": "2026-01-01",
+          "name": "New Year's Day"
+        },
+        {
+          "date": "2026-01-19",
+          "name": "Birthday of Martin Luther King, Jr."
+        },
+        {
+          "date": "2026-02-16",
+          "name": "Washington's Birthday"
+        },
+        {
+          "date": "2026-05-25",
+          "name": "Memorial Day"
+        },
+        {
+          "date": "2026-06-19",
+          "name": "Juneteenth National Independence Day"
+        },
+        {
+          "date": "2026-07-04",
+          "name": "Independence Day"
+        },
+        {
+          "date": "2026-09-07",
+          "name": "Labor Day"
+        },
+        {
+          "date": "2026-10-12",
+          "name": "Columbus Day"
+        },
+        {
+          "date": "2026-11-11",
+          "name": "Veterans Day"
+        },
+        {
+          "date": "2026-11-26",
+          "name": "Thanksgiving Day"
+        },
+        {
+          "date": "2026-12-25",
+          "name": "Christmas Day"
+        }
+      ],
+      "observed": [
+        {
+          "date": "2026-07-03",
+          "for": "2026-07-04",
+          "name": "Independence Day"
+        }
+      ],
+      "source": [
+        "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title5-section6103&num=0&edition=prelim",
+        "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+      ],
+      "asOf": "2026-11-23",
+      "verified": true
+    },
+    "2027": {
+      "holidays": [
+        {
+          "date": "2027-01-01",
+          "name": "New Year's Day"
+        },
+        {
+          "date": "2027-01-18",
+          "name": "Birthday of Martin Luther King, Jr."
+        },
+        {
+          "date": "2027-02-15",
+          "name": "Washington's Birthday"
+        },
+        {
+          "date": "2027-05-31",
+          "name": "Memorial Day"
+        },
+        {
+          "date": "2027-06-19",
+          "name": "Juneteenth National Independence Day"
+        },
+        {
+          "date": "2027-07-04",
+          "name": "Independence Day"
+        },
+        {
+          "date": "2027-09-06",
+          "name": "Labor Day"
+        },
+        {
+          "date": "2027-10-11",
+          "name": "Columbus Day"
+        },
+        {
+          "date": "2027-11-11",
+          "name": "Veterans Day"
+        },
+        {
+          "date": "2027-11-25",
+          "name": "Thanksgiving Day"
+        },
+        {
+          "date": "2027-12-25",
+          "name": "Christmas Day"
+        }
+      ],
+      "observed": [
+        {
+          "date": "2027-06-18",
+          "for": "2027-06-19",
+          "name": "Juneteenth National Independence Day"
+        },
+        {
+          "date": "2027-07-05",
+          "for": "2027-07-04",
+          "name": "Independence Day"
+        },
+        {
+          "date": "2027-12-24",
+          "for": "2027-12-25",
+          "name": "Christmas Day"
+        },
+        {
+          "date": "2027-12-31",
+          "for": "2028-01-01",
+          "name": "New Year's Day"
+        }
+      ],
+      "source": [
+        "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title5-section6103&num=0&edition=prelim",
+        "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+      ],
+      "asOf": "2026-11-23",
+      "verified": true
+    }
+  }
+}

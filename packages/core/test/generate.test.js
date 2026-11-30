@@ -38,7 +38,7 @@ test('same seed, same output; different seed, different member', () => {
 
 // ---------- scenario catalog ----------
 // the Medicare types; the commercial EOB's scenarios and data are held to their own rules in commercial-eob.test.js
-const MEDICARE_TYPES = TYPES.filter((t) => t !== 'commercial-eob');
+const MEDICARE_TYPES = ['msn', 'itemized-bill', 'ppo-eob', 'hmo-eob'];
 test('every scenario file is well-formed and published', () => {
   for (const type of MEDICARE_TYPES) {
     const slugs = listScenarios(type);
@@ -271,8 +271,9 @@ test('error taxonomy both ways: emitted kinds are implemented, implemented kinds
   const errors = new Set(); const decoys = new Set();
   for (const type of TYPES) for (const slug of listScenarios(type)) {
     if (loadScenario(type, slug).status !== 'published') continue;
-    const { groundTruth } = generateData({ type, scenario: slug, seed: 't1' });
-    for (const e of groundTruth.errors) errors.add(e.kind); for (const d of groundTruth.decoys || []) decoys.add(d.kind);
+    const { groundTruth, companions = [] } = generateData({ type, scenario: slug, seed: 't1' });
+    // a notice's companions too (each keyed by its own type's rules)
+    for (const k of [groundTruth, ...companions.map((c) => c.groundTruth)]) { for (const e of k.errors) errors.add(e.kind); for (const d of k.decoys || []) decoys.add(d.kind); }
     // and the provider's statement of a Medicare Advantage EOB, in each of its variants, over the seeds it applies on
     if (PAIRED_TYPES.includes(type)) for (const bill of BILL_VARIANTS) for (let i = 1; i <= 40; i++) {
       const { statement } = generatePair({ type, scenario: slug, seed: `t${i}`, bill, orClean: true });
@@ -282,5 +283,5 @@ test('error taxonomy both ways: emitted kinds are implemented, implemented kinds
   assert.deepEqual([...errors].filter((k) => !implErrors.has(k)), [], 'emitted error kinds not marked implemented');
   assert.deepEqual([...implErrors].filter((k) => !errors.has(k)), [], 'implemented error kinds no published scenario emits');
   assert.deepEqual([...decoys].sort(), [...implDecoys].sort(), 'decoy kinds');
-  assert.ok(implErrors.size >= 10 && implDecoys.size === 13);
+  assert.ok(implErrors.size >= 10 && implDecoys.size === 61);
 });

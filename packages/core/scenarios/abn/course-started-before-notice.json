@@ -1,0 +1,50 @@
+{
+  "type": "abn",
+  "slug": "course-started-before-notice",
+  "status": "published",
+  "description": "This ABN comes from a physical therapy practice and comes with the patient's later MSN. The notice was given in the middle of a course of therapy, and its identification number is blank; both are correct (decoys). The MSN shows the visits before the signature denied with the patient owing nothing, and the visits after it denied with the patient liable. The notice holds no errors. The expected conclusion is that the patient owes only for the visits after the signature.",
+  "kind": "professional",
+  "notifier": "therapy",
+  "use": "mandatory",
+  "option": 1,
+  "signed": true,
+  "dates": "mid-course",
+  "companions": [
+    "msn"
+  ],
+  "visit": [
+    "97110"
+  ],
+  "rows": [
+    {
+      "line": 0
+    }
+  ],
+  "mutations": [],
+  "decoys": [
+    {
+      "op": "DN2"
+    },
+    {
+      "op": "D1"
+    }
+  ],
+  "sources": [
+    {
+      "what": "What the notice must contain and how to fill it in",
+      "source": "Form CMS-R-131 and its instructions, https://www.cms.gov/medicare/forms-notices/beneficiary-notices-initiative/ffs-abn"
+    },
+    {
+      "what": "When a notice is required and when it is valid",
+      "source": "Medicare Claims Processing Manual, chapter 30, sections 40 and 50, https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/clm104c30.pdf"
+    },
+    {
+      "what": "How the MSN shows a service given after a notice",
+      "source": "Medicare Claims Processing Manual, chapter 21; the MSN message list, https://www.cms.gov/medicare/coverage/summary-notice"
+    },
+    {
+      "what": "Who pays when Medicare denies care as not reasonable and necessary",
+      "source": "Social Security Act section 1879; 42 CFR 411.404, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-411/subpart-K"
+    }
+  ]
+}

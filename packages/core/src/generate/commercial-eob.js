@@ -46,7 +46,7 @@ const ORG_KIND = { 'hospital-outpatient': 'Medical Center', 'hospital-emergency-
 const orgName = (rng, kind) => `${pickOne(rng, FACILITY_PARTS.prefix)} ${ORG_KIND[kind]}`;
 const ORG_SPECIALTY = new Set(['clinical-laboratory', 'ambulance', 'urgent-care']);
 // the fictional plan document's sections a denial cites
-const PLAN_SECTION = { 'prior-authorization': '4.3', 'visit-limit': '6.2' };
+export const PLAN_SECTION = { 'prior-authorization': '4.3', 'visit-limit': '6.2' };
 
 // The scenario's own figures, checked before anything is drawn: the design and tier (or null, drawn), the patient
 // ("subscriber", "spouse" or "child"), and one to eight claim shapes with their options.
@@ -82,15 +82,17 @@ export function checkCommercialScenario(sc) {
 }
 
 /**
- * generateCommercial({ scenario, sc, seed, insurer }) -> { data, groundTruth parts, context }
+ * generateCommercial({ scenario, sc, seed, insurer, rng, receiptDays }) -> { data, groundTruth parts, context }
  * The insurer is drawn from a stream of its own (the seed, the type and "insurer") unless given, so it moves no other draw.
+ * A notice that builds its claim here passes its own stream (rng) and, for a claim decided after an extension, the
+ * days before processing its receipt is drawn from (receiptDays, 1 to 30 by default).
  */
-export function generateCommercial({ scenario, sc, seed, insurer = null }) {
+export function generateCommercial({ scenario, sc, seed, insurer = null, rng: given = null, receiptDays = [1, 30] }) {
   checkCommercialScenario(sc);
   const opPlan = planOperations(sc);   // the scenario's errors and decoys, checked before anything is drawn
   if (insurer !== null && !INSURER_IDS.includes(insurer)) throw fail('unknown insurer');
   const ins = INSURERS.insurers.find((i) => i.id === (insurer ?? pickOne(makeRng(seed, COMMERCIAL_TYPE, 'insurer'), INSURER_IDS)));
-  const rng = makeRng(seed, COMMERCIAL_TYPE, scenario);
+  const rng = given || makeRng(seed, COMMERCIAL_TYPE, scenario);
   const design = sc.design ?? pickOne(rng, ['ppo', 'hsa']);
   const tier = sc.tier ?? (sc.patient === 'spouse' || sc.patient === 'child' ? 'family' : pickOne(rng, ['self', 'family']));
   const place = commercialPlace(rng);
@@ -105,14 +107,15 @@ export function generateCommercial({ scenario, sc, seed, insurer = null }) {
   const mailing = { name: `${subscriber.firstName} ${subscriber.lastName}`, street: street(), cityStateZip: `${place.city}, ${place.state} ${place.zip}` };
   // the EOB is the plan's statement for one processing date: every claim on it was received 1 to 30 days before that
   // date (so it is decided within 30 days of receipt, 29 CFR 2560.503-1(f)(2)(iii)(B); no claim waits on a request for
-  // information), its services 3 to 20 days before receipt. The page prints the services and the processing date,
+  // information), its services 3 to 20 days before receipt. A denial letter's claim decided after a noticed extension
+  // is received 31 to 45 days before (receiptDays). The page prints the services and the processing date,
   // not the receipts.
-  const first = intBetween(rng, 0, 280);
+  const first = intBetween(rng, Math.max(0, receiptDays[1] - 30), 280);   // a longer receipt window starts later, so every service stays in the plan year
   const claims = makeCommercialClaims(rng, household, { shapes: sc.claims.map((c) => ({ infoRequested: false, ...(typeof c === 'string' ? { shape: c } : c), memberId: patient.id })), days: [first, first] });
   const dayOf = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86400000; const isoOf = (n) => new Date(n * 86400000).toISOString().slice(0, 10);
   const processedDay = dayOf(claims[0].dateOfService) + 50;
   for (const c of claims) {
-    const received = processedDay - intBetween(rng, 1, 30);
+    const received = processedDay - intBetween(rng, receiptDays[0], receiptDays[1]);
     c.dates = { ...c.dates, received: isoOf(received), decidable: isoOf(received) };
     c.dateOfService = isoOf(received - intBetween(rng, 3, 20)); c.decisionDays = processedDay - received;
   }

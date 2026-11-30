@@ -26,7 +26,7 @@ export const wholeCents = (v) => typeof v === 'number' && Number.isFinite(v) && 
 const RULE = STRINGS.rules;
 const r2 = (x) => Math.round(x * 100) / 100;
 const MODEL_TOTAL = { charged: 'charged', allowed: 'approved', paid: 'planShare', patientMayBeBilled: 'yourShare' };
-const PRE_ERRORS = new Set(['ma-duplicate-line', 'ma-shift-date', 'ma-deny-line']);
+const PRE_ERRORS = new Set(['ma-duplicate-line', 'ma-shift-date', 'ma-deny-line', 'ma-deny-out-of-network']);
 const PRE_DECOYS = new Set(['ma-repeat-service-other-date', 'ma-approved-below-copay']);
 
 export function sumMaLines(lines) {
@@ -85,6 +85,20 @@ const PRE_OPS = {
     l._undeny = { allowed: l.allowed }; l.allowed = 0; l.denied = true; l.denialNote = { text: note.text, rule: note.rule }; tag(l, t);
     return { kind: 'coverage-denial', ref: t, expected, actual: 0, severity: 'info', rule: note.rule || RULE.ruleDenial,
       after: (x) => ({ delta: r2(-(x.covered?.yourShare ?? 0)) || 0 }) };
+  },
+  // An HMO claim from a provider outside the plan's network, for care the plan does not cover there: approved at $0,
+  // and the member liable for the provider's whole charge, which is not cost sharing, so it takes nothing from the
+  // out-of-pocket maximum. Network status is printed per claim, so the claim has one line. The entry is a correct
+  // denial, at info, as ma-deny-line's.
+  'ma-deny-out-of-network'(ctx, { claim, note }, t) {
+    if (ctx.type !== 'hmo-eob') throw fail('oonHmoOnly');
+    const { c, l } = lineAt(ctx.claims, claim, 0, 'ma-deny-out-of-network'); free(l, 'ma-deny-out-of-network');
+    if (c.lines.length !== 1) throw fail('oonOneLine');
+    if (!note || typeof note.text !== 'string' || !note.text.trim()) throw fail('oonNeedsNote');
+    if (note.text.length > 500 || (note.rule !== undefined && (typeof note.rule !== 'string' || note.rule.length > 1000))) throw fail('oonNoteTooLong');
+    const expected = l.allowed;
+    c.outOfNetwork = true; l.allowed = 0; l.denied = true; l.liable = true; l.denialNote = { text: note.text, rule: note.rule }; tag(l, t);
+    return { kind: 'coverage-denial', ref: t, expected, actual: 0, delta: null, severity: 'info', rule: note.rule || RULE.ruleDenial };
   },
 };
 const PRE_DECOY_OPS = {
@@ -231,6 +245,8 @@ export function runMaOperations(ctx, adjudicate, mutations = [], decoys = []) {
   errSlots.forEach((m, i) => { if (PRE_ERRORS.has(m.op)) errs[i] = PRE_OPS[m.op](pre, m.args || {}, `e${i}`); });
   decSlots.forEach((d, i) => { if (PRE_DECOYS.has(d.op)) decs[i] = PRE_DECOY_OPS[d.op](pre, d.args || {}, `d${i}`); });
   const ma = adjudicate(pre.claims);
+  // a line the member is liable for (out of network): the whole charge is theirs and the plan pays nothing
+  for (const c of ma.claims) for (const l of c.lines) if (l.liable) { l.yourShare = l.charged; l.planShare = 0; }
   // the same claims with every denial undone, for what each denied line would have cost the member
   const undone = pre.claims.some((c) => c.lines.some((l) => l._undeny))
     ? adjudicate(pre.claims.map((c) => ({ ...c, lines: c.lines.map((l) => (l._undeny ? { ...l, allowed: l._undeny.allowed, denied: false } : l)) }))) : null;

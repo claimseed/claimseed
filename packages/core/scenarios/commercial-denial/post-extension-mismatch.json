@@ -1,0 +1,51 @@
+{
+  "type": "commercial-denial",
+  "slug": "post-extension-mismatch",
+  "status": "published",
+  "description": "This denial letter holds a post-service denial of an elective knee surgery by an out-of-network provider, for no prior authorization, sent with the EOB for the same claim. It is dated 31 to 45 days after the plan received the claim, after an extension notice sent within 30 days for a matter beyond the plan's control, and it gives two appeal levels of 30 days each; both are correct (decoys). It carries two errors: the claim amount and the denial code differ from the EOB's. Both should be flagged.",
+  "kind": "post-service",
+  "basis": "PO",
+  "companions": [
+    "eob"
+  ],
+  "receivedWindow": "extended",
+  "appeal": {
+    "levels": 2
+  },
+  "mutations": [
+    {
+      "op": "X1",
+      "args": {
+        "field": "claimAmount"
+      }
+    },
+    {
+      "op": "X1",
+      "args": {
+        "field": "denialCode"
+      }
+    }
+  ],
+  "decoys": [
+    {
+      "op": "DE3"
+    },
+    {
+      "op": "DE7"
+    }
+  ],
+  "sources": [
+    {
+      "what": "Contents required in an initial denial letter",
+      "source": "29 CFR 2560.503-1(g); 29 CFR 2590.715-2719(b)(2)(ii)(E), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1 and https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-L/part-2590/subpart-C/section-2590.715-2719"
+    },
+    {
+      "what": "Time limits for the plan to decide a claim and an appeal, and the one extension allowed",
+      "source": "29 CFR 2560.503-1(f), (i), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1"
+    },
+    {
+      "what": "Time to ask for an appeal, the number of mandatory appeal levels, voluntary levels and no fees for appeals",
+      "source": "29 CFR 2560.503-1(h)(3)(i), (c)(2), (c)(3), (b)(3), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1"
+    }
+  ]
+}

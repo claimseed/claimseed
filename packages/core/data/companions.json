@@ -1,0 +1,9 @@
+{
+  "mcp": {
+    "saved": "Companion {type} (role {role}): {pdf}; ground truth: {key}",
+    "embedded": "Companion {type} (role {role}): PDF embedded in this result; ground truth in the structured result's companions",
+    "blind": "Companion (role {role}): blind id {id}, {bytes} bytes; get its ground truth from get_answer_key with that id",
+    "leftOut": "The {role} companion's PDF ({type}, {kb} KB as base64) did not fit in the limit for one result ({limit} KB, CLAIMSEED_MCP_PREVIEW_KB) and was left out; running the server with a workspace saves it.",
+    "blindLeftOut": "The {role} companion {id}'s PDF ({kb} KB as base64) did not fit in the limit for one result ({limit} KB, CLAIMSEED_MCP_PREVIEW_KB) and was left out; a workspace saves it. Its key is in get_answer_key."
+  }
+}

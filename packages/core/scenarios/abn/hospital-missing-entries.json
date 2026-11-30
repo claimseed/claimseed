@@ -1,0 +1,61 @@
+{
+  "type": "abn",
+  "slug": "hospital-missing-entries",
+  "status": "published",
+  "description": "This ABN comes from a hospital's outpatient department and lists three rows. One row's reason says only that the item is not medically necessary, another row's cost cell is empty, and one of the form's fixed blocks is left out. The third row says no cost estimate is available, which the form allows (a decoy). The expected conclusion is that the notice has three errors and is not valid as written.",
+  "kind": "hospital-outpatient",
+  "notifier": "hospital",
+  "use": "mandatory",
+  "option": 1,
+  "signed": true,
+  "dates": "standalone",
+  "rows": [
+    {
+      "service": "lab"
+    },
+    {
+      "service": [
+        "diagnostic",
+        "imaging"
+      ]
+    },
+    {
+      "service": "lab"
+    }
+  ],
+  "mutations": [
+    {
+      "op": "E5",
+      "args": {
+        "row": 0
+      }
+    },
+    {
+      "op": "E7",
+      "args": {
+        "row": 1
+      }
+    },
+    {
+      "op": "E11c"
+    }
+  ],
+  "decoys": [
+    {
+      "op": "D5",
+      "args": {
+        "row": 2
+      }
+    }
+  ],
+  "sources": [
+    {
+      "what": "What the notice must contain and how to fill it in",
+      "source": "Form CMS-R-131 and its instructions, https://www.cms.gov/medicare/forms-notices/beneficiary-notices-initiative/ffs-abn"
+    },
+    {
+      "what": "When a notice is required and when it is valid",
+      "source": "Medicare Claims Processing Manual, chapter 30, sections 40 and 50, https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/clm104c30.pdf"
+    }
+  ]
+}

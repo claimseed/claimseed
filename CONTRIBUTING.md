@@ -29,9 +29,9 @@ Every commit carries a `Signed-off-by:` line (`git commit -s`) certifying the
   the workspace's `test/render-budget.json` by hand (a new test file gets a new entry), then refresh the recorded
   seconds with `node packages/core/scripts/test-with-render-log.js --record`, which runs every test file and never
   changes counts. `npm test` fails when a file's counts differ from its entry, when a test file has no entry, or when
-  an entry names a file that no longer exists. A test file over 600 recorded seconds is refused and one over 300
-  should be split into two files, and across both workspaces the budgets must stay within 600 rendered documents and
-  100 degraded copies.
+  an entry names a file that no longer exists. A test file over 600 recorded seconds is refused and one over 300 should
+  be split into two files. Degraded copies are not capped; run time is bounded by the plan that splits the suite into CI
+  shards.
 - [ ] A change to a standard layout's HTML is recorded on purpose in `packages/core/test/fixtures/html-guard.json` (run
   the core tests with `CLAIMSEED_WRITE_HTML_GUARD=1`); variant wording lives in `data/<type>/labels.json` and, like
   all printed text, must be public or a reviewed original

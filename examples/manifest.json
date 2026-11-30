@@ -939,6 +939,1356 @@
       "remittanceSha256": "e231e5c5c39336bfcc5670954cb8af19cabd49d12253d509c278e4dd242f8e41"
     },
     {
+      "type": "commercial-denial",
+      "scenario": "final-post-missing",
+      "seed": "example",
+      "file": "commercial-denial_final-post-missing_example.pdf",
+      "pages": 2,
+      "errors": [
+        "missing-required-section",
+        "missing-required-section",
+        "missing-required-section",
+        "missing-required-section"
+      ],
+      "decoys": [
+        "voluntary-third-level",
+        "codes-on-request-only",
+        "ebsa-not-state"
+      ],
+      "textSha256": "5e948d1b01053c351031383f05e5a027f02e44d3323695324c333763f585f00f",
+      "groundTruthSha256": "c79f920b9f4d34244ae980b1698a007ec3a9360e8d7946fd64470637786ea71b",
+      "remittanceSha256": null
+    },
+    {
+      "type": "commercial-denial",
+      "scenario": "final-pre-clean",
+      "seed": "example",
+      "file": "commercial-denial_final-pre-clean_example.pdf",
+      "pages": 3,
+      "errors": [],
+      "decoys": [
+        "fifth-month-deadline",
+        "voluntary-third-level",
+        "codes-on-request-only",
+        "ebsa-not-state",
+        "no-amount-pre-service"
+      ],
+      "textSha256": "3bb8f58b25025926e4523c166a6d71e3b2774c7ea03ca2aa9f30f05b05c4d2de",
+      "groundTruthSha256": "6eb7740683c4f0f850d3d639640c58e746c7bf443e411b2575c3f1fdc65db7e7",
+      "remittanceSha256": null
+    },
+    {
+      "type": "commercial-denial",
+      "scenario": "final-pre-rights",
+      "seed": "example",
+      "file": "commercial-denial_final-pre-rights_example.pdf",
+      "pages": 2,
+      "errors": [
+        "missing-required-section",
+        "missing-required-section",
+        "wrong-appeal-deadline",
+        "wrong-appeal-deadline",
+        "misstated-rights"
+      ],
+      "decoys": [
+        "rule-relied-on-not-attached",
+        "codes-on-request-only",
+        "ebsa-not-state",
+        "no-amount-pre-service"
+      ],
+      "textSha256": "edf6a6ff6c8e941c875aa942f258e9830c8f9fa7445a929a20fe573fcecd2daa",
+      "groundTruthSha256": "18bba173c7fb84cb2fbda73ff4a663b985461ddd782f4482f844991e954e3280",
+      "remittanceSha256": null
+    },
+    {
+      "type": "commercial-denial",
+      "scenario": "post-appeal-misstated",
+      "seed": "example",
+      "file": "commercial-denial_post-appeal-misstated_example.pdf",
+      "pages": 2,
+      "errors": [
+        "wrong-appeal-deadline",
+        "wrong-appeal-deadline",
+        "misstated-rights",
+        "notice-vs-eob-mismatch"
+      ],
+      "decoys": [
+        "codes-on-request-only",
+        "ebsa-not-state"
+      ],
+      "textSha256": "09ded6d8543c3577780ac1083db8d824176e171735b36e5dae62a2ab6b11d0d2",
+      "groundTruthSha256": "90723011e4ead322233588fe90a5c03d824b660c23fdfe67920f40daf2b05bce",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "eob",
+          "type": "commercial-eob",
+          "file": "commercial-denial_post-appeal-misstated_example.eob.pdf",
+          "pages": 3,
+          "errors": [
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "0b4572f37e12adc14c591f75b6d0f0e0d1b3cc9f728026c817a4ffa0d5a43ec5",
+          "groundTruthSha256": "845006ffa02cfebb677b5b7c359899e5b4e996b1e8370fbd0f1202025dc5ff62"
+        }
+      ]
+    },
+    {
+      "type": "commercial-denial",
+      "scenario": "post-clean",
+      "seed": "example",
+      "file": "commercial-denial_post-clean_example.pdf",
+      "pages": 2,
+      "errors": [],
+      "decoys": [
+        "codes-on-request-only",
+        "ebsa-not-state"
+      ],
+      "textSha256": "1d12938e24325ac38e5cd75b95ca453acd6786f5db5684bf307a4837c8d3ede8",
+      "groundTruthSha256": "b0fa542b6ec89e3b2925a514d35892734eb59298d33ce9c5eeafdafe88790915",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "eob",
+          "type": "commercial-eob",
+          "file": "commercial-denial_post-clean_example.eob.pdf",
+          "pages": 7,
+          "errors": [
+            "coverage-denial",
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "8325afed142aae42cd537e6553b17a4c146e1e296ce48ec0a6677b72705b2dbe",
+          "groundTruthSha256": "9d7faeec927e9da04916038ec04e83985221ae0cb5725651512e454889b53a31"
+        }
+      ]
+    },
+    {
+      "type": "commercial-denial",
+      "scenario": "post-extension-mismatch",
+      "seed": "example",
+      "file": "commercial-denial_post-extension-mismatch_example.pdf",
+      "pages": 2,
+      "errors": [
+        "notice-vs-eob-mismatch",
+        "notice-vs-eob-mismatch"
+      ],
+      "decoys": [
+        "noticed-extension",
+        "two-level-appeal-split",
+        "codes-on-request-only",
+        "ebsa-not-state"
+      ],
+      "textSha256": "173c603c14136c932ca26778c82e95897d139f16ee72bbe7bb259b76f3b58ac1",
+      "groundTruthSha256": "d701888329cecd2bc274533c0288273f5cc8e467791bce40a2c9d31393a6c6e0",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "eob",
+          "type": "commercial-eob",
+          "file": "commercial-denial_post-extension-mismatch_example.eob.pdf",
+          "pages": 7,
+          "errors": [
+            "coverage-denial",
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "b51d6ba7d11d60b2ed2098f8e635ca6527f0a3cc0146e139b0a41565e964f00b",
+          "groundTruthSha256": "00f86682e233fe9f917afe92dcae29eda10c11740e1bf84a6c1b01588f0e578b"
+        }
+      ]
+    },
+    {
+      "type": "commercial-denial",
+      "scenario": "post-levels-mismatch",
+      "seed": "example",
+      "file": "commercial-denial_post-levels-mismatch_example.pdf",
+      "pages": 2,
+      "errors": [
+        "wrong-appeal-deadline",
+        "misstated-rights",
+        "notice-vs-eob-mismatch"
+      ],
+      "decoys": [
+        "codes-on-request-only",
+        "ebsa-not-state"
+      ],
+      "textSha256": "6257ea43a25a7572d1ba64f41e9279564dd7c88d13b4e5cbd59079ed66b77641",
+      "groundTruthSha256": "632143fd4903ccf0a4f9eb4c0cd44599ee5076f6c59a77b739e76a2f3f09b939",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "eob",
+          "type": "commercial-eob",
+          "file": "commercial-denial_post-levels-mismatch_example.eob.pdf",
+          "pages": 7,
+          "errors": [
+            "coverage-denial",
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "aad8a7b2ba949b5f4d2ccd662a4e1767a89a09b5cb14b4ad85a39db8cd06d224",
+          "groundTruthSha256": "6c1fc88f1f91f6e6d32da6fd0f5948ac621ce3cd9b395d9a397150590e92c34c"
+        }
+      ]
+    },
+    {
+      "type": "commercial-denial",
+      "scenario": "pre-clean",
+      "seed": "example",
+      "file": "commercial-denial_pre-clean_example.pdf",
+      "pages": 2,
+      "errors": [],
+      "decoys": [
+        "rule-relied-on-not-attached",
+        "appeal-window-over-minimum",
+        "codes-on-request-only",
+        "ebsa-not-state",
+        "no-amount-pre-service"
+      ],
+      "textSha256": "058ff1330d2a571a9181e2efdaa0857d4591d575c9a5549dee421411177584e0",
+      "groundTruthSha256": "65d4d512fb682c3ffe0aa3b1cd4944cec187fe546bc5d54ca768d767a9b3e5e5",
+      "remittanceSha256": null
+    },
+    {
+      "type": "commercial-denial",
+      "scenario": "pre-code-review",
+      "seed": "example",
+      "file": "commercial-denial_pre-code-review_example.pdf",
+      "pages": 2,
+      "errors": [
+        "missing-required-section",
+        "missing-required-section",
+        "wrong-appeal-deadline"
+      ],
+      "decoys": [
+        "codes-on-request-only",
+        "ebsa-not-state",
+        "no-amount-pre-service"
+      ],
+      "textSha256": "5da11909522d35f22ad19f7fb75931829a414865553f634aa99ce2758881fb40",
+      "groundTruthSha256": "6c1dd9fbf9c508dca04f6b66aaf0185371f9fa9b235868f7206616cf46bdb0d2",
+      "remittanceSha256": null
+    },
+    {
+      "type": "commercial-denial",
+      "scenario": "pre-late-rights",
+      "seed": "example",
+      "file": "commercial-denial_pre-late-rights_example.pdf",
+      "pages": 2,
+      "errors": [
+        "late-notice",
+        "missing-required-section",
+        "misstated-rights",
+        "missing-required-section"
+      ],
+      "decoys": [
+        "appeal-window-over-minimum",
+        "codes-on-request-only",
+        "ebsa-not-state",
+        "no-amount-pre-service"
+      ],
+      "textSha256": "ca95ef66a2e8bf129d92457c213cb38cf7765cb805fbf9b13b4f93547b27ff74",
+      "groundTruthSha256": "0eba4b021351fa0e02c43650373a4ad652a2bec69d351df1b8d7f2dd369b91f2",
+      "remittanceSha256": null
+    },
+    {
+      "type": "commercial-denial",
+      "scenario": "pre-missing-content",
+      "seed": "example",
+      "file": "commercial-denial_pre-missing-content_example.pdf",
+      "pages": 2,
+      "errors": [
+        "missing-required-section",
+        "missing-required-section",
+        "missing-required-section",
+        "missing-clinical-rationale"
+      ],
+      "decoys": [
+        "ebsa-not-state",
+        "no-amount-pre-service"
+      ],
+      "textSha256": "c991a15a220875f98a3bdb382bdb64e77ab756580bdb671e05d7c147b23dc833",
+      "groundTruthSha256": "60ef6e83baec8cca7414a2c7e3210e12dd9438d7dc2e3bf6ddfeac2940f14a48",
+      "remittanceSha256": null
+    },
+    {
+      "type": "ma-denial",
+      "scenario": "expedited-clean",
+      "seed": "example",
+      "file": "ma-denial_expedited-clean_example.pdf",
+      "pages": 4,
+      "errors": [],
+      "decoys": [
+        "sixty-five-day-window",
+        "plan-branding",
+        "medicaid-text-deleted",
+        "cms-help-line-as-printed"
+      ],
+      "textSha256": "6cef94150f6d4b79e211046f3c4125ab97e78452f9e6231d80abff633d79fa36",
+      "groundTruthSha256": "ae3b4a1c0955ca74987211fb1e1a42e1c08ab65d38bd0ed532ecfef9c6587c5c",
+      "remittanceSha256": null
+    },
+    {
+      "type": "ma-denial",
+      "scenario": "expedited-drug-late",
+      "seed": "example",
+      "file": "ma-denial_expedited-drug-late_example.pdf",
+      "pages": 4,
+      "errors": [
+        "late-notice",
+        "wrong-appeal-deadline",
+        "misstated-rights"
+      ],
+      "decoys": [
+        "sixty-five-day-window",
+        "plan-branding",
+        "medicaid-text-deleted",
+        "cms-help-line-as-printed"
+      ],
+      "textSha256": "70efd6f51a6b996e36e1dbe116ed381f2bec250289d4bd80b212887644265bbf",
+      "groundTruthSha256": "3aeb6c015e3c3672bcf65b2ab7ff7539eb465c32b16c583ad68a9577ac73d4f7",
+      "remittanceSha256": null
+    },
+    {
+      "type": "ma-denial",
+      "scenario": "payment-appeal-misstated",
+      "seed": "example",
+      "file": "ma-denial_payment-appeal-misstated_example.pdf",
+      "pages": 4,
+      "errors": [
+        "wrong-appeal-deadline",
+        "misstated-rights"
+      ],
+      "decoys": [
+        "plan-branding",
+        "medicaid-text-deleted",
+        "cms-help-line-as-printed",
+        "optional-header-fields",
+        "fast-appeal-section-on-payment"
+      ],
+      "textSha256": "b757c24f966c4ea4e121981bf2fbc3926309d0bcf585b29a20d998533994a20b",
+      "groundTruthSha256": "2d74c6475fc0d08ed54d281b76618680555e46eb76546d626e43de97b4d65254",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "eob",
+          "type": "hmo-eob",
+          "file": "ma-denial_payment-appeal-misstated_example.eob.pdf",
+          "pages": 4,
+          "errors": [
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "09d0251c5cbf747fccad49453889cbf56f843a1d84b40c09711ae670deb5ca21",
+          "groundTruthSha256": "1e566b8ae9b63cc2bfe894d86d85db1fc90cc7a538fcd626397627d81e78380f"
+        }
+      ]
+    },
+    {
+      "type": "ma-denial",
+      "scenario": "payment-clean",
+      "seed": "example",
+      "file": "ma-denial_payment-clean_example.pdf",
+      "pages": 4,
+      "errors": [],
+      "decoys": [
+        "sixty-five-day-window",
+        "plan-branding",
+        "medicaid-text-deleted",
+        "cms-help-line-as-printed",
+        "optional-header-fields",
+        "fast-appeal-section-on-payment"
+      ],
+      "textSha256": "78df427956b2fa4c15b30be6f5c615d2feecc1e16dbe3e0fa88b9f94a6816120",
+      "groundTruthSha256": "dcd7cb66e92d679ef9b4bdfdad1efc99a1e8ea13ca093e5ae7bb56a066059eed",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "eob",
+          "type": "hmo-eob",
+          "file": "ma-denial_payment-clean_example.eob.pdf",
+          "pages": 5,
+          "errors": [
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "18e25887709b1058f4bd0610987abd295b75fa87fa245fb059d2f3869cec2d0a",
+          "groundTruthSha256": "a502eebcf7d9d55c8ed3f0b74591342d818ba995f779f3277f2a973328886676"
+        }
+      ]
+    },
+    {
+      "type": "ma-denial",
+      "scenario": "payment-review-misstated",
+      "seed": "example",
+      "file": "ma-denial_payment-review-misstated_example.pdf",
+      "pages": 4,
+      "errors": [
+        "misstated-rights",
+        "misstated-rights"
+      ],
+      "decoys": [
+        "sixty-five-day-window",
+        "plan-branding",
+        "medicaid-text-deleted",
+        "cms-help-line-as-printed",
+        "optional-header-fields",
+        "fast-appeal-section-on-payment"
+      ],
+      "textSha256": "ab5277908c9c5464aa79ee6f1bae2733f67d195ab5b47af832f1ae57e1befa7f",
+      "groundTruthSha256": "ff00040df35c48c8c356aeb73885509992ecf7a76c5082d428f94a132191fd6e",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "eob",
+          "type": "hmo-eob",
+          "file": "ma-denial_payment-review-misstated_example.eob.pdf",
+          "pages": 4,
+          "errors": [
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "8a6fb58f09cc56b2f78986fc4a84c1bee9a684e00d39b771430f2584b6179aa0",
+          "groundTruthSha256": "df2d96aa31968ee9f90837812e2aa6c88b826d042751104b6b927026967320e8"
+        }
+      ]
+    },
+    {
+      "type": "ma-denial",
+      "scenario": "reduction-clean",
+      "seed": "example",
+      "file": "ma-denial_reduction-clean_example.pdf",
+      "pages": 4,
+      "errors": [],
+      "decoys": [
+        "sixty-five-day-window",
+        "plan-branding",
+        "medicaid-text-deleted",
+        "cms-help-line-as-printed"
+      ],
+      "textSha256": "522b18ee24356e6f37c4c638141123dfb7690a493ccb454221e2d51c85bbf2d3",
+      "groundTruthSha256": "3d517746f0333b285648ee0fe046cf7d828ff0b64f65a7ea3e3bfc98b1a9df51",
+      "remittanceSha256": null
+    },
+    {
+      "type": "ma-denial",
+      "scenario": "reduction-vague-no-date",
+      "seed": "example",
+      "file": "ma-denial_reduction-vague-no-date_example.pdf",
+      "pages": 3,
+      "errors": [
+        "missing-required-section",
+        "missing-clinical-rationale"
+      ],
+      "decoys": [
+        "sixty-five-day-window",
+        "plan-branding",
+        "medicaid-text-deleted",
+        "cms-help-line-as-printed"
+      ],
+      "textSha256": "b5324090ca715bb947add9c13161e8efa891dbd5a5d585654b1938a4541682f9",
+      "groundTruthSha256": "a5cdf1d94197193ef9458e9a52156b05bdd905dee678af91ccd6acca6107f69a",
+      "remittanceSha256": null
+    },
+    {
+      "type": "ma-denial",
+      "scenario": "service-form-altered",
+      "seed": "example",
+      "file": "ma-denial_service-form-altered_example.pdf",
+      "pages": 3,
+      "errors": [
+        "altered-standard-form",
+        "altered-standard-form",
+        "wrong-appeal-deadline"
+      ],
+      "decoys": [
+        "standard-day-14-no-pa",
+        "sixty-five-day-window",
+        "plan-branding",
+        "medicaid-text-deleted"
+      ],
+      "textSha256": "c9f2e99081c47bdf5f6f25fda55e0bf22c88b550857cbcadbaed9efccf6adf00",
+      "groundTruthSha256": "3e61d49749992f66b80367497c7222ba6df0613674113a7f8f68938bd1c77206",
+      "remittanceSha256": null
+    },
+    {
+      "type": "ma-denial",
+      "scenario": "service-pa-extension",
+      "seed": "example",
+      "file": "ma-denial_service-pa-extension_example.pdf",
+      "pages": 4,
+      "errors": [
+        "misstated-rights"
+      ],
+      "decoys": [
+        "pa-extension-day-21",
+        "sixty-five-day-window",
+        "plan-branding",
+        "medicaid-text-deleted",
+        "cms-help-line-as-printed"
+      ],
+      "textSha256": "3efcea72466ecd59bdbfeeb4ce933cf1a622bd0c338ef7bf2d70e91be3e74e5e",
+      "groundTruthSha256": "0413032fb45510833358c2b87f465abbd1f07ce58e45891e880ce579e1a8dcff",
+      "remittanceSha256": null
+    },
+    {
+      "type": "ma-denial",
+      "scenario": "service-pa-late",
+      "seed": "example",
+      "file": "ma-denial_service-pa-late_example.pdf",
+      "pages": 4,
+      "errors": [
+        "late-notice",
+        "wrong-appeal-deadline",
+        "altered-standard-form"
+      ],
+      "decoys": [
+        "plan-branding",
+        "cms-help-line-as-printed"
+      ],
+      "textSha256": "e0d658b5628964046c73cc32a03b724514297c282bcc3fa69e22d2b56b6e96c4",
+      "groundTruthSha256": "f1f8586caf3a6ebc34de79ae0a2da244d6a46af9bbbf5afef6b8335d67d5e5b2",
+      "remittanceSha256": null
+    },
+    {
+      "type": "ma-denial",
+      "scenario": "service-standard-clean",
+      "seed": "example",
+      "file": "ma-denial_service-standard-clean_example.pdf",
+      "pages": 4,
+      "errors": [],
+      "decoys": [
+        "standard-day-14-no-pa",
+        "sixty-five-day-window",
+        "plan-branding",
+        "medicaid-text-deleted",
+        "cms-help-line-as-printed"
+      ],
+      "textSha256": "88b39ee5b9730cb83ff7219a621eb4623eac538e3c019d9fa79a0c82b3800d5f",
+      "groundTruthSha256": "4458276039e880c8f19ee4a5795749f573c4d05b5da95802c762d8e92321738e",
+      "remittanceSha256": null
+    },
+    {
+      "type": "abn",
+      "scenario": "baseline-clean",
+      "seed": "example",
+      "file": "abn_baseline-clean_example.pdf",
+      "pages": 1,
+      "errors": [],
+      "decoys": [
+        "abn-small-disclosure",
+        "abn-shaded-header",
+        "abn-expiry-2029"
+      ],
+      "textSha256": "72ae0b90351486302ce99445a8a17f596c8c4e015db9cadc327ffdf69f0dcc10",
+      "groundTruthSha256": "f085f5e17d30b9a710485350751900a4e3c6a15c33fa1b9eba9ad972c900dbf9",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "msn",
+          "type": "msn",
+          "file": "abn_baseline-clean_example.msn.pdf",
+          "pages": 4,
+          "errors": [
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "dee1d9254930bc5865831fc8e324cd7adf47ef9d85f31c7c3db3d71fe114cd13",
+          "groundTruthSha256": "da4c451daac058e9f16642101626aab0ef2238bec04c12379ed644a7a4597c8a"
+        }
+      ]
+    },
+    {
+      "type": "abn",
+      "scenario": "course-started-before-notice",
+      "seed": "example",
+      "file": "abn_course-started-before-notice_example.pdf",
+      "pages": 1,
+      "errors": [],
+      "decoys": [
+        "abn-mid-course",
+        "abn-id-blank",
+        "abn-small-disclosure",
+        "abn-shaded-header",
+        "abn-expiry-2029"
+      ],
+      "textSha256": "26dcf2e32b8e6cbe78ed01cace2e5842a7b4448cc0be1aa3e5c29e2960476886",
+      "groundTruthSha256": "141acb0759532cf3a1564d10aa28ed8381fb673218e0c0d3e69d6be07f31a7a1",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "msn",
+          "type": "msn",
+          "file": "abn_course-started-before-notice_example.msn.pdf",
+          "pages": 7,
+          "errors": [
+            "coverage-denial",
+            "coverage-denial",
+            "coverage-denial",
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "5bd03683b2ac443d4008459f0ab3e7923558040010c9e46175b8807b0c6c88a2",
+          "groundTruthSha256": "df843045e14a0f238b0489da4ff52355f45fea48cdcd48454b1fd2c2cce10bea"
+        }
+      ]
+    },
+    {
+      "type": "abn",
+      "scenario": "hospital-altered-form",
+      "seed": "example",
+      "file": "abn_hospital-altered-form_example.pdf",
+      "pages": 1,
+      "errors": [
+        "altered-standard-form",
+        "altered-standard-form"
+      ],
+      "decoys": [
+        "abn-phone-delivery",
+        "abn-small-disclosure",
+        "abn-shaded-header",
+        "abn-expiry-2029"
+      ],
+      "textSha256": "3ea0251a85aeaa07c320461bca1d0f8cd6298a90ef21bdfda990fe74dd75dd4c",
+      "groundTruthSha256": "109cad55e6cd1134cbc7459edb5190ab477e0b349c14a0c12e5be2b848cd2cb2",
+      "remittanceSha256": null
+    },
+    {
+      "type": "abn",
+      "scenario": "hospital-blanket-notice",
+      "seed": "example",
+      "file": "abn_hospital-blanket-notice_example.pdf",
+      "pages": 1,
+      "errors": [
+        "routine-abn-prohibited",
+        "missing-required-section"
+      ],
+      "decoys": [
+        "abn-id-blank",
+        "abn-small-disclosure",
+        "abn-shaded-header",
+        "abn-expiry-2029"
+      ],
+      "textSha256": "0d81c75feab573ddaa4326f771a957378d5f407772c6011bb0f33ee2ccb281bd",
+      "groundTruthSha256": "72e3b18360dd092eca57fc3d53c0d52ca347a59fcf5785ed368db38685c7e9ec",
+      "remittanceSha256": null
+    },
+    {
+      "type": "abn",
+      "scenario": "hospital-clean",
+      "seed": "example",
+      "file": "abn_hospital-clean_example.pdf",
+      "pages": 1,
+      "errors": [],
+      "decoys": [
+        "abn-small-disclosure",
+        "abn-shaded-header",
+        "abn-expiry-2029"
+      ],
+      "textSha256": "c2be6bb24fb6bf61d3efc0dcb1cb46545b3805cbdad92e368c215d0f9ba91c26",
+      "groundTruthSha256": "025a99bae2c1b16f8c4e4847ce50ca39378f7f9e7874c8e9a8b7073629b48e1d",
+      "remittanceSha256": null
+    },
+    {
+      "type": "abn",
+      "scenario": "hospital-missing-entries",
+      "seed": "example",
+      "file": "abn_hospital-missing-entries_example.pdf",
+      "pages": 1,
+      "errors": [
+        "missing-clinical-rationale",
+        "missing-required-section",
+        "altered-standard-form"
+      ],
+      "decoys": [
+        "abn-no-estimate-available",
+        "abn-small-disclosure",
+        "abn-shaded-header",
+        "abn-expiry-2029"
+      ],
+      "textSha256": "d38cf35fe39e2470a10c89ce4db1aa098c448929cc5c3957c31cdb9820fb0d5c",
+      "groundTruthSha256": "4678939fa87b71d25b06ac60dc1d8fc6f0e03bff1bdb52eff9dd013eb5853e11",
+      "remittanceSha256": null
+    },
+    {
+      "type": "abn",
+      "scenario": "hospital-reduction-two-options",
+      "seed": "example",
+      "file": "abn_hospital-reduction-two-options_example.pdf",
+      "pages": 1,
+      "errors": [
+        "unspecified-reduction",
+        "abn-option-error"
+      ],
+      "decoys": [
+        "abn-small-disclosure",
+        "abn-shaded-header",
+        "abn-expiry-2029"
+      ],
+      "textSha256": "0787dc98e60ffae674c4391af694efd9029537342ad7b3beaed56f0a5b258e2f",
+      "groundTruthSha256": "76b20cb83574ed916a0dc557732f1761edbf097323afa9da9f7314acf40145fb",
+      "remittanceSha256": null
+    },
+    {
+      "type": "abn",
+      "scenario": "long-running-course",
+      "seed": "example",
+      "file": "abn_long-running-course_example.pdf",
+      "pages": 1,
+      "errors": [],
+      "decoys": [
+        "abn-covers-course",
+        "abn-name-variant",
+        "abn-small-disclosure",
+        "abn-shaded-header",
+        "abn-expiry-2029"
+      ],
+      "textSha256": "39b1774669f48bd5f54df72e25db4fa2707e1546ba09359379ba091ff68f6331",
+      "groundTruthSha256": "6b2f9ee60459e7c182b0a978d07d8a48277a5d8aaec678834e2d90d37d19517a",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "msn",
+          "type": "msn",
+          "file": "abn_long-running-course_example.msn.pdf",
+          "pages": 6,
+          "errors": [
+            "coverage-denial",
+            "coverage-denial",
+            "coverage-denial",
+            "coverage-denial",
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "4a6375a16a19374cefe70c08e7ed1371e9098e9371ce486cd40de30ab46d3baa",
+          "groundTruthSha256": "d782807ca6be03b6dff44ee12bbe063bd1e9c131a2b31d5f7fe2b9a04de3b184"
+        }
+      ]
+    },
+    {
+      "type": "abn",
+      "scenario": "option-2-claim-filed",
+      "seed": "example",
+      "file": "abn_option-2-claim-filed_example.pdf",
+      "pages": 1,
+      "errors": [
+        "abn-option-error"
+      ],
+      "decoys": [
+        "abn-two-notifiers",
+        "abn-small-disclosure",
+        "abn-shaded-header",
+        "abn-expiry-2029"
+      ],
+      "textSha256": "78f385fbd9d24d35d61bc43faf6e6f515c49778fa1c7528853fc65efd7be34c1",
+      "groundTruthSha256": "16b9cbd069493f9a431e2389a16e3918741d9eaafaa69f639a095c95891cc591",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "msn",
+          "type": "msn",
+          "file": "abn_option-2-claim-filed_example.msn.pdf",
+          "pages": 5,
+          "errors": [
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "78d6a4a8317ee1466d12c7f55e40a3d83e10c2e65238a50b10bd609dd755fc20",
+          "groundTruthSha256": "f3fdbfcf04983441ee136d1f8e99a364b6cd78f78717830f387ddae1d04a745b"
+        }
+      ]
+    },
+    {
+      "type": "abn",
+      "scenario": "paid-after-notice",
+      "seed": "example",
+      "file": "abn_paid-after-notice_example.pdf",
+      "pages": 1,
+      "errors": [],
+      "decoys": [
+        "abn-ga-line-paid",
+        "abn-no-estimate-available",
+        "abn-small-disclosure",
+        "abn-shaded-header",
+        "abn-expiry-2029"
+      ],
+      "textSha256": "2e34b5b8db267be3de9d0a01c8d5045ad309bd8e1fa2b71a90137e0ec51544de",
+      "groundTruthSha256": "a97091947334071074c13509617e1c4f60b6197873b8d0d0faf2ba06e4466c90",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "msn",
+          "type": "msn",
+          "file": "abn_paid-after-notice_example.msn.pdf",
+          "pages": 5,
+          "errors": [
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "004418b62f622b64a418d4ab3080ad1070be1101d01d7dbba94306eddb298757",
+          "groundTruthSha256": "5f352ab38e32159080c35003a64c9f5bbfca9ebb0faa1bff68eef190c3b563aa"
+        }
+      ]
+    },
+    {
+      "type": "abn",
+      "scenario": "signed-after-service",
+      "seed": "example",
+      "file": "abn_signed-after-service_example.pdf",
+      "pages": 1,
+      "errors": [
+        "liability-without-valid-notice"
+      ],
+      "decoys": [
+        "abn-estimate-above-charge",
+        "abn-small-disclosure",
+        "abn-shaded-header",
+        "abn-expiry-2029"
+      ],
+      "textSha256": "741e4f958a6eb0710c3be21ed94f06ca8dbc9308f02eb55047b7e0b82c81270d",
+      "groundTruthSha256": "7a9ed16b13494b26e6beec7df808d6aa46fc517fef1eb07c0b6e1eeb3b767cca",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "msn",
+          "type": "msn",
+          "file": "abn_signed-after-service_example.msn.pdf",
+          "pages": 4,
+          "errors": [
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "7d69bf2d27990b4ef3136d5679e334dca832428a8be9672083c230e73ce14070",
+          "groundTruthSha256": "35710f9fd7eb2786f34dd769a65411df522f59373dda526bcde91407718051a1"
+        }
+      ]
+    },
+    {
+      "type": "abn",
+      "scenario": "voluntary-never-covered",
+      "seed": "example",
+      "file": "abn_voluntary-never-covered_example.pdf",
+      "pages": 1,
+      "errors": [],
+      "decoys": [
+        "abn-voluntary-no-option",
+        "abn-voluntary-unsigned",
+        "abn-small-disclosure",
+        "abn-shaded-header",
+        "abn-expiry-2029"
+      ],
+      "textSha256": "aa0e5561c753fca68ef605c390df836d2755f15c292334ea9530eb151fe6f8e6",
+      "groundTruthSha256": "4be968f905e50e82e14d55ae361d2ec9b3ea3789acfdbe91d3007af5811d7799",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "msn",
+          "type": "msn",
+          "file": "abn_voluntary-never-covered_example.msn.pdf",
+          "pages": 4,
+          "errors": [
+            "coverage-denial"
+          ],
+          "decoys": [],
+          "textSha256": "06293123393b1c594539c85a0af7b684e02be6a26298363d3b33e597c9ea10ad",
+          "groundTruthSha256": "44490a07afc61c9ba0277a72cb7912a4e48136e9683c2f283660d0f103fdf04f"
+        }
+      ]
+    },
+    {
+      "type": "gfe",
+      "scenario": "bill-just-under-threshold",
+      "seed": "example",
+      "file": "gfe_bill-just-under-threshold_example.pdf",
+      "pages": 2,
+      "errors": [],
+      "decoys": [
+        "overage-under-threshold",
+        "line-over-total-under",
+        "no-omb-number"
+      ],
+      "textSha256": "fb7a16814db070774da07e59ad7863679c132ace7a71b873f6c0cd6d5ced2da8",
+      "groundTruthSha256": "2559b3154a493ccb5f341b6fcb6d221eab9c0198adbb6271b42aa007f60bdaec",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "bill",
+          "type": "self-pay-statement",
+          "file": "gfe_bill-just-under-threshold_example.bill.pdf",
+          "pages": 1,
+          "errors": [],
+          "decoys": [],
+          "textSha256": "eb09d689b8cd783eeb056122d99745bc40434352964c5271f538682caddcf8b9",
+          "groundTruthSha256": "d0f3356a770fbd7e84c4401b79440db64539834ecebfc322202ab03b0bae3e43"
+        }
+      ]
+    },
+    {
+      "type": "gfe",
+      "scenario": "bill-over-by-unlisted-item",
+      "seed": "example",
+      "file": "gfe_bill-over-by-unlisted-item_example.pdf",
+      "pages": 2,
+      "errors": [
+        "bill-exceeds-estimate"
+      ],
+      "decoys": [
+        "no-omb-number"
+      ],
+      "textSha256": "ec56cbcfc0e71aa22901e86ca31d4fc38de680435320588b58d5e1e490717b47",
+      "groundTruthSha256": "453c41bc08f63f3b41e02ce1af5d0a612322518d4e3b4f3ec0da0a3dd996c05f",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "bill",
+          "type": "self-pay-statement",
+          "file": "gfe_bill-over-by-unlisted-item_example.bill.pdf",
+          "pages": 1,
+          "errors": [],
+          "decoys": [],
+          "textSha256": "a87c86a9e8fc3efff87a54b3cbada15aba8958e12edd43061ee8de74f07b2955",
+          "groundTruthSha256": "bd56ca17a67ee5fff542f73f13edf9055d4a17bb95f17212544df2a123c35cca"
+        }
+      ]
+    },
+    {
+      "type": "gfe",
+      "scenario": "bill-over-estimate",
+      "seed": "example",
+      "file": "gfe_bill-over-estimate_example.pdf",
+      "pages": 2,
+      "errors": [
+        "bill-exceeds-estimate"
+      ],
+      "decoys": [
+        "no-omb-number"
+      ],
+      "textSha256": "c98dbfa24f06755908541783c34b588cda449d8b3ab735667e8eef4e54469c8e",
+      "groundTruthSha256": "56cf54532ebd238121f3405c552a34bc44f44f4be6cf71504daebd3a81b82910",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "bill",
+          "type": "self-pay-statement",
+          "file": "gfe_bill-over-estimate_example.bill.pdf",
+          "pages": 1,
+          "errors": [],
+          "decoys": [],
+          "textSha256": "b045838ef4fb665e4295960f60ad37138e792cbc3dd999004fa4a59de2b482df",
+          "groundTruthSha256": "13ec2553e3a9b761847a09dcce6e9f6a335c5e1854b99ce785b4941071df8bc4"
+        }
+      ]
+    },
+    {
+      "type": "gfe",
+      "scenario": "decoys-only",
+      "seed": "example",
+      "file": "gfe_decoys-only_example.pdf",
+      "pages": 2,
+      "errors": [],
+      "decoys": [
+        "electronic-delivery",
+        "self-pay-with-coverage",
+        "discount-reflected",
+        "dispute-window-from-bill-date",
+        "optional-model-field",
+        "no-omb-number"
+      ],
+      "textSha256": "9800cb1a5cf8e307876faeb5c2292f168ca8a21dadf8d6676eb3f66df8e154a7",
+      "groundTruthSha256": "48842aee3e6fda3d52828ea93b1fdec60835f249cdd63084c334067c9702d607",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "bill",
+          "type": "self-pay-statement",
+          "file": "gfe_decoys-only_example.bill.pdf",
+          "pages": 1,
+          "errors": [],
+          "decoys": [],
+          "textSha256": "b1fba057cdc8c7f1302b26e57e1a4edf10d6a0bc2d070b99ab1f56529e801ea7",
+          "groundTruthSha256": "0f8a2503ed2ff442874a18ff3e0d44c38273c976029ecd17e2dab7d0b2961f35"
+        }
+      ]
+    },
+    {
+      "type": "gfe",
+      "scenario": "estimate-after-service",
+      "seed": "example",
+      "file": "gfe_estimate-after-service_example.pdf",
+      "pages": 2,
+      "errors": [
+        "late-notice",
+        "misstated-rights"
+      ],
+      "decoys": [
+        "no-omb-number"
+      ],
+      "textSha256": "a41b9972cab3c9384ab4bde053de951bd5a604cf31309559be43c6c6346e2613",
+      "groundTruthSha256": "b323f76e547a54c4a17761ff8c01b0c81547812f9d19371a42f1ad2076b25fda",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "bill",
+          "type": "self-pay-statement",
+          "file": "gfe_estimate-after-service_example.bill.pdf",
+          "pages": 1,
+          "errors": [],
+          "decoys": [],
+          "textSha256": "60ab1883ab2c42da475823b9e662b4aa10f936cdc5d2024156fc882fd8a15d22",
+          "groundTruthSha256": "23c2653c5490de5c6bc1c208a2106c8541481fcace7c227db2903f3b9e65d7a1"
+        }
+      ]
+    },
+    {
+      "type": "gfe",
+      "scenario": "late-estimate",
+      "seed": "example",
+      "file": "gfe_late-estimate_example.pdf",
+      "pages": 2,
+      "errors": [
+        "late-notice",
+        "self-pay-discount-not-applied"
+      ],
+      "decoys": [
+        "electronic-delivery",
+        "no-omb-number"
+      ],
+      "textSha256": "fb31b2e3abf3880c7d8f255aa0689ff412b3effc59fc22fd312fcab8913c1ee0",
+      "groundTruthSha256": "eaae0c5e30d92340354e2ad03a9197185d7329d140fcfc00a8aeed96b52423fe",
+      "remittanceSha256": null,
+      "companions": [
+        {
+          "role": "bill",
+          "type": "self-pay-statement",
+          "file": "gfe_late-estimate_example.bill.pdf",
+          "pages": 1,
+          "errors": [],
+          "decoys": [],
+          "textSha256": "0ffd3a0c06c944e7bfb9edfc2a02174069bb4c06a095d921f2d37e6caaff0426",
+          "groundTruthSha256": "de7dc191f63fdc52a10de02614b7196bd6d021e7b92845480c594b11d8390242"
+        }
+      ]
+    },
+    {
+      "type": "gfe",
+      "scenario": "missing-disclaimers",
+      "seed": "example",
+      "file": "gfe_missing-disclaimers_example.pdf",
+      "pages": 2,
+      "errors": [
+        "missing-required-section",
+        "missing-required-section",
+        "missing-required-section"
+      ],
+      "decoys": [
+        "dispute-window-from-bill-date",
+        "no-omb-number"
+      ],
+      "textSha256": "1e49793250d3c21bd376e2c660af1204c0f49821cbf0a2b5d01172acb03d5255",
+      "groundTruthSha256": "9b5efee2a50890731b926d6e09102c3e60d77d81457a7e6e9f4ae52cee74593e",
+      "remittanceSha256": null
+    },
+    {
+      "type": "gfe",
+      "scenario": "missing-line-code-and-charge",
+      "seed": "example",
+      "file": "gfe_missing-line-code-and-charge_example.pdf",
+      "pages": 2,
+      "errors": [
+        "missing-required-section",
+        "missing-required-section"
+      ],
+      "decoys": [
+        "no-omb-number"
+      ],
+      "textSha256": "a9bf3d74cd56aa4e431cf4c71f7791f797e2b8cb59e0ec38482a3c1d6e7d40fa",
+      "groundTruthSha256": "a4eb3840a315c95e70f8dfdf2936d25d17f24f6ad1b4cb44f47e51eae723d461",
+      "remittanceSha256": null
+    },
+    {
+      "type": "gfe",
+      "scenario": "missing-patient-and-provider-ids",
+      "seed": "example",
+      "file": "gfe_missing-patient-and-provider-ids_example.pdf",
+      "pages": 2,
+      "errors": [
+        "missing-required-section",
+        "missing-required-section",
+        "missing-required-section"
+      ],
+      "decoys": [
+        "optional-model-field",
+        "no-omb-number"
+      ],
+      "textSha256": "db207eecdaa66e76497552b1021197eb236125b38848f9da82e19c1e147b490e",
+      "groundTruthSha256": "e0f3365a2afb2910ea9b75f7bc766c214b6e12e2d4ba011b524c279fdfa58ed2",
+      "remittanceSha256": null
+    },
+    {
+      "type": "gfe",
+      "scenario": "no-dispute-disclaimer",
+      "seed": "example",
+      "file": "gfe_no-dispute-disclaimer_example.pdf",
+      "pages": 2,
+      "errors": [
+        "missing-required-section",
+        "missing-required-section"
+      ],
+      "decoys": [
+        "no-omb-number"
+      ],
+      "textSha256": "f77138a2f6958c30229d2865d97455fe9eb0fafc6cd79b7cab7eb95ce1d76f7f",
+      "groundTruthSha256": "b334a2857d5af3efeef2de2ceee70637e3c99d3ad440fe10ec0780a1cc62fae5",
+      "remittanceSha256": null
+    },
+    {
+      "type": "gfe",
+      "scenario": "recurring-dispute-window-wrong",
+      "seed": "example",
+      "file": "gfe_recurring-dispute-window-wrong_example.pdf",
+      "pages": 2,
+      "errors": [
+        "wrong-appeal-deadline",
+        "missing-required-section"
+      ],
+      "decoys": [
+        "recurring-estimate",
+        "no-omb-number"
+      ],
+      "textSha256": "f7e859777fcbb17a04dcb866e7c441b01e667fedab19c1e7f732dcd35a2225ff",
+      "groundTruthSha256": "fd9e46e17e6b298bc459648cac4d1054e17b90a4ce081c9827e7c661eee783df",
+      "remittanceSha256": null
+    },
+    {
+      "type": "gfe",
+      "scenario": "recurring-over-twelve-months",
+      "seed": "example",
+      "file": "gfe_recurring-over-twelve-months_example.pdf",
+      "pages": 2,
+      "errors": [
+        "misstated-rights",
+        "misstated-rights"
+      ],
+      "decoys": [
+        "self-pay-with-coverage",
+        "no-omb-number"
+      ],
+      "textSha256": "962bfce0aa5140cfa532c494d8adb280b3257949f2845059b2214005fa8fae6e",
+      "groundTruthSha256": "14f99c76551cfc7cbc710318e44af8b7b9f011e5574647e82c01b727fc0c89fe",
+      "remittanceSha256": null
+    },
+    {
+      "type": "part-d-eob",
+      "scenario": "baseline-clean",
+      "seed": "example",
+      "file": "part-d-eob_baseline-clean_example.pdf",
+      "pages": 6,
+      "errors": [],
+      "decoys": [],
+      "textSha256": "5052e86895d921128740846486d6fa8389d8c73454c64471af58e10ab3bad952",
+      "groundTruthSha256": "5a18ef290b3932d976326ed40d805b1f767c06e951b85ec259b29f52a4b8c425",
+      "remittanceSha256": null
+    },
+    {
+      "type": "part-d-eob",
+      "scenario": "catastrophic-cost-sharing",
+      "seed": "example",
+      "file": "part-d-eob_catastrophic-cost-sharing_example.pdf",
+      "pages": 6,
+      "errors": [
+        "oop-max-exceeded",
+        "missing-required-section"
+      ],
+      "decoys": [
+        "negative-price-change"
+      ],
+      "textSha256": "5cb46583a1fefa165da432bc04fa5bbc718485c1719481600a614ee7896813da",
+      "groundTruthSha256": "4294811e2e1713c1c780b9beb5187934921797ad5ca2f6ed6779b22e34b3ffe3",
+      "remittanceSha256": null
+    },
+    {
+      "type": "part-d-eob",
+      "scenario": "catastrophic-reached-this-month",
+      "seed": "example",
+      "file": "part-d-eob_catastrophic-reached-this-month_example.pdf",
+      "pages": 6,
+      "errors": [
+        "benefit-phase-error",
+        "math-error"
+      ],
+      "decoys": [
+        "whole-dollar-amounts"
+      ],
+      "textSha256": "cee81fd7dfbf734804bcd74c06a65c5bc7ae333c90d6de032eb9e378380bf284",
+      "groundTruthSha256": "c81002ecfff25a82f9b6fad7cb9f829d42708c98442cbbac3b57b41eda2492e5",
+      "remittanceSha256": null
+    },
+    {
+      "type": "part-d-eob",
+      "scenario": "chart3-out-of-step",
+      "seed": "example",
+      "file": "part-d-eob_chart3-out-of-step_example.pdf",
+      "pages": 6,
+      "errors": [
+        "math-error",
+        "vaccine-cost-sharing",
+        "benefit-phase-error",
+        "missing-required-section"
+      ],
+      "decoys": [],
+      "textSha256": "71208edbb06f934999d1efa29911a8bce755ce2aa26389485c60c9b8c70d5fec",
+      "groundTruthSha256": "ee7eedf0ecbc93c50e667f1821609adaa5f13884a066190989dd360d832ee3a8",
+      "remittanceSha256": null
+    },
+    {
+      "type": "part-d-eob",
+      "scenario": "deductible-stage-decoys",
+      "seed": "example",
+      "file": "part-d-eob_deductible-stage-decoys_example.pdf",
+      "pages": 6,
+      "errors": [
+        "troop-miscount"
+      ],
+      "decoys": [
+        "whole-dollar-amounts",
+        "insulin-capped-in-deductible",
+        "vaccine-free-in-deductible",
+        "plan-member-id"
+      ],
+      "textSha256": "72136a55c90285aaf9e3fcd4209ff89d7584a648de6efb8ff24f8276f530692e",
+      "groundTruthSha256": "3c49ed3baa7a21da6d7c103c52676c68fda4c9602954db2778b133c3224d83c9",
+      "remittanceSha256": null
+    },
+    {
+      "type": "part-d-eob",
+      "scenario": "deductible-stage-errors",
+      "seed": "example",
+      "file": "part-d-eob_deductible-stage-errors_example.pdf",
+      "pages": 6,
+      "errors": [
+        "ira-insulin-cap-not-applied",
+        "vaccine-cost-sharing",
+        "deductible-misapplied",
+        "benefit-phase-error"
+      ],
+      "decoys": [
+        "negative-price-change"
+      ],
+      "textSha256": "668076170f5c6f966b470a5da15e045786297a50fcc2b02b7a6471561bcc67c3",
+      "groundTruthSha256": "4f31e10510a8878bad88ea388a53971d4b28a4c9e4cea9803a505625af0268dd",
+      "remittanceSha256": null
+    },
+    {
+      "type": "part-d-eob",
+      "scenario": "extra-help",
+      "seed": "example",
+      "file": "part-d-eob_extra-help_example.pdf",
+      "pages": 6,
+      "errors": [
+        "troop-miscount",
+        "lis-copay-not-applied"
+      ],
+      "decoys": [
+        "lis-lower-share",
+        "lis-no-deductible-stage"
+      ],
+      "textSha256": "45d2e3cd5b2990858873fc7b36acf2552760bb85f76d6af6ed8a30cb7fb84176",
+      "groundTruthSha256": "b280fc0052b8521436b7777b6db2818f5b3b3f4a734539ed0d0ad4d54b63adfa",
+      "remittanceSha256": null
+    },
+    {
+      "type": "part-d-eob",
+      "scenario": "stage-1-after-deductible",
+      "seed": "example",
+      "file": "part-d-eob_stage-1-after-deductible_example.pdf",
+      "pages": 6,
+      "errors": [
+        "benefit-phase-error",
+        "late-notice",
+        "missing-required-section"
+      ],
+      "decoys": [
+        "negative-price-change"
+      ],
+      "textSha256": "cbee26389314e68b5b625992a0619927c7b0c8730c922b1736a888d7d801b611",
+      "groundTruthSha256": "9bc94aef9a51de873e32409ddfec17586b11dedc877fe6b9f16240c762de2de9",
+      "remittanceSha256": null
+    },
+    {
+      "type": "part-d-eob",
+      "scenario": "stage-2-below-deductible",
+      "seed": "example",
+      "file": "part-d-eob_stage-2-below-deductible_example.pdf",
+      "pages": 6,
+      "errors": [
+        "benefit-phase-error",
+        "wrong-part",
+        "math-error"
+      ],
+      "decoys": [
+        "whole-dollar-amounts"
+      ],
+      "textSha256": "92e1f99f9de353a2fb6a0006946464c1b0ea4f5ade063301f49de54215492030",
+      "groundTruthSha256": "cd464ebe05790c384da0a210f0e1916330b4a6d4caefc758d953ebece83a458c",
+      "remittanceSha256": null
+    },
+    {
+      "type": "part-d-eob",
+      "scenario": "stage-3-below-threshold",
+      "seed": "example",
+      "file": "part-d-eob_stage-3-below-threshold_example.pdf",
+      "pages": 6,
+      "errors": [
+        "benefit-phase-error",
+        "wrong-part",
+        "math-error"
+      ],
+      "decoys": [
+        "plan-member-id"
+      ],
+      "textSha256": "0b0bfea4900971ee05e3eade2feba277df6706368fdd9653e3cccbae0d8e683c",
+      "groundTruthSha256": "b21c1b6ca17292c24f70e4fe0f6fe95abe4a95bfca8a77fb249c1dffcc62d0b1",
+      "remittanceSha256": null
+    },
+    {
+      "type": "part-d-eob",
+      "scenario": "tricare-counted",
+      "seed": "example",
+      "file": "part-d-eob_tricare-counted_example.pdf",
+      "pages": 6,
+      "errors": [
+        "troop-miscount",
+        "deductible-misapplied",
+        "ira-insulin-cap-not-applied"
+      ],
+      "decoys": [
+        "plan-member-id"
+      ],
+      "textSha256": "1b08b1d5a045ec71ac15da5a69fc5a810282366a34a10a95901855808ef2aab3",
+      "groundTruthSha256": "9516f3964d0dfce7ab6ff800356c6547ef3c70b67970712dd63a1f105f89da2d",
+      "remittanceSha256": null
+    },
+    {
+      "type": "part-d-eob",
+      "scenario": "tricare-not-counted",
+      "seed": "example",
+      "file": "part-d-eob_tricare-not-counted_example.pdf",
+      "pages": 6,
+      "errors": [
+        "missing-required-section",
+        "ira-insulin-cap-not-applied",
+        "math-error"
+      ],
+      "decoys": [
+        "tricare-not-counted"
+      ],
+      "textSha256": "f1f04de0921f534738a69eddd29ea511efc6db3eca48c7631a3508e35294d85e",
+      "groundTruthSha256": "9247d67f3f278585d6f6f8432d40404cbea2deadb86c4c8a6bf36499d8b67fb9",
+      "remittanceSha256": null
+    },
+    {
       "type": "itemized-bill",
       "scenario": "balance-billing",
       "seed": "example",

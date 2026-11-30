@@ -13,13 +13,15 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURE = path.join(here, 'fixtures/html-guard.json');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
+// the four types whose pages this guard holds (the commercial EOB has its own guard; a notice type is held by its tests)
+const GUARDED = ['msn', 'itemized-bill', 'ppo-eob', 'hmo-eob'];
 async function hashes() {
   const out = {};
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-guard-'));
   const quiet = console.log; console.log = () => {};
   try {
     // the four types that had layouts before variants; the commercial EOB came later and has none
-    for (const type of Object.keys(RENDERERS).filter((t) => t !== 'commercial-eob')) {
+    for (const type of GUARDED) {
       const stock = JSON.parse(fs.readFileSync(path.join(here, `../data/${type}/stock-content.json`), 'utf-8'));
       for (const scenario of listScenarios(type)) for (const seed of ['1', '2', '3']) {
         const parts = []; printHooks.capture = (html) => parts.push(sha(html));
@@ -38,4 +40,5 @@ test('with no layout variant, every template part prints the same HTML as before
   assert.deepEqual(Object.keys(now).sort(), Object.keys(want).sort(), 'the same documents');
   for (const k of Object.keys(want)) assert.deepEqual(now[k], want[k], `${k}: template HTML changed`);
   assert.ok(Object.values(want).flat().length > 300, 'parts hashed');
+  assert.deepEqual(GUARDED.filter((t) => !Object.keys(RENDERERS).includes(t)), [], 'every guarded type still renders');
 });

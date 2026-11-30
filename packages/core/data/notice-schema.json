@@ -1,0 +1,12 @@
+{
+ "schema": {
+  "schema18": "Version 1.8 adds a `companions` list linking a document to the one it renders with, a `notice` object on the notice types, and on each error and decoy a `settled` grade for the public rule behind it. claimseed 0.9.0 writes 1.8 for every document of the five notice types and for every companion beside one (a commercial EOB, a Medicare Advantage EOB, an MSN or a self-pay provider's statement), blind or not; every other document keeps the version it had.",
+  "companions": "Links this document to the document it renders with, in a list of at most one entry: on a notice, its companion; on a companion, its notice. An empty list on a notice that stands alone.",
+  "companionsRole": "The role of the linked document: on a notice, `eob` for the EOB, `msn` for the MSN or `bill` for the self-pay provider's statement; on a companion, `notice` for the notice.",
+  "companionsWith": "The id of the linked document. Null until both documents are written, as `pair.with` is.",
+  "notice": "The notice's facts, present only on the notice types: its `kind` and the other facts of the scenario as plain values.",
+  "noticeKind": "Which kind of notice this is, one of its type's kinds, such as `post-service`, `pre-service` or `final` for `commercial-denial`.",
+  "settled": "How settled the public rule behind this error or decoy is: `regulation` for a statute or regulation, `manual` for a CMS manual, `form-instructions` for the OMB-approved instructions of a standardized form, or `model` for an instruction or sample in a CMS or Department of Labor model notice.",
+  "documentTypes18": "The slug may also be one of the notice types (commercial-denial, ma-denial, abn, gfe, part-d-eob), or self-pay-statement for the provider's statement beside a good faith estimate."
+ }
+}

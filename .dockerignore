@@ -10,6 +10,12 @@
 !packages/core/data/ppo-eob
 !packages/core/data/hmo-eob
 !packages/core/data/commercial-eob
+!packages/core/data/self-pay-statement
+!packages/core/data/commercial-denial
+!packages/core/data/ma-denial
+!packages/core/data/abn
+!packages/core/data/gfe
+!packages/core/data/part-d-eob
 !packages/core/data/x12
 !packages/core/data/SOURCES.md
 !packages/core/data/original-sentences.json
@@ -18,6 +24,7 @@
 !packages/core/data/blind.json
 !packages/core/data/set.json
 !packages/core/data/pair.json
+!packages/core/data/companions.json
 !packages/core/data/sets
 !packages/core/scenarios
 !packages/core/reference-data

@@ -1,0 +1,50 @@
+{
+  "type": "gfe",
+  "slug": "decoys-only",
+  "status": "published",
+  "description": "This estimate holds a scheduled steroid injection into the right knee and comes with the practice's later bill, which matches it. Nothing is wrong. Email or portal delivery as the patient asked, employer coverage with a request that no claim be filed, a self-pay discount on every line, a dispute window counted from the bill's date, and an account number with all but its final 4 characters masked are all correct (decoys). The expected conclusion is that neither the estimate nor the bill has an error.",
+  "kind": "scheduled",
+  "shape": "knee-injection",
+  "companions": [
+    "bill"
+  ],
+  "statement": {
+    "overage": "none"
+  },
+  "mutations": [],
+  "decoys": [
+    {
+      "op": "D12"
+    },
+    {
+      "op": "D14"
+    },
+    {
+      "op": "D18"
+    },
+    {
+      "op": "D20"
+    },
+    {
+      "op": "D21"
+    }
+  ],
+  "sources": [
+    {
+      "what": "What a good faith estimate must contain and when it is due",
+      "source": "45 CFR 149.610, https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.610"
+    },
+    {
+      "what": "The patient-provider dispute process and its $400 threshold",
+      "source": "45 CFR 149.620, https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.620"
+    },
+    {
+      "what": "The CMS model good faith estimate",
+      "source": "CMS model Good Faith Estimate, https://www.cms.gov/files/document/good-faith-estimate-example.pdf"
+    },
+    {
+      "what": "Who enforces the good faith estimate rules in each state",
+      "source": "CMS CAA enforcement letters, https://www.cms.gov/marketplace/about/oversight/other-insurance-protections/consolidated-appropriations-act-2021-caa"
+    }
+  ]
+}

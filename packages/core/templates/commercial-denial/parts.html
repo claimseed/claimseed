@@ -1,0 +1,16 @@
+{# Shared pieces of the ERISA denial letter (render-commercial-denial.js). Every printed word comes from
+   data/commercial-denial/stock-content.json, the commercial EOB's stock or a value of the letter; colours are the
+   insurer's palette. An element the letter leaves out (null) prints nothing, its label included. #}
+{% macro item(b) %}
+  <div class="item">{% if b.label %}<div class="lbl">{{ b.label }}</div>{% endif %}{% for line in b.segments %}<p class="txt">{% for g in line %}{% if g.nowrap %}<span class="nw">{{ g.t }}</span>{% else %}{{ g.t }}{% endif %}{% endfor %}</p>{% endfor %}</div>
+{% endmacro %}
+{% macro kv(b) %}
+  <table class="kv">{% for r in b.rows %}<tr><td class="k">{{ r.label }}</td><td class="v">{{ r.value }}</td></tr>{% endfor %}</table>
+{% endmacro %}
+{% macro block(b, d) %}
+  {% if b.type == 'heading' %}<div class="sh">{{ b.text }}</div>
+  {% elif b.type == 'kv' %}{{ kv(b) }}
+  {% elif b.type == 'item' %}{{ item(b) }}
+  {% elif b.type == 'para' %}<p class="para{% if b.small %} small{% endif %}">{{ b.text }}</p>
+  {% endif %}
+{% endmacro %}

@@ -15,15 +15,28 @@ export function foldText(t) {
 const SEP = '[\\s.\\-\u2013\u2014)/]*';
 const PHONE_RE = new RegExp('\\(?\\b([2-9]\\d{2})' + SEP + '(\\d{3})' + SEP + '(\\d{4})\\b', 'g');
 const BARE_RE = /\b(?:call|ph|phone|tel|telephone|fax|tty|tdd|dial|service|services|hotline|contact|help|support|line|questions|mobile|cell|number|home|work|office|reach|text)\b[^\d]{0,48}\b(1?\d{10})\b/gi;
-// 1-8XX followed by seven letters/digits in any grouping with at least three letters among them (a vanity number)
-const VANITY_RE = /\b(?:1[ .-]?)?8(?:00|33|44|55|66|77|88)[ .-]?(?:[A-Z0-9][ .-]?){6,10}[A-Z0-9]\b/g;
+// 1-8XX (the prefix in parentheses or not) followed by seven letters/digits in any grouping with at least three letters
+// among them (a vanity number)
+const VANITY_RE = /(?<![A-Za-z0-9])(?:1[ .-]?)?\(?8(?:00|33|44|55|66|77|88)\)?[ .-]?(?:[A-Z0-9][ .-]?){6,10}[A-Z0-9]\b/g;
 const TOLL_FREE = new Set(['800', '833', '844', '855', '866', '877', '888']);
 // An OMB information collection reference (YYYYMM-NNNN-NNN, as reginfo.gov numbers them) right after "ICR" or in a
 // reginfo.gov ref_nbr= link is a citation, not a phone: the reference is blanked before the phone rules run. The number
 // alone, in another format or after any other word is still judged as a phone.
 const ICR_REF = /(\bICR\s+|\bref_nbr=)(?:19|20)\d{4}-\d{4}-\d{3}(?![\d-])/g;
+// The help block of form CMS-10003-NDMCP prints three national help lines as CMS prints them (an owner exception,
+// named in docs/synthetic-data-policy.md). Each line is blanked only with the block's own words around its number,
+// any whitespace (a line break) allowed between the words; the same number bare, or with other words, is judged as
+// any other phone.
+export const IDN_HELP_LINES = [
+  /Medicare\s+Rights\s+Center:\s*1\s*-\s*888\s*-\s*HMO\s*-\s*9050(?![\d-])/g,
+  /Elder\s+Care\s+Locator:\s*1\s*-\s*800\s*-\s*677\s*-\s*1116\s+or\s+eldercare\.acl\.gov/g,
+  /Visit\s+SHIPhelp\.org\s+or\s+call\s+1\s*-\s*877\s*-\s*839\s*-\s*2675\s+to\s+get\s+the\s+number\s+for\s+your\s+local\s+SHIP/g,
+];
+// The one vanity number allowed, with its exact prefix: 1-800-MEDICARE.
+const VANITY_OK = new Set(['800MEDICARE']);
 export function phoneProblems(t, r, out) {
   t = foldText(t).replace(ICR_REF, '$1 ');
+  for (const re of IDN_HELP_LINES) t = t.replace(re, ' ');
   t = t.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ');   // homePhone, phone_number
   const seen = new Set();
   for (const m of t.matchAll(PHONE_RE)) {
@@ -38,7 +51,7 @@ export function phoneProblems(t, r, out) {
     if (/\b(?:NPI|account|acct|member|claim|reference|policy|group|ID|TIN|EIN)\b[^\d]{0,60}$/i.test(before)) continue;   // an identifier printed after its label is not a phone (identifier rules judge those)
     if (!seen.has(d) && !(/^[2-9]\d{2}55501\d{2}$/.test(d) && !TOLL_FREE.has(d.slice(0, 3))) && !FEDERAL.has(d)) out.push(`bare phone number ${m[1]} in ${r}`);
   }
-  for (const m of t.matchAll(VANITY_RE)) { const an = m[0].replace(/^1?[ .-]?8\d\d[ .-]?/, '').replace(/[ .-]/g, ''); if ((an.match(/[A-Z]/g) || []).length >= 3 && !/^MEDICARE$/.test(an)) out.push(`vanity toll-free number ${m[0]} in ${r}`); }
+  for (const m of t.matchAll(VANITY_RE)) { const an = m[0].replace(/[ .()-]/g, '').replace(/^1(?=8)/, ''); if ((an.slice(3).match(/[A-Z]/g) || []).length >= 3 && !VANITY_OK.has(an)) out.push(`vanity toll-free number ${m[0]} in ${r}`); }
 }
 
 // A real-format Medicare Beneficiary Identifier. Synthetic MBIs carry the letter S, which the CMS alphabet excludes.

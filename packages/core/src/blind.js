@@ -51,6 +51,10 @@ export function blindOrder(salt, jobs) {
 // A degraded copy's id, drawn from the salt and the clean document's id.
 export function blindCopyId(salt, id, preset) { return `doc-${mac(salt, 'copy', id, preset).slice(0, 16)}`; }
 
+// A notice's companion's id, drawn from the salt, the notice's id and the companion's role, so the two share nothing
+// visible.
+export function blindCompanionId(salt, mainId, role) { return `doc-${mac(salt, 'companion', mainId, role).slice(0, 16)}`; }
+
 // What the answer key of a blind document records beside its own fields (the id, the salt, and the seed and layout
 // variant as asked, which with the type and scenario rebuild it), and the schema version it is written at. A degraded
 // copy also records the id of the document it was made from.

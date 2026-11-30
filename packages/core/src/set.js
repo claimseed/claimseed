@@ -3,7 +3,8 @@
 // set again. Layout and preset turn with the seed number, the same for every scenario of a type, so neither says
 // anything about the scenario.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
-import { listScenarios, generateData, generatePair } from './generate/index.js';
+import { listScenarios, generateData, generatePair, loadScenario } from './generate/index.js';
+import { expandParts, scenarioRoles } from './companions.js';
 import { blindSeed, blindOrder, blindSalt } from './blind.js';
 import { BILL_VARIANTS, PAIRED_TYPES, PAIR_STRINGS } from './generate/provider-statement.js';
 import { RENDERERS } from './layouts.js';
@@ -94,9 +95,12 @@ export function planWithCounts(spec, { remittanceTypes = [], salt = null } = {})
       jobs.push(job);
     }
   }
-  if (!spec.statements && !spec.floors) return { jobs, counts: null };
+  // a notice with companions is written as parts (batch.js), expanded after the counts: a companion is not a job of
+  // its own type
+  const parts = (r) => ({ ...r, jobs: expandParts(r.jobs, (j) => scenarioRoles(j.type, loadScenario(j.type, j.scenario))) });
+  if (!spec.statements && !spec.floors) return parts({ jobs, counts: null });
   if (typeof salt !== 'string') throw new Error('set file: statements and floors are planned from the salt');
-  return withStatements(spec, jobs, salt);
+  return parts(withStatements(spec, jobs, salt));
 }
 
 const seedIndex = (job) => Number(job.seed.slice(job.seed.lastIndexOf('-') + 1));

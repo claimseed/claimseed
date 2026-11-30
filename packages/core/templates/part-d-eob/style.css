@@ -1,0 +1,53 @@
+    .page { padding: 0.45in 0.55in 0.95in 0.55in; }
+    body { font-size: 9.5pt; line-height: 1.28; color: #111111; }
+    p { margin: 0 0 5pt 0; }
+    b, .bh { font-weight: 700; }
+    .small { font-size: 8.5pt; }
+    .hdr { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6pt; }
+    .plan { font-size: 13pt; font-weight: 700; }
+    .nab { font-size: 11pt; font-weight: 700; letter-spacing: 0.04em; margin: 4pt 0 8pt 0; }
+    .cv { display: flex; justify-content: space-between; gap: 18pt; margin-bottom: 10pt; }
+    .mail { width: 3.3in; padding-top: 6pt; font-size: 10pt; }
+    .nf { width: 3in; border: 0.8pt solid #444444; padding: 5pt 7pt; }
+    .nfh { font-weight: 700; margin-bottom: 4pt; }
+    .kv { display: flex; justify-content: space-between; gap: 8pt; padding: 1.5pt 0; border-top: 0.5pt solid #bbbbbb; }
+    .kv .k { font-weight: 700; }
+    .title { font-size: 15pt; font-weight: 700; margin: 4pt 0 6pt 0; }
+    .bul { display: flex; gap: 6pt; margin: 0 0 5pt 2pt; }
+    .dot { flex: 0 0 4pt; width: 4pt; height: 4pt; border-radius: 2pt; background: #111111; margin-top: 4.5pt; }
+    .box { border: 0.8pt solid #666666; padding: 5pt 7pt; margin: 0 0 7pt 0; }
+    .ms .ph { font-size: 11pt; font-weight: 700; }
+    .two { display: flex; gap: 10pt; } .two > .box { flex: 1; }
+    .ch { font-size: 13pt; font-weight: 700; }
+    .cs { font-size: 11pt; font-weight: 700; margin-bottom: 6pt; }
+    .sum { border: 0.8pt solid #444444; background: #eeeeee; padding: 5pt 7pt; margin-bottom: 7pt; }
+    table.c1, table.c2, table.c3 { width: 100%; border-collapse: collapse; margin-bottom: 8pt; }
+    table.c1 th, table.c1 td, table.c2 th, table.c2 td { border: 0.6pt solid #888888; padding: 3pt 4pt; vertical-align: top; text-align: left; font-size: 8.6pt; line-height: 1.22; }
+    table.c1 th, table.c2 th { background: #e4e4e4; }
+    table.c1 tr, table.c2 tr, table.c3 tr { break-inside: avoid; }
+    table.c1 .d { width: 31%; } table.c1 .alt { width: 15%; font-size: 7.8pt; }
+    table.c1 td, table.c1 th { padding: 2.5pt 3.5pt; }
+    .n, table.c1 td.n, table.c2 td.n, table.c1 th.n, table.c2 th.n { text-align: right; white-space: nowrap; }
+    .dn { font-weight: 700; }
+    .pb { font-size: 7.8pt; white-space: normal; text-align: right; }
+    tr.tot td { font-weight: 700; } tr.tot .pb { font-weight: 400; }
+    .defs { display: flex; flex-wrap: wrap; gap: 6pt; margin-bottom: 7pt; }
+    .def { flex: 1 1 30%; border: 0.6pt solid #999999; padding: 2.5pt 5pt; font-size: 7.9pt; line-height: 1.2; }
+    tr.nt td { border-top: none; font-size: 7.8pt; text-align: right; }
+    ul { margin: 2pt 0 0 14pt; } li { margin: 0 0 1.5pt 0; }
+    table.c3 td, table.c3 th { border: 0.6pt solid #888888; padding: 4pt 5pt; vertical-align: top; text-align: center; font-size: 9pt; }
+    table.c3 td.yi { border: none; font-weight: 700; padding-bottom: 1pt; }
+    table.c3 .rl { width: 18%; text-align: left; font-weight: 700; }
+    table.c3 tr:first-child td.rl { border: none; }
+    table.c3 th { background: #e4e4e4; } table.c3 th.cur { background: #b9b9b9; } table.c3 td.cur { background: #eeeeee; }
+    .amt { font-size: 11pt; font-weight: 700; }
+    .nar div { margin-bottom: 3pt; }
+    .ab { margin: 6pt 0 3pt 0; font-size: 10.5pt; }
+    .abt { margin: 0 0 4pt 0; }
+    .rh { font-size: 13pt; font-weight: 700; margin-bottom: 6pt; }
+    .rb { margin-bottom: 4pt; } .rb p { margin-bottom: 3pt; }
+    .rt { display: table; width: 100%; height: 100%; } .rr { display: table-row; } .rc { display: table-cell; vertical-align: top; padding-bottom: 4pt; } .rp .rb p { line-height: 1.2; }
+    .cover p, .cover .bul { line-height: 1.42; }
+    .foot { position: absolute; left: 0.55in; right: 0.55in; bottom: 0.45in; display: flex; justify-content: space-between; gap: 12pt; font-size: 7.8pt; border-top: 0.5pt solid #999999; padding-top: 3pt; }
+    .foot .pn { white-space: nowrap; }
+    .nw { white-space: nowrap; }

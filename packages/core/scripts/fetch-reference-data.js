@@ -43,13 +43,15 @@ const mpfs = {}; for (const r of rows.slice(hdrIdx + 1)) if (r[iCode] && !r[iMod
 const clfsDir = fetchZip(clfsUrl, 'clfs');
 const clfsFile = findFile(clfsDir, /\.(csv|txt)$/i); const clfs = {};
 for (const r of parseCsv(clfsFile)) { if (/^\d{5}$/.test(r[0]) && /^\d+(\.\d+)?$/.test(r[1] || '')) clfs[r[0]] = +r[1]; }
+// a service Medicare never covers (no fee schedule: 92015, status N) has no allowed amount to fetch
+const priced = cat.services.filter((s) => s.feeSchedule);
 let n = 0;
-for (const s of cat.services) {
+for (const s of priced) {
   let v = null, src = null;
   if (s.feeSchedule === 'MPFS' && mpfs[s.code] != null) { v = mpfs[s.code]; src = `MPFS ${year} national (RVUs × CF ${cf}), ${rvuUrl}`; }
   if (s.feeSchedule === 'CLFS' && clfs[s.code] != null) { v = clfs[s.code]; src = `CLFS ${year}, ${clfsUrl}`; }
   if (v != null) { s.allowed = Math.round(v * 100) / 100; s.verified = true; s.source = src; n++; }
 }
-cat.year = +year; cat.priceSource = n === cat.services.length ? 'cms-public-files' : 'partially-verified';
+cat.year = +year; cat.priceSource = n === priced.length ? 'cms-public-files' : 'partially-verified';
 fs.writeFileSync(path.join(ROOT, 'reference-data/service-catalog.json'), JSON.stringify(cat, null, 2) + '\n');
-console.log(`verified ${n} of ${cat.services.length} prices; remaining (ASP) need manual entry with citation`);
+console.log(`verified ${n} of ${priced.length} prices; remaining (ASP) need manual entry with citation`);

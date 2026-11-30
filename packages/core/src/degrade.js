@@ -1,10 +1,11 @@
 // degrade.js — scanned-looking copies of a rendered specimen: a flatbed scan, a fax, a phone photo, or a
 // low-resolution copy. Each page of the stamped PDF is drawn at the recipe's resolution and degraded (pdf-raster.js),
 // the pictures are put back together as an image-only PDF, and that PDF is stamped again like every other claimseed
-// PDF (finalizePdf: the specimen band and the watermark drawn on top of the degraded pixels, and the specimen
-// metadata), so the markers never go through the degradation. Page images are then drawn from that stamped PDF and
-// carry the file markers (image-markers.js). The settings come from the seed: the same type, scenario, seed and
-// preset always give the same settings, recorded in the answer key as degradationParams.
+// PDF (finalizePdf: the specimen band and the watermark drawn on top of the degraded pixels, a phone photo's
+// stronger, and the specimen metadata), so the markers never go through the degradation. Page images are
+// then drawn from that stamped PDF and carry the file markers (image-markers.js). The settings come from the seed:
+// the same type, scenario, seed and preset always give the same settings, recorded in the answer key as
+// degradationParams.
 import fs from 'fs'; import os from 'os'; import path from 'path'; import crypto from 'crypto';
 import { PDFDocument } from 'pdf-lib';
 import { makeRng } from './generate/rng.js';
@@ -19,6 +20,13 @@ export { PRESETS };
 // for the marks' floors at every resolution from here to 90 dpi.
 export const LOW_RES_MIN_DPI = 75;
 
+// A scan's turn (degrees) and shift (pixels at its 200 dpi) are at most these.
+const SCAN_TURN = 0.8; const SCAN_SHIFT = 12;
+// A scan's grain is at most this: above it, at a high JPEG quality, the grain leaves a dense page's image too little
+// plain paper to measure the watermark on (test/degrade-scan-grain.test.js). The seed still draws it from 0.01 to 0.035,
+// so a copy with less grain keeps its settings.
+export const SCAN_NOISE = 0.027;
+
 const r2 = (v) => Math.round(v * 100) / 100; const r3 = (v) => Math.round(v * 1000) / 1000;
 const between = (rng, lo, hi) => lo + rng() * (hi - lo);
 
@@ -31,9 +39,9 @@ export function degradationParams(preset, { type, scenario, seed }) {
   const base = { seed: Math.floor(rng() * 2 ** 31) };
   if (preset === 'scan') {
     const tone = Math.round(between(rng, 238, 250));
-    return { ...base, dpi: 200, rotate: r2(between(rng, -0.8, 0.8)), shiftX: Math.round(between(rng, -12, 12)), shiftY: Math.round(between(rng, -12, 12)),
+    return { ...base, dpi: 200, rotate: r2(between(rng, -SCAN_TURN, SCAN_TURN)), shiftX: Math.round(between(rng, -SCAN_SHIFT, SCAN_SHIFT)), shiftY: Math.round(between(rng, -SCAN_SHIFT, SCAN_SHIFT)),
       paper: [tone, tone - Math.round(between(rng, 1, 5)), tone - Math.round(between(rng, 5, 12))], blur: rng() < 0.5 ? 0 : 1,
-      contrast: r2(between(rng, 0.92, 1.08)), brightness: Math.round(between(rng, -8, 6)), noise: r3(between(rng, 0.01, 0.035)),
+      contrast: r2(between(rng, 0.92, 1.08)), brightness: Math.round(between(rng, -8, 6)), noise: r3(Math.min(between(rng, 0.01, 0.035), SCAN_NOISE)),
       specks: Math.round(between(rng, 10, 60)), quality: r2(between(rng, 0.72, 0.88)) };
   }
   if (preset === 'fax') {
@@ -51,9 +59,17 @@ export function degradationParams(preset, { type, scenario, seed }) {
   return { ...base, dpi: Math.round(between(rng, LOW_RES_MIN_DPI, 90)), quality: r2(between(rng, 0.35, 0.55)) };
 }
 
-// Where a copy's stamped watermark goes on each page: where the original's went (`heights`, from markHeights). A photo's
-// page is the sheet with table around it, so there the share is of the sheet's place on the larger page.
+// Where a copy's stamped watermark goes on each page: where the original's went (`heights`, from markHeights). A scan
+// carries it as the scan carried the page, turned about the page's centre and shifted (both held to the scan's own
+// limits), so the stamp lies on the page's own watermark in the picture. A photo's page is the sheet with table around
+// it, so there the share is of the sheet's place on the larger page.
 export function copyMarks(preset, params, heights) {
+  if (preset === 'scan') {
+    const held = (v, most) => (Number.isFinite(v) ? Math.max(-most, Math.min(most, v)) : 0);
+    const pt = (px) => held((px * 72) / params.dpi, (SCAN_SHIFT * 72) / 200);
+    const turn = -held(params.rotate, SCAN_TURN); const shift = [pt(params.shiftX), -pt(params.shiftY)];
+    return heights.map((h) => ({ ...h, turn, shift }));
+  }
   return preset === 'photo' ? heights.map((h) => ({ fy: (params.margin + h.fy) / (1 + 2 * params.margin) })) : heights;
 }
 // Degrade a stamped PDF. Returns { pdf: Buffer, images: [{ page, mimeType, data: Buffer }] }: the image-only PDF,
@@ -87,7 +103,7 @@ export async function degradePdf(browser, bytes, { preset, params, label = null,
   try {
     const p = path.join(work, 'degraded.pdf');
     fs.writeFileSync(p, await doc.save());
-    await finalizePdfAt(p, { band: label ? `${label} / ${preset}` : preset, title: title || undefined, degraded: true }, copyMarks(preset, params, heights));
+    await finalizePdfAt(p, { band: label ? `${label} / ${preset}` : preset, title: title || undefined, degraded: true, ...(preset === 'photo' ? { stamp: 'photo' } : {}) }, copyMarks(preset, params, heights));
     pdf = fs.readFileSync(p);
   } finally { fs.rmSync(work, { recursive: true, force: true }); }
   let images = [];
@@ -126,9 +142,10 @@ export async function degradeRendered(browser, { type, scenario, seed, preset, c
   return { bytes: pdf, groundTruth, images };
 }
 
-// Render a document and a degraded copy of it. Returns { pdf, groundTruth, bytes, images, files }. With outDir, writes
-// <type>_<scenario>_<seed>_<preset>.pdf, its .ground-truth.json and one image per page (_p<N>.jpg, or .png for a
-// fax), each created exclusively.
+// Render a document and a degraded copy of it. Returns { pdf, groundTruth, bytes, images, files }, and `companions`:
+// a copy of each companion a notice renders with ({ role, type, pdf, groundTruth, bytes, images, files, id? }). With
+// outDir, writes <type>_<scenario>_<seed>_<preset>.pdf, its .ground-truth.json and one image per page (_p<N>.jpg, or
+// .png for a fax), each created exclusively, and each companion's copy as <stem>.<role>_<preset> the same way.
 export async function renderDegraded({ type, scenario, seed = 'claimseed', preset, outDir = null, browser = null, pageImages = true, also = null, bill = null, billParams = null, layoutVariant = null, blind = false, keysDir = null, insurer = null }) {
   if (!PRESETS.includes(preset)) throw new Error(`degrade: no such preset; presets: ${PRESETS.join(', ')}`);
   const { render, checkRender, checkStatementOptions, keysApart } = await import('./index.js');
@@ -159,6 +176,16 @@ export async function renderDegraded({ type, scenario, seed = 'claimseed', prese
       groundTruth.pair = { ...groundTruth.pair, with: stName }; st.groundTruth.pair = { ...st.groundTruth.pair, with: name };
       stCopy = { ...st, name: stName, ...(st.groundTruth.blind ? { id: stName } : {}) };
     }
+    // each companion a notice renders with gets its own copy too, same preset, settings from its own type:
+    // <stem>.<role>_<preset>, and the copies' keys name each other
+    const cCopies = [];
+    for (const c of clean.companions || []) {
+      const cc = await degradeRendered(b, { type: c.type, scenario, seed, preset, clean: c, pageImages });
+      const cName = cc.groundTruth.blind?.id || `${stem}.${c.role}_${preset}`;
+      cc.groundTruth.companions = [{ role: cc.groundTruth.companions[0].role, with: name }];
+      cCopies.push({ ...cc, role: c.role, type: c.type, name: cName, ...(cc.groundTruth.blind ? { id: cName } : {}) });
+    }
+    if (cCopies.length) groundTruth.companions = cCopies.map((c) => ({ role: c.role, with: c.name }));
     const files = []; let billFiles = [];
     const write = (n, doc, remittance) => {
       const out = []; const base = path.join(outDir, n);
@@ -173,8 +200,10 @@ export async function renderDegraded({ type, scenario, seed = 'claimseed', prese
       fs.mkdirSync(outDir, { recursive: true });
       files.push(...write(name, { bytes, groundTruth, images }, clean.remittance));
       if (stCopy) billFiles = write(stCopy.name, stCopy, null);
+      for (const c of cCopies) c.files = write(c.name, c, null);
     }
     const billOut = stCopy ? { pdf: outDir ? billFiles[0] : null, groundTruth: stCopy.groundTruth, bytes: stCopy.bytes, images: stCopy.images, files: billFiles, ...(stCopy.id ? { id: stCopy.id } : {}) } : null;
-    return { pdf: outDir ? files[0] : null, groundTruth, bytes, images, files, remittance: clean.remittance, ...(copyId ? { id: copyId } : {}), ...(billOut ? { bill: billOut } : {}) };
+    const companions = cCopies.map(({ name: _n, files: f = [], ...c }) => ({ ...c, pdf: outDir ? f[0] : null, files: f }));
+    return { pdf: outDir ? files[0] : null, groundTruth, bytes, images, files, remittance: clean.remittance, ...(copyId ? { id: copyId } : {}), ...(billOut ? { bill: billOut } : {}), ...(companions.length ? { companions } : {}) };
   } finally { if (own) await b.close(); }
 }

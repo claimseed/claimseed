@@ -7,13 +7,14 @@ import fs from 'fs'; import path from 'path'; import os from 'os';
 import { fileURLToPath } from 'url';
 import { spawnSync } from 'child_process';
 import { packagingProblems, dataFilesNamed, commercialDataProblems } from '../scripts/check-release-ready.js';
-import { RENDERERS } from '../src/layouts.js';
+import { RENDERERS, COMPANION_RENDERERS } from '../src/layouts.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const core = path.join(here, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(core, 'package.json'), 'utf-8'));
 const dockerignore = fs.readFileSync(path.join(core, '../../.dockerignore'), 'utf-8');
-const types = Object.keys(RENDERERS);
+// every layout, the companion-only ones (the self-pay statement) included
+const types = [...new Set([...Object.keys(RENDERERS), ...Object.keys(COMPANION_RENDERERS)])];
 
 test('the core package and the image hold every layout\'s data and every data file the source names', () => {
   const dataFiles = dataFilesNamed(core);
@@ -30,8 +31,11 @@ test('a layout folder, a data file or a shipped entry left out of either list is
     [{ files: without(pkg.files, 'data/layout-variants.json') }, /data\/layout-variants\.json is not in the core package's files/],
     [{ dockerignore: dockerignore.replace('!packages/core/data/layout-variants.json\n', '') }, /data\/layout-variants\.json is not in \.dockerignore's allowlist/],
     [{ files: [...pkg.files, 'docs'] }, /docs ships in the npm package but not in the image/],
-    [{ types: [...types, 'part-d-eob'] }, /data\/part-d-eob is not in the core package's files/],
+    [{ types: [...types, 'example-notice'] }, /data\/example-notice is not in the core package's files/],
+    [{ files: without(pkg.files, 'data/self-pay-statement') }, /data\/self-pay-statement is not in the core package's files/],
+    [{ dockerignore: dockerignore.replace('!packages/core/data/self-pay-statement\n', '') }, /data\/self-pay-statement is not in \.dockerignore's allowlist/],
   ];
+  assert.ok(types.includes('self-pay-statement') && !Object.keys(RENDERERS).includes('self-pay-statement'), 'a companion-only type is checked too');
   for (const [change, msg] of plants) {
     const p = packagingProblems({ files: pkg.files, dockerignore, types, dataFiles, ...change });
     assert.ok(p.some((m) => msg.test(m)), `${msg}: ${p.join('; ')}`);

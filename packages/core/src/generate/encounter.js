@@ -34,6 +34,13 @@ function isoDate(d) { return d.toISOString().slice(0, 10); }
 function addDays(d, n) { const x = new Date(d); x.setUTCDate(x.getUTCDate() + n); return x; }
 
 export const CLAIM_SHAPE_NAMES = CLAIM_SHAPES.map((s) => s.specialty);
+// One encounter line of a catalog service (a service with no allowed amount carries its charge base instead).
+export function serviceLine(svc, dateOfService, units = 1) {
+  const l = { code: svc.code, lay: svc.lay, units, dateOfService, allowedEach: svc.allowed, feeSchedule: svc.feeSchedule,
+    preventiveNoCostShare: !!svc.preventiveNoCostShare, labNoCostShare: !!svc.labNoCostShare };
+  if (svc.chargeBase !== undefined) l.chargeBase = svc.chargeBase;
+  return l;
+}
 
 /**
  * Build claims for a processing period. opts: { claimCount, periodStart, periodEnd, claimShapes }
@@ -65,8 +72,7 @@ export function makeEncounters(rng, place, opts) {
     const lines = lineSlots.map((slot) => {
       const svc = pickService(rng, slot, taken); taken.add(svc.code);
       const units = svc.unitsTypical ? intBetween(rng, svc.unitsTypical[0], svc.unitsTypical[1]) : 1;
-      return { code: svc.code, lay: svc.lay, units, dateOfService: dos, allowedEach: svc.allowed, feeSchedule: svc.feeSchedule,
-        preventiveNoCostShare: !!svc.preventiveNoCostShare, labNoCostShare: !!svc.labNoCostShare };
+      return serviceLine(svc, dos, units);
     });
     claims.push({ provider, dateOfService: dos, lines });
   }

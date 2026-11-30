@@ -1,0 +1,12 @@
+CMS Complete MSN Message List, file "07-30-26", public domain, ten rows only. Source: https://www.cms.gov/files/document/complete-msn-message-list-07-30-26.xlsx, sha256 d321f8b00a1afac6de62536d1e6f0b37751eca25950858514c92a00951fcc1e0; downloaded 2026-11-23; each line below is "<message number>: <English message>" as read from the workbook; edits: only these ten rows are kept (the full list names a Medicare contractor), and the trailing space of message 15.4 and the line break after the number "16.10" are removed.
+
+15.4: The information provided does not support the need for this service or item.
+15.6: The information provided does not support the need for this many services or items within this period of time.
+15.19: We used a Local Coverage Determination (LCD) to decide coverage for your claim. To appeal, get a copy of the LCD at www.cms.gov/medicare-coverage-database (use the MSN Billing Code for the "CPT/HCPCS Code") and send with information from your doctor.
+15.20: The following policies were used when we made this decision: _____
+23.17: Medicare won’t cover these services because they are not considered medically necessary.
+16.10: Medicare does not pay for this item or service.
+26.1: Eye refractions are not covered.
+8.81: If the provider knew Medicare would not pay for this item, and didn’t tell you in writing before providing it, you may be owed a refund. If you have already paid, and don’t hear anything about a refund within the next 30 days, contact your provider.
+37.1: This approved amount has been applied toward your deductible.
+37.2: ($______) of this approved amount has been applied toward your deductible.

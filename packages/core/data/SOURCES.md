@@ -18,6 +18,18 @@ sentence in neither.
   https://www.hhs.gov/sites/default/files/1557-sample-nondiscrimination-policy.pdf
 - **[HC-GOV]** CMS, HealthCare.gov "Other Language Resources" (language-assistance sentences in 15 languages, public domain):
   https://www.healthcare.gov/language-resource/
+- **[R131]** CMS Form CMS-R-131, Advance Beneficiary Notice of Non-coverage, English, Exp. 03/31/2029, public domain:
+  https://www.cms.gov/medicare/medicare-general-information/bni/downloads/abn-forms-english-and-spanish-incl-large-print.zip
+- **[IDN]** CMS Form CMS-10003-NDMCP, Notice of Denial of Medical Coverage (or Payment), public domain:
+  https://www.cms.gov/files/zip/integrated-denial-notice-form-pdf-word-eff-jan-2025.zip
+- **[PART-D-EOB]** CMS CY 2026 model Part D Explanation of Benefits, plan instructions and exhibits A to F, public domain:
+  https://www.cms.gov/files/zip/cy-2026-part-d-eob.zip
+- **[MSN-LIST]** CMS Complete MSN Message List, July 30, 2026, public domain:
+  https://www.cms.gov/files/document/complete-msn-message-list-07-30-26.xlsx
+- **[GFE]** CMS model Good Faith Estimate (standard and abbreviated forms), public domain:
+  https://www.cms.gov/files/document/good-faith-estimate-example.pdf
+- **[ADR]** 29 CFR 2560.503-1(j)(5)(iii), public domain:
+  https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1
 
 ## packages/core/data/msn/stock-content.json
 | Key(s) | Status |
@@ -45,6 +57,9 @@ sentence in neither.
 | `page4.fileAppealIntro` | **V [MSN]** ("Follow these steps:") |
 | `page4.fileAppealInstructions` | steps 1, 2, 4, 5, 6, 7 **V [MSN]**; step 3 is the sample's step 3 with its three-line list run into one sentence |
 | `page4.appealFormFields` | **O** / labels (shortened from the sample's step-3 fields) |
+| `cms.cms-msn-messages-2026-07-30.15.4`, `cms.cms-msn-messages-2026-07-30.16.10`, `cms.cms-msn-messages-2026-07-30.8.81`, `cms.cms-msn-messages-2026-07-30.37.1` (texts the MSN beside an ABN prints) | **V [MSN-LIST]** |
+| `cms.cms-msn-messages-2026-07-30.37.2` | **V [MSN-LIST]**, with its blank `$______` as the placeholder `{amount}` |
+| `cms.cms-sample-part-b-msn-hhs.deniedLead` ("This service was denied.") | **V [MSN]**, the bold lead-in the sample prints before message 15.4 (it is not a message of the list) |
 
 ## packages/core/data/ppo-eob/stock-content.json (Corvane)
 | Key(s) | Status |
@@ -65,9 +80,30 @@ sentence in neither.
 | `notices.grievance[0]`, `grievance[1]` first sentence, `grievance[2]` | **V [OCR-2024]** (item 2's "Electronically:" / "Via mail:" lines joined into one paragraph); the rest of `grievance[1]` **O**, filling "[Insert covered entity's relevant grievance information.]" |
 | `notices.taglines` | as for PPO (English **V [APPX-B]**, others **V [HC-GOV]**) |
 | `notices.specimenNote`, `cover.notABillText` second sentence, `claims.intro` second sentence, `info.questions[2]`, `info.questions[3]`, `info.denied[0]` | **O** |
+| `claims.outOfNetworkStatus` | **O** |
 
 ## packages/core/data/itemized-bill/stock-content.json
 All disclaimers, labels and the observation-notice text — **O**.
+
+## packages/core/data/self-pay-statement/stock-content.json
+Every label and sentence: **O**.
+
+## packages/core/data/commercial-denial/stock-content.json
+Every label and sentence: **O**, except `cms.ecfr-29cfr2560-503-1-j5iii.adrStatement` (the regulation's statement on voluntary alternatives such as mediation): **V [ADR]**.
+
+## packages/core/data/ma-denial/stock-content.json
+Every label and sentence: **O**, except the `cms.cms-10003-ndmcp` texts and the `cmsShort.cms-10003-ndmcp` labels, which are **V [IDN]**.
+
+## packages/core/data/abn/stock-content.json
+Every label and sentence: **O**, except the `cms.cms-r-131-2026` texts and `cmsShort.cms-r-131-2026` labels, which are **V [R131]**.
+
+## packages/core/data/gfe/stock-content.json
+Every label and sentence: **O**, except the three federal contact details (filled from `reference-data/gfe/reference.json`), which are **V [GFE]** as the CMS model prints them.
+
+The model's web address www.cms.gov/nosurprises/consumers now redirects to CMS's medical bill rights page (checked 2026-11-23), noted here so a later check can tell if it stops resolving.
+
+## packages/core/data/part-d-eob/stock-content.json
+Every label and sentence: **O**, except the `cms.cms-partd-eob-model-2026` texts and `cmsShort.cms-partd-eob-model-2026` labels, which are **V [PART-D-EOB]**.
 
 ## packages/core/reference-data/service-catalog.json (`lay` fields)
 All descriptions — **O** plain-language descriptions, never AMA CPT descriptor text (see NOTICE and the policy's "Codes and descriptions").
@@ -81,3 +117,14 @@ All descriptions — **O** plain-language descriptions, never AMA CPT descriptor
 - `src/generate/msn.js` denial fallback note — **V [MSN]** ("This service was denied.").
 - `src/render.js` specimen band and PDF subject, `templates/msn/page3-claims.html` specimen header line, `templates/itemized-bill/*` fixed labels — **O**.
 - `templates/{msn,ppo-eob,hmo-eob}/LINEAGE.md` describe each layout's public model.
+- `templates/self-pay-statement/LINEAGE.md` describes the self-pay statement layout's structure.
+- `templates/commercial-denial/LINEAGE.md` describes the structure of the denial letter's two layouts.
+- `templates/ma-denial/LINEAGE.md` describes the denial notice's layout and the form it follows, CMS-10003-NDMCP.
+- `templates/abn/LINEAGE.md` describes the notice's layout and the CMS-R-131 form it follows.
+- `templates/gfe/LINEAGE.md` describes the good faith estimate's layout and the CMS model it follows.
+- `templates/part-d-eob/LINEAGE.md` describes the Part D EOB's layout and the CMS model it follows.
+
+## Known departures
+On the MSN beside an ABN, a line denied with the patient liable (GA) prints the lead-in and message 15.4 and no message 36.1, although the Medicare Claims Processing Manual, chapter 30, §120.4 (2007) says to add 36.1 when the beneficiary is held to have known. CMS's own assigned Part B MSN exhibit (file 1.6_PartB_Assigned, page 4) and the sample MSN print no message 36.1, and the companion MSN follows them.
+
+The MSN message snapshot keeps only ten rows of the list, because the full list names a Medicare contractor, and trims the trailing space of message 15.4 and the line break after the number 16.10.

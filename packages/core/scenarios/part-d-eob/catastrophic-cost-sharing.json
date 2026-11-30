@@ -1,0 +1,61 @@
+{
+  "type": "part-d-eob",
+  "slug": "catastrophic-cost-sharing",
+  "status": "published",
+  "description": "This EOB covers September for a member without Extra Help who fills generic drugs. Out-of-pocket costs reached $2,100 in July, so the member is in Stage 3, yet one fill this month charges the member, and the pages have no page numbers. A refill's negative price change is correct (a decoy). The expected conclusion is that the member should pay $0 for that fill and the pages after the cover should be numbered.",
+  "month": 9,
+  "stage": 3,
+  "thresholdMonth": 7,
+  "fills": [
+    {
+      "drug": "generic"
+    },
+    {
+      "drug": "generic"
+    },
+    {
+      "drug": "generic"
+    }
+  ],
+  "mutations": [
+    {
+      "op": "E5",
+      "args": {
+        "row": 1
+      }
+    },
+    {
+      "op": "E19-p"
+    }
+  ],
+  "decoys": [
+    {
+      "op": "D1",
+      "args": {
+        "row": 0
+      }
+    }
+  ],
+  "sources": [
+    {
+      "what": "Required contents and due date of the Part D Explanation of Benefits",
+      "source": "42 CFR 423.128(e), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.128"
+    },
+    {
+      "what": "Standard Part D benefit, its deductible and its out-of-pocket threshold",
+      "source": "42 CFR 423.104, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.104"
+    },
+    {
+      "what": "No deductible and capped cost sharing for insulin, and no cost sharing for recommended adult vaccines",
+      "source": "42 CFR 423.120, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.120"
+    },
+    {
+      "what": "Cost sharing for members who get Extra Help",
+      "source": "42 CFR 423.782, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.782"
+    },
+    {
+      "what": "CMS model Part D Explanation of Benefits for 2026",
+      "source": "CMS model Part D EOB, CY 2026, https://www.cms.gov/files/zip/cy-2026-part-d-eob.zip"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import fs from 'fs'; import path from 'path'; import crypto from 'crypto';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { COMMERCIAL_TEXT, INSURER_IDS, checkInsurer, generateData, listScenarios, loadScenario, render, launchBrowser, verifyFromSeed, degradeRendered, DEGRADE_PRESETS, ALSO, RENDERERS, SLUG, SEED, VARIANT_STRINGS, checkVariantOption, variantIds, BLIND_ID, BLIND_STRINGS , PAIR_STRINGS, BILL_VARIANTS, alsoList} from '@claimseed/core';
+import { COMMERCIAL_TEXT, COMPANION_TEXT, INSURER_IDS, checkInsurer, generateData, listScenarios, loadScenario, render, launchBrowser, verifyFromSeed, degradeRendered, DEGRADE_PRESETS, ALSO, RENDERERS, SLUG, SEED, VARIANT_STRINGS, checkVariantOption, variantIds, BLIND_ID, BLIND_STRINGS , PAIR_STRINGS, BILL_VARIANTS, alsoList} from '@claimseed/core';
 import { McpError, ErrorCode } from '@modelcontextprotocol/sdk/types.js';
 import { DOCUMENT_TYPES } from './types.js';
 import { openWorkspace } from './workspace.js';
@@ -15,6 +15,7 @@ import { createGate, withTimeout, createBrowserPool } from './limits.js';
 import { previewPages } from './preview.js';
 import { VIEW_URI, VIEW_MIME, VIEW_HTML } from './view.js';
 const PAIR_TEXT = PAIR_STRINGS.mcp;
+const COMPANION_MCP = COMPANION_TEXT.mcp;
 // also: one value, or the two as a list (the library refuses a repeated one with its own message)
 const Also = (describe) => z.union([z.enum(ALSO), z.array(z.enum(ALSO)).min(1).max(ALSO.length)]).optional().describe(describe);
 const Bill = z.enum(BILL_VARIANTS).optional().describe(PAIR_TEXT.bill);
@@ -36,7 +37,7 @@ function scenarioFacts(type, slug) {
   const { groundTruth } = generateData({ type, scenario: slug, seed: 'describe' });
   const kinds = [...new Map(groundTruth.errors.map((e) => [e.kind, { kind: e.kind, severity: e.severity, rule: e.rule }])).values()];
   const decoys = [...new Map((groundTruth.decoys || []).map((d) => [d.kind, { kind: d.kind, rule: d.rule }])).values()];
-  return { scenario: slug, status: s.status, description: s.description, period: s.period, claimCount: groundTruth.claims.length, injectedErrors: kinds, decoys,
+  return { scenario: slug, status: s.status, description: s.description, period: s.period, claimCount: groundTruth.claims ? groundTruth.claims.length : null, injectedErrors: kinds, decoys,
     cleanControl: !kinds.length && !decoys.length, sources: s.sources };
 }
 function catalog() {
@@ -70,7 +71,7 @@ const resourceText = (f) => fs.readFileSync(path.join(RESOURCES, f), 'utf-8');
 const { $schema: _s, $id: _i, title: _t, ...REPORT_SCHEMA } = JSON.parse(resourceText('extractor-output.schema.json'));
 REPORT_SCHEMA.description = `the extractor's report (schema://extractor-output). ${REPORT_SCHEMA.description}`;
 
-const INSTRUCTIONS_BASE = `claimseed generates synthetic U.S. medical-billing specimen documents (Medicare Summary Notices, hospital itemized statements, and explanations of benefits, or EOBs, from Medicare Advantage plans and self-funded employer health plans) with a ground truth that lists every deliberately injected error; through the also option, an EOB can come with the provider's statement for one of its claims and an X12 835 remittance file of the same claims, and a Medicare Summary Notice with the 835. Start with list_document_types; describe_document_type shows the scenarios of one type. generate_data returns the data and ground truth without rendering. verify_document scores what an extractor or bill auditor reported about a document against its answer key: fields read, errors found and missed, and false alarms, including decoys (lines that look wrong but follow the rules). degrade_document renders a scanned-looking copy (scan, fax, phone photo or low-res) with the same answer key, to test reading documents that are not clean PDFs. The itemized-bill, ppo-eob and hmo-eob types can also print the same data in other layouts: pass layout_variant, an id from describe_document_type's list or seeded to pick one from the seed. msn has one layout. commercial-eob takes no layout_variant: its insurer option, a or b, picks the insurer and with it the layout (a is portrait with one claim per page, b is landscape with one table of all claims); it is drawn from the seed when omitted, and render_blind always draws it from the document's own seed. The answer key names the variant used. To test a tool that must not see the answers, render with render_blind: it returns the document under an opaque id, without its answer key, scenario or seed. Then fetch each key with get_answer_key and the id; keys live only in the server's memory (the most recent 1,000), so save each one you need.`;
+const INSTRUCTIONS_BASE = `claimseed generates synthetic U.S. medical-billing specimen documents (Medicare Summary Notices, hospital itemized statements, explanations of benefits, or EOBs, from Medicare Advantage plans, self-funded employer health plans and a Part D drug plan, and notices: employer plan denial letters, Medicare Advantage denial notices, Advance Beneficiary Notices, and good faith estimates for self-pay patients) with a ground truth that lists every deliberately injected error; through the also option, a Medicare Advantage or employer plan EOB can come with the provider's statement for one of its claims and an X12 835 remittance file of the same claims, and a Medicare Summary Notice with the 835. Some notice kinds always come with a companion that has its own answer key: post-service \`commercial-denial\` with \`commercial-eob\`, payment \`ma-denial\` with \`hmo-eob\`, doctor or supplier \`abn\` with \`msn\`, and scheduled-care \`gfe\` with \`self-pay-statement\`. \`render_document\`, \`degrade_document\` and \`render_blind\` return it beside the notice, in \`companions\`, and \`verify_document\` scores it with \`document\` set to its role; the notice types take no \`layout_variant\`. Start with list_document_types; describe_document_type shows the scenarios of one type. generate_data returns the data and ground truth without rendering. verify_document scores what an extractor or bill auditor reported about a document against its answer key: fields read, errors found and missed, and false alarms, including decoys (lines that look wrong but follow the rules). degrade_document renders a scanned-looking copy (scan, fax, phone photo or low-res) with the same answer key, to test reading documents that are not clean PDFs. The itemized-bill, ppo-eob and hmo-eob types can also print the same data in other layouts: pass layout_variant, an id from describe_document_type's list or seeded to pick one from the seed. msn has one layout. commercial-eob takes no layout_variant: its insurer option, a or b, picks the insurer and with it the layout (a is portrait with one claim per page, b is landscape with one table of all claims); it is drawn from the seed when omitted, and render_blind always draws it from the document's own seed. The answer key names the variant used. To test a tool that must not see the answers, render with render_blind: it returns the document under an opaque id, without its answer key, scenario or seed. Then fetch each key with get_answer_key and the id; keys live only in the server's memory (the most recent 1,000), so save each one you need.`;
 const INSTRUCTIONS_WORKSPACE = `${INSTRUCTIONS_BASE} render_document writes a PDF and its ground-truth JSON into the
 server's workspace folder, returns their paths and shows the first page as an image (preview "all" shows every page).
 Every value is synthetic and every page carries specimen markers.`;
@@ -109,7 +110,8 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
   // a layout variant is checked against the type's published ids (seeded allowed, all not); the refusal repeats nothing sent
   const needVariant = (type, value) => (value === undefined ? null : checkVariantOption(type, value));
   const needScenario = (type, scenario) => {
-    if (!listScenarios(type).includes(scenario)) throw new Error(`no scenario "${scenario}" for ${type}; scenarios: ${listScenarios(type).join(', ')}`);
+    // the refusal names the type and its scenarios, never the scenario sent
+    if (!listScenarios(type).includes(scenario)) throw new Error(VARIANT_STRINGS.messages.unknownScenario.replace('{type}', type).replace('{scenarios}', listScenarios(type).join(', ')));
   };
   const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
@@ -126,7 +128,7 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
 
   server.registerTool('describe_document_type', {
     title: 'Describe a document type',
-    description: "Describe one document type: every scenario with its description, period (none for commercial-eob, whose dates come from the seed), number of claims, its expected findings (kind, severity, rule), its decoys (lines that look wrong but follow the rules) and its public sources. The expected findings are the errors it plants and the correct denials a reviewer should surface (kind coverage-denial, severity info), so a scenario can have expected findings and no planted error. It also lists the type's layout variant ids, which layout_variant accepts besides seeded (an empty list for msn, which has one layout, and for commercial-eob, whose layout comes with its insurer). A scenario with neither expected findings nor decoys is a clean control.",
+    description: "Describe one document type: every scenario with its description, period (none for a notice type, or for commercial-eob, whose dates come from the seed), number of claims (null for a notice type), its expected findings (kind, severity, rule), its decoys (lines that look wrong but follow the rules) and its public sources. The expected findings are the errors it plants and the correct denials a reviewer should surface (kind coverage-denial, severity info), so a scenario can have expected findings and no planted error. It also lists the type's layout variant ids, which layout_variant accepts besides seeded (an empty list for a notice type, for msn, which has one layout, and for commercial-eob, whose layout comes with its insurer). A scenario with neither expected findings nor decoys is a clean control.",
     inputSchema: { type: Type },
     outputSchema: { type: z.string(), title: z.string(), description: z.string(), orientation: z.string(), groundTruthSchema: z.string(), scenarios: z.array(z.record(z.string(), z.unknown())), layoutVariants: z.array(z.string()) },
     annotations: readOnly,
@@ -140,7 +142,7 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
     title: 'Generate document data',
     description: 'Generate the data and ground truth of one document without rendering it (no file is saved). The same type, scenario and seed always give the same result. Every value is synthetic.',
     inputSchema: { type: Type, scenario: Scenario, seed: Seed, layout_variant: LayoutVariant, insurer: Insurer },
-    outputSchema: { data: z.record(z.string(), z.unknown()), groundTruth: z.record(z.string(), z.unknown()) },
+    outputSchema: { data: z.record(z.string(), z.unknown()), groundTruth: z.record(z.string(), z.unknown()), companions: z.array(z.object({ role: z.string(), type: z.string(), data: z.record(z.string(), z.unknown()), groundTruth: z.record(z.string(), z.unknown()) })).optional() },
     annotations: readOnly,
   }, async ({ type, scenario, seed, layout_variant: lv, insurer }) => {
     needScenario(type, scenario);
@@ -162,12 +164,23 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
       try {
         return await withTimeout((async () => {
           const r = await render({ type, scenario, seed, browser, also, bill, layoutVariant, blind: blind ? { salt: blindSalt } : false, insurer });
-          if (preset) Object.assign(r, await degradeRendered(browser, { type, scenario, seed, preset, clean: r, pageImages: false }));
+          if (preset) {
+            // each companion a notice renders with gets its own copy, same preset, settings from its own type
+            const copies = [];
+            for (const c of r.companions || []) { const cc = await degradeRendered(browser, { type: c.type, scenario, seed, preset, clean: c, pageImages: false }); copies.push({ role: c.role, type: c.type, bytes: cc.bytes, groundTruth: cc.groundTruth, ...(cc.groundTruth.blind ? { id: cc.groundTruth.blind.id } : {}) }); }
+            Object.assign(r, await degradeRendered(browser, { type, scenario, seed, preset, clean: r, pageImages: false }));
+            if (copies.length) {
+              r.companions = copies;
+              if (blind) { r.groundTruth.companions = copies.map((c) => ({ role: c.role, with: c.id })); for (const c of copies) c.groundTruth.companions = [{ role: c.groundTruth.companions[0].role, with: r.groundTruth.blind.id }]; }
+            }
+          }
           // the PDF, when asked for, counts toward the same limit: it goes in only when it fits, and the pictures then
           // take what room is left (none forced in); a PDF over the limit is left out and the result says so
           r.pdfBase64Bytes = 4 * Math.ceil(r.bytes.length / 3);
           r.embedPdf = includePdf && r.pdfBase64Bytes <= previewKB * 1024;
-          const budget = previewKB * 1024 - (r.embedPdf ? r.pdfBase64Bytes : 0);
+          let budget = previewKB * 1024 - (r.embedPdf ? r.pdfBase64Bytes : 0);
+          // without a workspace, each companion's PDF counts toward the same limit: in when it fits, before the pictures
+          if (!ws) for (const c of r.companions || []) { c.base64Bytes = 4 * Math.ceil(c.bytes.length / 3); c.embed = c.base64Bytes <= budget; if (c.embed) budget -= c.base64Bytes; }
           // the document stands without its pictures: if they cannot be drawn, the result says so and carries none
           if (preview !== 'none') {
             const label = blind ? r.groundTruth.blind.id : `${r.groundTruth.documents[0].layout} / ${scenario} / seed ${seed}${preset ? ` / ${preset}` : ''}`;
@@ -189,17 +202,28 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
     // the provider's statement (also bill) is saved in the same set as the EOB (<base>.bill.pdf and its key), the two
     // keys naming each other's files, or embedded in the result
     let billSaved = null;
+    const comps = out.companions || [];
     if (ws) {
       saved = ws.save(`${type}_${scenario}_${stem}${preset ? `_${preset}` : ''}`, (base) => {
         if (out.bill) { out.groundTruth.pair.with = `${base}.bill`; out.bill.groundTruth.pair.with = base; }
+        // each companion beside its notice (<base>.<role>.pdf and its key), the keys naming each other's files
+        if (comps.length) out.groundTruth.companions = comps.map((c) => ({ role: c.role, with: `${base}.${c.role}` }));
+        for (const c of comps) c.groundTruth.companions = [{ role: c.groundTruth.companions[0].role, with: base }];
         const files = [{ ext: 'pdf', bytes: out.bytes }, { ext: 'ground-truth.json', bytes: Buffer.from(JSON.stringify(out.groundTruth, null, 2)) }];
         if (out.remittance) files.push({ ext: '835', bytes: Buffer.from(out.remittance) });   // byte for byte, as its SHA-256 in the answer key
         if (out.bill) files.push({ ext: 'bill.pdf', bytes: out.bill.bytes }, { ext: 'bill.ground-truth.json', bytes: Buffer.from(JSON.stringify(out.bill.groundTruth, null, 2)) });
+        for (const c of comps) {
+          files.push({ ext: `${c.role}.pdf`, bytes: c.bytes }, { ext: `${c.role}.ground-truth.json`, bytes: Buffer.from(JSON.stringify(c.groundTruth, null, 2)) });
+        }
         return files;
       });
       if (saved.evicted) log(`quota: removed ${saved.evicted} older output file(s)`);
       if (out.bill) billSaved = { paths: { pdf: saved.paths['bill.pdf'], 'ground-truth.json': saved.paths['bill.ground-truth.json'] } };
-    } else if (out.bill) { out.groundTruth.pair.with = null; out.bill.groundTruth.pair.with = null; }   // no files: the keys name none
+      for (const c of comps) c.saved = { pdf: saved.paths[`${c.role}.pdf`], key: saved.paths[`${c.role}.ground-truth.json`] };
+    } else {
+      if (out.bill) { out.groundTruth.pair.with = null; out.bill.groundTruth.pair.with = null; }   // no files: the keys name none
+      if (comps.length) { out.groundTruth.companions = comps.map((c) => ({ role: c.role, with: null })); for (const c of comps) c.groundTruth.companions = [{ role: c.groundTruth.companions[0].role, with: null }]; }
+    }
     const doc = out.groundTruth.documents[0];
     const images = out.preview?.images || [];
     const shown = images.map((i) => i.page);
@@ -211,7 +235,9 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
       // render_document's result always names its 835 (null without one); degrade_document's schema has no such field
       ...(preset ? {} : { remittance: out.remittance ? { file: saved ? saved.paths['835'] : null, sha256: out.groundTruth.documents[1].sha256, embedded: !saved } : null }),
       ...(preset ? {} : { bill: out.bill ? { pdf: billSaved ? billSaved.paths.pdf : null, groundTruthFile: billSaved ? billSaved.paths['ground-truth.json'] : null, sha256: out.bill.groundTruth.documents[0].sha256,
-        pages: out.bill.groundTruth.documents[0].pages, bytes: out.bill.bytes.length, embedded: !billSaved, groundTruth: out.bill.groundTruth } : null }) };
+        pages: out.bill.groundTruth.documents[0].pages, bytes: out.bill.bytes.length, embedded: !billSaved, groundTruth: out.bill.groundTruth } : null }),
+      ...(comps.length ? { companions: comps.map((c) => ({ role: c.role, type: c.type, pdf: c.saved ? c.saved.pdf : null, groundTruthFile: c.saved ? c.saved.key : null, sha256: c.groundTruth.documents[0].sha256,
+        pages: c.groundTruth.documents[0].pages, bytes: c.bytes.length, embedded: !c.saved && !!c.embed, groundTruth: c.groundTruth })) } : {}) };
     const errs = out.groundTruth.errors.map((e) => e.kind);
     const decoys = (out.groundTruth.decoys || []).length;
     const none = decoys === 1 ? "no expected findings but 1 decoy (not a clean control)" : decoys ? "no expected findings but {n} decoys (not a clean control)".replace('{n}', decoys) : "no expected findings";
@@ -226,6 +252,8 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
     if (saved) lines.push(`PDF: ${result.pdf}`, `Ground truth: ${result.groundTruthFile}`);
     if (out.remittance) lines.push(saved ? `835 remittance: ${result.remittance.file}` : 'The 835 remittance of the same claims is embedded in this result as text.');
     if (out.bill) lines.push(billSaved ? PAIR_TEXT.statementSaved.replace('{pdf}', result.bill.pdf).replace('{key}', result.bill.groundTruthFile) : PAIR_TEXT.statementEmbedded);
+    const leftOut = (t, c) => t.replace('{kb}', Math.ceil(c.base64Bytes / 1024)).replace('{limit}', previewKB);
+    for (const c of comps) lines.push((c.saved ? COMPANION_MCP.saved.replace('{pdf}', c.saved.pdf).replace('{key}', c.saved.key) : c.embed ? COMPANION_MCP.embedded : leftOut(COMPANION_MCP.leftOut, c)).replace('{role}', c.role).replace('{type}', c.type));
     if (includePdf && !out.embedPdf) lines.push(pdfLeftOut(out));
     if (!saved) lines.push(out.embedPdf ? 'The PDF is embedded in this result. No file was saved.' : `No file was saved${includePdf ? '' : '; set include_pdf to get the PDF in the result'}.`);
     lines.push('Ground truth (expected findings and field values) is in the structured result.');
@@ -241,6 +269,12 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
     if (billSaved) content.push(
       { type: 'resource_link', uri: pathToFileURL(result.bill.pdf).href, name: path.basename(result.bill.pdf), mimeType: 'application/pdf', description: 'synthetic specimen PDF' },
       { type: 'resource_link', uri: pathToFileURL(result.bill.groundTruthFile).href, name: path.basename(result.bill.groundTruthFile), mimeType: 'application/json', description: 'ground truth for the PDF' });
+    for (const c of comps) {
+      if (!c.saved) { if (c.embed) content.push({ type: 'resource', resource: { uri: `claimseed://document/${type}/${scenario}/${stem}${preset ? `-${preset}` : ''}.${c.role}.pdf`, mimeType: 'application/pdf', blob: c.bytes.toString('base64') } }); }
+      else content.push(
+        { type: 'resource_link', uri: pathToFileURL(c.saved.pdf).href, name: path.basename(c.saved.pdf), mimeType: 'application/pdf', description: 'synthetic specimen PDF' },
+        { type: 'resource_link', uri: pathToFileURL(c.saved.key).href, name: path.basename(c.saved.key), mimeType: 'application/json', description: 'ground truth for the PDF' });
+    }
     return { content, structuredContent: result };
   }
 
@@ -252,18 +286,25 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
   // get_answer_key.
   function deliverBlind(out, { preset, preview, fromPage, includePdf }) {
     const id = out.groundTruth.blind.id; keepKey(id, out.groundTruth);
-    let saved = null;
+    // the provider's statement (also bill) and each companion: its own id, its key kept like the document's, never in
+    // the result
+    if (out.bill) keepKey(out.bill.id, out.bill.groundTruth);
+    const comps = out.companions || [];
+    for (const c of comps) keepKey(c.id, c.groundTruth);
+    // the document and the ones beside it are saved together: all of them fit and are written, or none is (saving one
+    // never deletes another of the same result to make room)
+    let saved = null; let billSaved = null;
     if (ws) {
       const files = [{ ext: 'pdf', bytes: out.bytes }];
       if (out.remittance) files.push({ ext: '835', bytes: Buffer.from(out.remittance) });
-      saved = ws.save(id, files);
-      if (saved.evicted) log(`quota: removed ${saved.evicted} older output file(s)`);
-    }
-    // the provider's statement (also bill): its own id, its key kept like the EOB's, never in the result
-    let billSaved = null;
-    if (out.bill) {
-      keepKey(out.bill.id, out.bill.groundTruth);
-      if (ws) { billSaved = ws.save(out.bill.id, [{ ext: 'pdf', bytes: out.bill.bytes }]); if (billSaved.evicted) log(`quota: removed ${billSaved.evicted} older output file(s)`); }
+      const groups = [{ stem: id, files }];
+      if (out.bill) groups.push({ stem: out.bill.id, files: [{ ext: 'pdf', bytes: out.bill.bytes }] });
+      for (const c of comps) groups.push({ stem: c.id, files: [{ ext: 'pdf', bytes: c.bytes }] });
+      const all = ws.saveAll(groups);
+      if (all.evicted) log(`quota: removed ${all.evicted} older output file(s)`);
+      saved = all.saved[0];
+      if (out.bill) billSaved = all.saved[1];
+      comps.forEach((c, i) => { c.saved = all.saved[i + 1 + (out.bill ? 1 : 0)]; });
     }
     const doc = out.groundTruth.documents[0];
     const images = out.preview?.images || [];
@@ -273,7 +314,8 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
     const result = { id, degradation: preset, pdf: saved ? saved.paths.pdf : null, sha256: crypto.createHash('sha256').update(out.bytes).digest('hex'), pages: doc.pages, bytes: out.bytes.length, pdfEmbedded: !!out.embedPdf,
       preview: { pages: shown, omitted: preview === 'none' || out.previewError ? 0 : omitted, next: preview !== 'none' && !out.previewError && omitted ? last + 1 : null },
       remittance: out.remittance ? { file: saved ? saved.paths['835'] : null, sha256: out.groundTruth.documents[1].sha256, embedded: !saved } : null,
-      bill: out.bill ? { id: out.bill.id, pdf: billSaved ? billSaved.paths.pdf : null, sha256: out.bill.groundTruth.documents[0].sha256, pages: out.bill.groundTruth.documents[0].pages, bytes: out.bill.bytes.length, embedded: !billSaved } : null };
+      bill: out.bill ? { id: out.bill.id, pdf: billSaved ? billSaved.paths.pdf : null, sha256: out.bill.groundTruth.documents[0].sha256, pages: out.bill.groundTruth.documents[0].pages, bytes: out.bill.bytes.length, embedded: !billSaved } : null,
+      ...(comps.length ? { companions: comps.map((c) => ({ role: c.role, id: c.id, pdf: c.saved ? c.saved.paths.pdf : null, sha256: c.groundTruth.documents[0].sha256, pages: c.groundTruth.documents[0].pages, bytes: c.bytes.length, embedded: !c.saved && !!c.embed })) } : {}) };
     const M = BLIND_TEXT;
     const lines = [M.rendered.replace('{id}', id).replace('{pages}', doc.pages).replace('{bytes}', out.bytes.length)];
     if (out.previewError) lines.push(M.noImages);
@@ -282,6 +324,11 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
     if (out.remittance) lines.push(saved ? `835: ${result.remittance.file}` : M.remittanceInline);
     if (out.bill) lines.push(PAIR_TEXT.statementBlind.replace('{id}', out.bill.id).replace('{bytes}', out.bill.bytes.length));
     if (billSaved) lines.push(`PDF: ${billSaved.paths.pdf}`);
+    for (const c of comps) {
+      lines.push(COMPANION_MCP.blind.replace('{role}', c.role).replace('{id}', c.id).replace('{bytes}', c.bytes.length));
+      if (c.saved) lines.push(`PDF: ${c.saved.paths.pdf}`);
+      else if (!c.embed) lines.push(COMPANION_MCP.blindLeftOut.replace('{role}', c.role).replace('{id}', c.id).replace('{kb}', Math.ceil(c.base64Bytes / 1024)).replace('{limit}', previewKB));
+    }
     if (includePdf && !out.embedPdf) lines.push(pdfLeftOut(out));   // the same line as render_document's: sizes only
     if (!saved) lines.push(out.embedPdf ? M.pdfEmbedded : includePdf ? 'No file was saved.' : M.nothingSaved);
     lines.push(M.keyHint);
@@ -293,6 +340,10 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
     if (out.remittance && saved) content.push({ type: 'resource_link', uri: pathToFileURL(result.remittance.file).href, name: path.basename(result.remittance.file), mimeType: 'application/edi-x12', description: 'synthetic specimen X12 835 remittance' });
     if (out.bill && !billSaved) content.push({ type: 'resource', resource: { uri: `claimseed://blind/${out.bill.id}.pdf`, mimeType: 'application/pdf', blob: out.bill.bytes.toString('base64') } });
     if (billSaved) content.push({ type: 'resource_link', uri: pathToFileURL(billSaved.paths.pdf).href, name: path.basename(billSaved.paths.pdf), mimeType: 'application/pdf', description: 'synthetic specimen PDF' });
+    for (const c of comps) {
+      if (c.saved) content.push({ type: 'resource_link', uri: pathToFileURL(c.saved.paths.pdf).href, name: path.basename(c.saved.paths.pdf), mimeType: 'application/pdf', description: 'synthetic specimen PDF' });
+      else if (c.embed) content.push({ type: 'resource', resource: { uri: `claimseed://blind/${c.id}.pdf`, mimeType: 'application/pdf', blob: c.bytes.toString('base64') } });
+    }
     return { content, structuredContent: result };
   }
 
@@ -302,6 +353,8 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
   const RemittanceOut = z.object({ file: z.string().nullable(), sha256: z.string(), embedded: z.boolean() }).nullable();
   const BillOut = z.object({ pdf: z.string().nullable(), groundTruthFile: z.string().nullable(), sha256: z.string(), pages: z.number(), bytes: z.number(), embedded: z.boolean(), groundTruth: z.record(z.string(), z.unknown()) }).nullable();
   const BlindBillOut = z.object({ id: z.string(), pdf: z.string().nullable(), sha256: z.string(), pages: z.number(), bytes: z.number(), embedded: z.boolean() }).nullable();
+  const CompanionsOut = z.array(z.object({ role: z.string(), type: z.string(), pdf: z.string().nullable(), groundTruthFile: z.string().nullable(), sha256: z.string(), pages: z.number(), bytes: z.number(), embedded: z.boolean(), groundTruth: z.record(z.string(), z.unknown()) })).optional();
+  const BlindCompanionsOut = z.array(z.object({ role: z.string(), id: z.string(), pdf: z.string().nullable(), sha256: z.string(), pages: z.number(), bytes: z.number(), embedded: z.boolean() })).optional();
   server.registerTool('render_document', {
     title: 'Render a document to PDF',
     description: ws
@@ -314,7 +367,7 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
       also: Also(PAIR_TEXT.alsoRender), bill: Bill,
       layout_variant: LayoutVariant, insurer: Insurer,
     },
-    outputSchema: { type: z.string(), scenario: z.string(), seed: z.string(), degradation: z.string().nullable(), pdf: z.string().nullable(), groundTruthFile: z.string().nullable(), sha256: z.string(), pages: z.number(), bytes: z.number(), pdfEmbedded: z.boolean(), groundTruth: z.record(z.string(), z.unknown()), preview: PreviewOut, remittance: RemittanceOut, bill: BillOut.optional() },
+    outputSchema: { type: z.string(), scenario: z.string(), seed: z.string(), degradation: z.string().nullable(), pdf: z.string().nullable(), groundTruthFile: z.string().nullable(), sha256: z.string(), pages: z.number(), bytes: z.number(), pdfEmbedded: z.boolean(), groundTruth: z.record(z.string(), z.unknown()), preview: PreviewOut, remittance: RemittanceOut, bill: BillOut.optional(), companions: CompanionsOut },
     annotations: ws ? { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false } : { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     _meta: { ui: { resourceUri: VIEW_URI }, 'ui/resourceUri': VIEW_URI },
   }, (args, extra) => deliver(args, extra));
@@ -335,7 +388,7 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
       include_pdf: z.boolean().default(false).describe('also return the degraded PDF itself; it counts toward the same size limit as the page images and is left out, with a note, when it alone is over it'),
       layout_variant: LayoutVariant, insurer: Insurer,
     },
-    outputSchema: { type: z.string(), scenario: z.string(), seed: z.string(), degradation: z.string().nullable(), pdf: z.string().nullable(), groundTruthFile: z.string().nullable(), sha256: z.string(), pages: z.number(), bytes: z.number(), pdfEmbedded: z.boolean(), groundTruth: z.record(z.string(), z.unknown()), preview: PreviewOut },
+    outputSchema: { type: z.string(), scenario: z.string(), seed: z.string(), degradation: z.string().nullable(), pdf: z.string().nullable(), groundTruthFile: z.string().nullable(), sha256: z.string(), pages: z.number(), bytes: z.number(), pdfEmbedded: z.boolean(), groundTruth: z.record(z.string(), z.unknown()), preview: PreviewOut, companions: CompanionsOut },
     annotations: ws ? { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false } : { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     _meta: { ui: { resourceUri: VIEW_URI }, 'ui/resourceUri': VIEW_URI },
   }, (args, extra) => deliver(args, extra));
@@ -352,7 +405,7 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
       also: Also(PAIR_TEXT.alsoBlind), bill: Bill,
       layout_variant: LayoutVariant,
     },
-    outputSchema: { id: z.string(), degradation: z.string().nullable(), pdf: z.string().nullable(), sha256: z.string(), pages: z.number(), bytes: z.number(), pdfEmbedded: z.boolean(), preview: PreviewOut, remittance: RemittanceOut, bill: BlindBillOut },
+    outputSchema: { id: z.string(), degradation: z.string().nullable(), pdf: z.string().nullable(), sha256: z.string(), pages: z.number(), bytes: z.number(), pdfEmbedded: z.boolean(), preview: PreviewOut, remittance: RemittanceOut, bill: BlindBillOut, companions: BlindCompanionsOut },
     annotations: ws ? { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false } : { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   }, (args, extra) => deliver(args, extra, { blind: true }));
 
@@ -379,12 +432,12 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
       // Clients are shown the extractor-output schema.
       output: z.unknown().meta(REPORT_SCHEMA),
       layout_variant: LayoutVariant,
-      document: z.enum(['eob', 'bill']).optional().describe(PAIR_TEXT.verifyDocument), bill: z.enum(BILL_VARIANTS).optional().describe(PAIR_TEXT.verifyBill),
+      document: z.enum(['eob', 'bill', 'notice', 'msn']).optional().describe(PAIR_TEXT.verifyDocument), bill: z.enum(BILL_VARIANTS).optional().describe(PAIR_TEXT.verifyBill),
       insurer: Insurer,
     },
     outputSchema: { answerKey: z.object({ scenario: z.string(), seed: z.string(), schemaVersion: z.string() }), fields: z.record(z.string(), z.unknown()).nullable(), errors: z.record(z.string(), z.unknown()).nullable() },
     annotations: readOnly,
-  }, async ({ type, scenario, seed, output, layout_variant: lv, document = 'eob', bill = 'clean', insurer }) => {
+  }, async ({ type, scenario, seed, output, layout_variant: lv, document, bill = 'clean', insurer }) => {
     needScenario(type, scenario);
     const r = verifyFromSeed({ type, scenario, seed, output, layoutVariant: needVariant(type, lv), document, bill, insurer: checkInsurer({ type, insurer }, 'verify_document') });
     const f = r.fields ? `fields ${r.fields.correct}/${r.fields.expected} correct (${r.fields.wrong} wrong, ${r.fields.missing} missing)` : 'fields not scored';
@@ -416,7 +469,7 @@ export function createClaimseedServer({ workspace = null, quotaMB = 500, maxFile
     messages: [{ role: 'user', content: text(`Build a test case with the claimseed tools for this goal: ${goal}
 ${type ? `Use the ${type} document type.\n` : ''}
 1. Call ${type ? `describe_document_type for ${type}` : 'list_document_types, then describe_document_type for the types that fit'}, and choose the scenarios whose expected findings match the goal. Scenarios with neither expected findings nor decoys are clean controls, and scenarios with decoys hold lines that look wrong but follow the rules; include one of each so the test also checks for false alarms.
-2. Render each chosen scenario with render_document using two or three different seeds, so the test does not depend on one set of names and amounts. For itemized-bill, ppo-eob or hmo-eob, also render at least one document with layout_variant set (an id or seeded), so the test does not depend on one layout either; msn takes no layout_variant. Pass preview "none" for the renders you do not need to look at. When the tool under test reads the documents itself, render them with render_blind and fetch each answer key with get_answer_key by the document's id, so the documents carry no answers.
+2. Render each chosen scenario with render_document using two or three different seeds, so the test does not depend on one set of names and amounts. For itemized-bill, ppo-eob or hmo-eob, also render at least one document with layout_variant set (an id or seeded), so the test does not depend on one layout either; msn takes no layout_variant. Pass preview "none" for the renders you do not need to look at. When the tool under test reads the documents itself, render them with render_blind and fetch each answer key with get_answer_key by the document's id, so the documents carry no answers. When a chosen notice comes with a companion, render both and use both in the test, each checked against its own answer key.
 3. Use each document's ground truth as the expected result: errors[] lists what a reviewer should flag (kind, location, expected and actual values) and the correct denials at severity info to surface (the denial and the right to appeal), decoys[] what it should not flag, and documents[0].fields the values an extractor should read. verify_document scores a report against it.
 4. Finish with a table of the documents rendered (${ws ? 'the files are in the server\'s workspace folder' : 'type, scenario, seed and SHA-256; the server saves no files, and include_pdf returns a PDF in the result'}) and the expected result for each.
 Every document is synthetic and carries specimen markers on every page; keep them on. Do not add real people's information to the workspace or to the test.`) }],

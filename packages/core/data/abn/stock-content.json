@@ -1,0 +1,151 @@
+{
+  "notifierNames": {
+    "practice": [
+      "{prefix} Family Medicine Associates",
+      "{prefix} Internal Medicine Group"
+    ],
+    "therapy": [
+      "{prefix} Physical Therapy",
+      "{prefix} Physical Therapy Group"
+    ],
+    "lab": [
+      "{prefix} Clinical Laboratory",
+      "{prefix} Reference Laboratory"
+    ],
+    "eye": [
+      "{prefix} Eye Associates",
+      "{prefix} Family Eye Care"
+    ],
+    "hospital": [
+      "{prefix} Community Hospital Outpatient Services",
+      "{prefix} General Hospital, Outpatient Department"
+    ]
+  },
+  "phoneLine": "Phone: {phone}, TTY: {tty}",
+  "courseForm": "{service}, {frequency} for {duration}",
+  "frequencies": {
+    "once": "once a week",
+    "twice": "twice a week",
+    "three": "three times a week"
+  },
+  "durations": {
+    "weeks": "{n} weeks",
+    "months": "{n} months"
+  },
+  "reductionForms": {
+    "full": "{service}, reduced from {from} to {to}",
+    "bare": "{service}, reduced"
+  },
+  "reasons": {
+    "notNecessary": {
+      "lab": [
+        "Your records may not show a condition or symptom that Medicare accepts as a reason for this blood test.",
+        "Medicare may decide this blood test is not needed for the health problem your doctor listed on the order."
+      ],
+      "diagnostic": [
+        "Your records may not show chest pain, a skipped heartbeat or another heart symptom that calls for this heart tracing.",
+        "Medicare may decide this heart tracing is not needed for the condition your doctor listed."
+      ],
+      "imaging": [
+        "Your records may not show an injury or symptom in this part of your body that calls for an X-ray.",
+        "Medicare may decide this X-ray is not needed for the health problem your doctor listed."
+      ],
+      "procedure": [
+        "Your records may not show that this skin spot has changed or looks harmful, so Medicare may not see a biopsy as needed.",
+        "Medicare may decide removing a sample of this skin spot is not needed for your condition."
+      ]
+    },
+    "tooFrequent": {
+      "lab": [
+        "Medicare pays for this blood test only so often, and you may be getting it more often than Medicare allows.",
+        "You had this blood test recently, and Medicare may not pay to repeat it this soon for your condition."
+      ]
+    },
+    "therapy": [
+      "Your records may not show that you still need a therapist's skilled care for your condition.",
+      "Your records may not show that more physical therapy is still needed for your condition, so Medicare may stop paying."
+    ],
+    "therapyFrequency": [
+      "Your records may not show that you need physical therapy this many times each week for your condition.",
+      "Medicare may pay for fewer therapy visits each week than you now get, because your records do not show the need."
+    ],
+    "neverCovered": [
+      "By law, Medicare does not pay for an eye test to find your glasses prescription, even during a covered eye exam.",
+      "The law leaves eye tests for glasses prescriptions out of Medicare, so it will not pay even if your eye exam is covered."
+    ],
+    "bare": [
+      "Not medically necessary.",
+      "This is not medically necessary."
+    ],
+    "blanket": [
+      {
+        "item": "Any service, test or supply you may get today",
+        "reason": "Medicare may decide that any of this care is not medically necessary."
+      },
+      {
+        "item": "All items, tests and services during your visit",
+        "reason": "Medicare may find any of these not medically necessary."
+      }
+    ]
+  },
+  "noEstimate": "No cost estimate is available",
+  "additional": {
+    "billingContact": "{lab} will bill you for this test. Call {lab} at {phone} with any questions about the bill.",
+    "phoneDelivery": "We read this notice to you by telephone on {date}. You signed it and sent it back to us later."
+  },
+  "altered": {
+    "opening": [
+      "Medicare does not pay for all care, even some care that you or your health care provider feel you need.",
+      "We think Medicare might not pay for the item, test, service or care shown below.",
+      "If Medicare does not pay, you might need to pay."
+    ],
+    "whatToDoNow": [
+      "What to do now",
+      "Look over this notice before you make up your mind about your care.",
+      "We will answer what you want to know.",
+      "Pick one option below to tell us whether you still want the item, test, service or care."
+    ],
+    "chooseOne": "Pick only ONE option below. We cannot pick for you.",
+    "otherInsurance": "If you pick Option 1 or 2, we may help you use other insurance you may have, but Medicare cannot make us do this."
+  },
+  "idPattern": "PT-{n}",
+  "wrongOmb": "0938-0656",
+  "cms": {
+    "cms-r-131-2026": {
+      "idLine": "Identification number: (optional)",
+      "title": "Advance Beneficiary Notice of Non-coverage (ABN)",
+      "opening1": "Medicare doesn’t pay for everything, even some care you or your health care provider think you need.",
+      "opening2": "We expect Medicare may not pay for the item, test, service or care listed below.",
+      "opening3": "If Medicare doesn’t pay, you may have to pay.",
+      "headItem": "Item, test, service or care",
+      "headReason": "Reason Medicare may not pay",
+      "whatHeading": "What to do now",
+      "bullet1": "Read this notice to make an informed decision about your care.",
+      "bullet2": "Ask any questions you have.",
+      "bullet3": "Choose one option below to let us know if you still want to get the item, test, service or care.",
+      "chooseOne": "Choose ONE option below. We can’t choose for you.",
+      "otherInsurance": "If you choose Option 1 or 2, we may help you use any other insurance you might have, but Medicare can’t require us to do this.",
+      "option1Lead": "Option 1: I want the item, test, service or care listed above, and I want Medicare to be billed for an official decision on payment, which I’ll get on a Medicare Summary Notice (MSN).",
+      "option1Body": "You can ask to be paid now. I understand that if Medicare doesn’t pay, I’m responsible to pay, but I can appeal to Medicare by following the directions on the MSN. If Medicare does pay, you’ll refund any payments I made to you, minus co-pays or deductibles.",
+      "option2Lead": "Option 2: I want the item, test, service or care listed above, but don’t bill Medicare.",
+      "option2Body": "You can ask to be paid now and I’m responsible to pay. I understand that I can’t appeal, since Medicare isn’t billed.",
+      "option3Lead": "Option 3: I don’t want the item, test, service or care listed above.",
+      "option3Body": "I understand I’m not responsible for payment and I can’t appeal to see if Medicare would pay.",
+      "closing": "This notice gives our opinion, not an official Medicare decision. For other questions about this notice or Medicare billing, call 1-800-MEDICARE (1-800-633-4227). TTY users can call 1-877-486-2048. Signing below means you received and understand this notice. You can ask to get a copy.",
+      "accessibility": "You have the right to get Medicare information in an accessible format, like large print, Braille, or audio. You also have the right to file a complaint if you feel you’ve been discriminated against. Visit Medicare.gov/about-us/accessibility-nondiscrimination-notice.",
+      "praLead": "PRA Disclosure Statement:",
+      "footerForm": "Form CMS-R-131 (Exp. 03/31/2029)",
+      "footerOmb": "Form Approved OMB No. 0938-0566",
+      "praText": "According to the Paperwork Reduction Act of 1995, no persons are required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 0938-0566. This information collection is for providers, suppliers, Hospice and Religious Non-medical HealthCare Institutes and Home Health Agencies to notify original Medicare beneficiaries of their potential financial liability under specific conditions. The time required to complete this information collection is estimated to average less than 7 minutes per response, including the time to review instructions, search existing data resources, gather the data needed, to review and complete the information collection. This information collection is mandatory under Section 1879 of the Social Security Act, 42 CFR 411.404(b) and (c) and 411.408(d)(2) and (f). If you have comments concerning the accuracy of the time estimate(s) or suggestions for improving this form, please write to: CMS, 7500 Security Boulevard, Attn: PRA Reports Clearance Officer, Mail Stop C4-26-05, Baltimore, Maryland 21244-1850."
+    }
+  },
+  "cmsShort": {
+    "cms-r-131-2026": {
+      "patientName": "Patient name:",
+      "headCost": "Estimated cost",
+      "additional": "Additional information:",
+      "signature": "Signature",
+      "date": "Date (mm/dd/yyyy)"
+    }
+  }
+}
