@@ -1,0 +1,204 @@
+{
+  "planBlock": [
+    "{planName}",
+    "Member Services: {phone} (TTY: {tty})",
+    "Hours: {hours}"
+  ],
+  "requests": {
+    "service": [
+      {
+        "text": "A CT scan of the sinuses",
+        "why": "To be covered, a sinus CT scan has to be needed to find or treat your health problem. Your doctor's notes list 14 days of a stuffy nose and face pain, with no treatment tried first, so this rule is not met for now. See Evidence of Coverage, Chapter 4, Section 1.1.",
+        "needed": "To show the scan is medically necessary, send notes showing that your symptoms have lasted at least 84 days (about 3 months) even with treatment, or that they return several times a year."
+      },
+      {
+        "text": "An overnight sleep study at a sleep center",
+        "why": "Medicare covers a sleep study at a sleep center when a home sleep test cannot be used. Your records do not show a reason, such as a heart or lung condition, that rules out a home test. See Evidence of Coverage, Chapter 4, Section 1.1.",
+        "needed": "A note from your doctor explaining why a home sleep test would not be safe or would not give a correct result for you would show that the study at a sleep center is medically necessary."
+      },
+      {
+        "text": "Cataract surgery on the left eye at an outpatient surgery center",
+        "why": "Cataract surgery is medically necessary when the cataract makes daily tasks hard to do. Your eye exam shows good vision in the left eye and does not say the cataract limits reading, driving or other tasks. See Evidence of Coverage, Chapter 4, Section 1.1.",
+        "needed": "To show the surgery is medically necessary, we need a current eye exam that records how well you can see, plus a note explaining how the cataract makes everyday tasks harder for you."
+      }
+    ],
+    "item": [
+      {
+        "text": "A power wheelchair for use in your home",
+        "why": "Medicare covers a power wheelchair only when you cannot use a cane, walker or manual wheelchair to move around your home. Your records show you can walk short distances in your home with a walker. See Evidence of Coverage, Chapter 4, Section 6.2.",
+        "needed": "A note from a face-to-face visit with your doctor explaining why a walker or manual wheelchair is not safe or not enough for you inside your home would show that you need a power wheelchair."
+      },
+      {
+        "text": "A semi-electric hospital bed for use in your home",
+        "why": "Medicare covers a hospital bed at home when your condition needs positioning that a regular bed cannot give, such as keeping your head raised. Your records do not show such a need. See Evidence of Coverage, Chapter 4, Section 6.2.",
+        "needed": "A note from your doctor describing the condition that needs the bed, such as heart failure or a need to change position often, would show that the bed is medically necessary."
+      },
+      {
+        "text": "A home oxygen concentrator",
+        "why": "Medicare covers home oxygen when a blood oxygen test shows a low level. The test sent with this request shows a normal oxygen level at rest and while walking. See Evidence of Coverage, Chapter 4, Section 6.2.",
+        "needed": "To show you need home oxygen, send a report from a recent check of the oxygen in your blood that showed a low level while you were resting, exercising or sleeping."
+      }
+    ],
+    "partBDrug": [
+      {
+        "text": "An injection of denosumab every 6 months for bone loss, given at your doctor's office",
+        "why": "Medicare Part B covers denosumab given at a doctor's office for bone loss when it is medically necessary. Your records do not include a bone density test or a past fracture showing that you have osteoporosis. See Evidence of Coverage, Chapter 4, Section 7.3.",
+        "needed": "A recent bone density test result, or records of a fracture caused by weak bones, would show that the drug is medically necessary for you."
+      },
+      {
+        "text": "An infusion of iron sucrose by vein at an infusion clinic",
+        "why": "Medicare Part B covers iron sucrose given by vein when iron pills have not worked or cannot be used. Your records show you have not tried iron pills. See Evidence of Coverage, Chapter 4, Section 7.3.",
+        "needed": "To show you need iron given through a vein, send a report of recent blood work along with records that iron pills did not bring up your iron level or that you are unable to take them."
+      },
+      {
+        "text": "An injection of aflibercept in the right eye for macular degeneration",
+        "why": "Medicare Part B covers aflibercept eye injections for the wet form of macular degeneration. Your records show the dry form in your right eye, which this drug does not treat. See Evidence of Coverage, Chapter 4, Section 7.3.",
+        "needed": "An eye exam or eye scan showing the wet form of macular degeneration in your right eye would let us approve the injections, because the drug is covered only for the wet form."
+      }
+    ]
+  },
+  "reductions": {
+    "injections": {
+      "course": "A series of 5 weekly knee injections at your doctor's office",
+      "change": "We will stop covering the rest of your knee injections on {effectiveDate}.",
+      "why": "Your doctor's notes after the third injection show no less pain and no better movement in your knee. The plan covers more injections only while they help. See Evidence of Coverage, Chapter 4, Section 1.1, and Chapter 9, Section 6, on stopping approved care.",
+      "needed": "Notes from your doctor showing that the injections have lowered your pain or improved how well you walk would let us keep covering the rest of the series."
+    },
+    "rental": {
+      "course": "The monthly rental of a CPAP breathing machine for sleep apnea",
+      "change": "We will stop paying the monthly rental for your CPAP machine on {effectiveDate}.",
+      "why": "Medicare covers CPAP rental after the first 3 months only if you used it at least 4 hours a night on 70% of nights in a 30-day period. The machine's records show less use. See Evidence of Coverage, Chapter 4, Section 6.2, and Chapter 9, Section 6.",
+      "needed": "Machine records showing that you now use the CPAP at least 4 hours a night on 70% of nights, and a visit note from your doctor saying it helps you, would let us keep paying the rental."
+    }
+  },
+  "payment": {
+    "line": "Payment for {service} that you received on {dateOfService} from {provider}",
+    "why": "The provider who gave this care is not in our plan's network. We cover care outside the network only for an emergency, urgently needed care, or care we approved. This care was not an emergency or urgently needed, and we did not approve it in advance. See Evidence of Coverage, Chapter 3, Section 2.3.",
+    "needed": "Medical records showing that this was an emergency or urgently needed care, or proof that we approved the care before you got it, would let us pay for it."
+  },
+  "bareWhy": "We decided that the service, item or drug you asked for is not covered.",
+  "requestFacts": {
+    "standardService": "Your request was a standard request for a medical service.",
+    "standardItem": "Your request was a standard request for an item of durable medical equipment.",
+    "expeditedService": "Your request was an expedited (fast) request for a medical service.",
+    "expeditedDrug": "Your request was an expedited (fast) request for a Medicare Part B drug.",
+    "paymentRequest": "Your request was a request for us to pay for a service you already received.",
+    "received": "We received your request on {date}.",
+    "priorAuthorization": "This service needs our approval before you get it (prior authorization).",
+    "noPriorAuthorization": "This service does not need our approval before you get it (prior authorization).",
+    "extension": "On {date}, we told you in writing that we were taking up to 14 more days to decide, because {ground}.",
+    "extensionGrounds": [
+      "you asked us for more time",
+      "we needed medical records from a provider who is not in our plan's network that could change our decision",
+      "a flood closed our offices and kept our staff from reviewing requests for several days"
+    ]
+  },
+  "contacts": {
+    "mail": [
+      "Tessara Health Plan, Inc.",
+      "Appeals Department",
+      "1875 East Tessara Way",
+      "Tucson, AZ 85701"
+    ],
+    "carrier": [
+      "Tessara Health Plan, Inc.",
+      "Appeals Department, Receiving Dock B",
+      "1875 East Tessara Way, Suite 120",
+      "Tucson, AZ 85701"
+    ],
+    "phone": "520-555-0171",
+    "tty": "711",
+    "fax": "520-555-0172",
+    "online": "https://my.tessara.example/appeals"
+  },
+  "errorVariants": {
+    "appealWindow60": "You have the right to ask {planName} to review our decision by asking us for an appeal within 60 calendar days of the date of this notice. If you ask for an appeal after 60 days, you must explain why your appeal is late.",
+    "fileYourself": "If you ask for an appeal and we continue to deny your request for {paymentOf}{what}, we will send you a written decision, but we will not send your case to an independent reviewer. To get an independent review, you must send your case to the reviewer yourself within 60 days of our decision."
+  },
+  "planNotes": {
+    "fastPayment": "You are free to request a fast appeal of this payment decision. Should you do so, we will decide within 72 hours.",
+    "externalReview": "If you disagree with our decision, you may ask for an external review. You must ask for it within four months of the date of this notice."
+  },
+  "eobNote": {
+    "text": "This provider is not in our network, and this care was not an emergency or approved in advance, so the plan does not cover it. You may owe the provider's full charge. A written notice with your appeal rights will follow.",
+    "rule": "Plan terms for out-of-network care that is not an emergency or urgently needed and was not approved (Evidence of Coverage, Chapter 3, Section 2.3): the member is liable for the charge; written denial notice under 42 CFR 422.568(d)-(e)"
+  },
+  "cms": {
+    "cms-10003-ndmcp": {
+      "title": "Notice of Denial of Medical Coverage",
+      "paymentWords": "Denial of Payment",
+      "coverageHeading": "Coverage for your medical services/items was {coverageTerm}",
+      "decisionIntro": "We’ve {term} the {paymentOf} {what} listed below that you or your doctor {provider} requested:",
+      "whyHeading": "Why was coverage {term}?",
+      "whyIntro": "We {term} the {paymentOf} {what} listed above because {rationale}:",
+      "doctorCopy": "Share a copy of this decision with your doctor {provider} and discuss next steps. If your doctor {provider} asked for coverage on your behalf, we already sent them a copy of this denial notice.",
+      "appealHeading": "You have the right to appeal our decision",
+      "appealWindow": "You have the right to ask {planName} to review our decision by asking us for an appeal within 65 calendar days of the date of this notice. If you ask for an appeal after 65 days, you must explain why your appeal is late.",
+      "appealSee": "See “How to ask for an appeal with {planName}” on the next page.",
+      "footerForm": "Form CMS 10003-NDMCP",
+      "footerOmb": "OMB Approval 0938-0829 (Expires: 11/30/2027)",
+      "repHeading": "If you want someone else to act for you",
+      "repText": "You can name a relative, friend, attorney, doctor {provider}, or someone else to act as your representative. If you want someone else to act for you, call us at {numbers} to learn how to name your representative. TTY users call {number}.",
+      "rightsHeading": "Important Information About Your Appeal Rights",
+      "twoKinds": "There are 2 kinds of appeals with {planName}",
+      "serviceTime": "Request for Service: For services you haven’t received yet, we’ll give you a written decision within {timeframe}",
+      "afterAppeal": "after we get your appeal.",
+      "serviceExtension": "Our decision might take longer if you ask for an extension, or if we need more information about your case. We’ll tell you if we’re taking extra time and will explain why more time is needed.",
+      "paymentTime": "Request for Payment: For appeals related to payment of a {item} you already received, we’ll give you a written decision within 60 days.",
+      "noFastPayment": "You can’t ask for a fast appeal if you’re asking us to pay you back for a {item} you already received.",
+      "fastHeading": "Fast Appeal (only available for service requests)",
+      "fast1a": "We’ll give you a decision on a fast appeal within 72 hours",
+      "fast1b": "after we get your appeal. You can ask for a fast appeal if you or your doctor {provider} believe your health could be seriously harmed by waiting for a standard appeal.",
+      "fast2": "We’ll automatically give you a fast appeal if a doctor {provider} asks for one for you or supports your request. For a fast appeal without support from a doctor {provider}, we’ll decide whether your request requires a fast appeal. If we don’t give you a fast appeal, we’ll process a standard appeal.",
+      "howHeading": "How to ask for an appeal with {planName}",
+      "step1": "Step 1: You, your representative, or your doctor {provider} can ask for an appeal. Your {written} request must include:",
+      "step1Plan": "Plan Member number",
+      "step1Reasons": "Reasons for appealing",
+      "step1Whether": "Whether you want a standard or fast appeal (for a fast appeal, explain why you need one).",
+      "step1Evidence": "Any evidence you want us to review, like medical records, doctor supporting statements, or other information that explains why you need the {item}.",
+      "missed": "If you’re asking for an appeal and missed the deadline, you can ask for an extension and should include your reason for being late.",
+      "step1Records": "Keep a copy of everything you send for your records.",
+      "step2": "Step 2: Submit your appeal by mail, phone, fax, or online.",
+      "forStandard": "For a Standard Appeal: Mailing Address:",
+      "carrierLabel": "Carrier Delivery Address:",
+      "ttyLabel": "TTY Users Call:",
+      "phoneConfirm": "If you ask for a standard appeal by phone, we’ll send you a letter confirming what you told us.",
+      "forFast": "For a Fast Appeal:",
+      "nextHeading": "What happens next?",
+      "nextText": "If you ask for an appeal and we continue to deny your request for {paymentOf} a {item}, we’ll automatically send your case to an independent reviewer. If the independent reviewer denies your request, the written decision will explain if you have additional appeal rights.",
+      "sfhHeading": "How to ask for a Medicaid State Fair Hearing",
+      "sfhText": "If {planName} denies your appeal request, you can ask for a State Fair Hearing.",
+      "sfhStep1": "Step 1: You or your representative must ask for a State Fair Hearing (in writing) within ( ) days of the date of the notice that denies your appeal request. You have up to ( ) days if you have a good reason for making your request late.",
+      "helpHeading": "Get help & more information",
+      "helpTty": "TTY users call:",
+      "helpMedicare": "Medicare: 1-800-MEDICARE (1-800-633-4227. TTY users call: 1-877-486-2048",
+      "helpRights": "Medicare Rights Center: 1-888-HMO-9050",
+      "helpElder": "Elder Care Locator: 1-800-677-1116 or eldercare.acl.gov/home to find help in your community",
+      "helpShip": "State Health Insurance Program: call your State Health Insurance Assistance Program for free, personalized health insurance counseling. Visit SHIPhelp.org or call 1-877-839-2675 to get the number for your local SHIP.",
+      "formatHeading": "Get information in another format",
+      "formatText": "You have the right to get Medicare information in an accessible format, like large print, Braille, or audio. You also have the right to file a complaint if you feel you’ve been discriminated against. Visit Medicare.gov/aboutus/accessibility-nondiscrimination-notice, or call 1-800-MEDICARE (1-800-633-4227) for more information. TTY users can call 1-877-486-2048.",
+      "praHeading": "PRA Disclosure Statement",
+      "praText": "According to the Paperwork Reduction Act of 1995, no persons are required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 0938-0829. This information collection is for the notice Medicare health plans must provide when a request for either a medical service or payment is denied, in whole or in part. The time required to complete this information collection is estimated to average less than 10 minutes per response, including the time to review instructions, search existing data resources, gather the data needed, to review and complete the information collection. This information collection is mandatory under Section 1852(g)(1)(B) of the Act and the regulatory authority set forth in Subpart M of Part 422 at 42 CFR 422.568, 422.572, 417.600(b), and 417.840. If you have comments concerning the accuracy of the time estimate(s) or suggestions for improving this form, please write to: CMS, 7500 Security Boulevard, Attn: PRA Reports Clearance Officer, Mail Stop C4-26-05, Baltimore, Maryland 21244-1850.",
+      "terms": "denied, partially approved, stopped, reduced, suspended",
+      "items": "medical services/items or Medicare Part B drug",
+      "itemSingular": "medical service/item or Medicare Part B drug",
+      "timeframes": "medical service/item or Medicare Part B drug: 30 days, 7 days"
+    }
+  },
+  "cmsShort": {
+    "cms-10003-ndmcp": {
+      "date": "Date:",
+      "memberNumber": "Member number:",
+      "name": "Name:",
+      "standardAppeal": "Standard Appeal",
+      "yourName": "Your name",
+      "address": "Address",
+      "phone": "Phone:",
+      "fax": "Fax:",
+      "online": "Online:",
+      "paymentOf": "payment of",
+      "helpPlan": "{planName}:",
+      "helpHours": "{hours} or {website}"
+    }
+  }
+}

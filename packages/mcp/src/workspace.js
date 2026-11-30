@@ -17,7 +17,7 @@ import fs from 'fs'; import os from 'os'; import path from 'path'; import crypto
 export const LEDGER = '.claimseed-mcp.json';
 const { O_WRONLY, O_CREAT, O_EXCL } = fs.constants;
 const O_NOFOLLOW = fs.constants.O_NOFOLLOW || 0;   // not defined on Windows, where O_EXCL alone refuses an existing link
-const NAME_DOC = /^[a-z0-9][a-z0-9-]{0,63}_[a-z0-9][a-z0-9-]{0,63}_[A-Za-z0-9][A-Za-z0-9._-]{0,63}(_(scan|fax|photo|low-res))?_[0-9a-f]{12}\.(pdf|ground-truth\.json|835|bill\.pdf|bill\.ground-truth\.json)$/;
+const NAME_DOC = /^[a-z0-9][a-z0-9-]{0,63}_[a-z0-9][a-z0-9-]{0,63}_[A-Za-z0-9][A-Za-z0-9._-]{0,63}(_(scan|fax|photo|low-res))?_[0-9a-f]{12}\.(pdf|ground-truth\.json|835|(bill|eob|msn)\.pdf|(bill|eob|msn)\.ground-truth\.json)$/;
 // a blind document's files: its id only, and never an answer key
 const NAME_BLIND = /^doc-[0-9a-f]{16}_[0-9a-f]{12}\.(pdf|835)$/;
 const NAME = { test: (n) => NAME_DOC.test(n) || NAME_BLIND.test(n) };
@@ -85,43 +85,60 @@ export function openWorkspace(dir, { quotaBytes = 500 * 2 ** 20, maxFiles = 2000
     root,
     quotaBytes, maxFiles,
     // Write one output set (e.g. a PDF and its ground truth) under a fresh server-chosen base name.
-    // files: [{ ext: 'pdf' | 'ground-truth.json' | '835' | 'bill.pdf' | 'bill.ground-truth.json', bytes: Buffer }], or a
-    // function of the base name returning them (a pair's keys name each other's files); returns { base, paths: { [ext]:
+    // files: [{ ext: 'pdf' | 'ground-truth.json' | '835' | '<x>.pdf' | '<x>.ground-truth.json', bytes: Buffer }] (x: bill,
+    // a statement or a self-pay bill; eob or msn, a notice's companion), or a function of the base name returning them
+    // (a pair's or a notice's keys name each other's files); returns { base, paths: { [ext]:
     // absolutePath }, evicted }.
     save(stem, filesOrMake) {
-      const base = `${stem}_${crypto.randomBytes(6).toString('hex')}`;
-      const files = typeof filesOrMake === 'function' ? filesOrMake(base) : filesOrMake;
-      const total = files.reduce((n, f) => n + f.bytes.length, 0);
+      const r = this.saveAll([{ stem, files: filesOrMake }]);
+      return { ...r.saved[0], evicted: r.evicted };
+    },
+    // Write several output sets of one result (a blind document and the documents beside it, each under its own id)
+    // together: the space for all of them is made first, by deleting only files of earlier results, and all are
+    // written, or none is and the save is refused. groups: [{ stem, files }] as for save; returns { saved: [{ base,
+    // paths }], evicted }.
+    saveAll(groups) {
+      const sets = groups.map(({ stem, files: filesOrMake }) => {
+        const base = `${stem}_${crypto.randomBytes(6).toString('hex')}`;
+        const files = typeof filesOrMake === 'function' ? filesOrMake(base) : filesOrMake;
+        return { base, files, names: files.map((f) => `${base}.${f.ext}`) };
+      });
+      const all = sets.flatMap((s) => s.files);
+      const total = all.reduce((n, f) => n + f.bytes.length, 0);
       if (total > quotaBytes) throw new Error(`output of ${total} bytes is larger than the workspace quota of ${quotaBytes} bytes`);
-      const names = files.map((f) => `${base}.${f.ext}`);
-      if (!names.every((n) => NAME.test(n))) throw new Error('internal: unexpected output name');
+      if (all.length > maxFiles) throw new Error('internal: more output files than the workspace may hold');
+      if (!sets.every((s) => s.names.every((n) => NAME.test(n)))) throw new Error('internal: unexpected output name');
       checkRoot();
       let ledger = readLedger().sort((a, b) => a.at - b.at);
       let used = ledger.reduce((n, e) => n + e.bytes, 0);
       let evicted = 0;
-      while (used + total > quotaBytes || ledger.length + files.length > maxFiles) {
+      while (used + total > quotaBytes || ledger.length + all.length > maxFiles) {
         const i = ledger.findIndex((e) => mine.has(e.name));
         if (i < 0) {
           throw new Error(`the workspace quota is full of outputs this server did not write in its current run (${ledger.length} files, ${used} bytes); it never deletes those: remove some from the workspace folder or raise CLAIMSEED_MCP_QUOTA_MB`);
         }
         const [e] = ledger.splice(i, 1); used -= e.bytes; evicted += evict(e.name) ? 1 : 0;
       }
-      const paths = {}; const written = [];
+      const written = []; const saved = [];
       try {
-        for (const [i, f] of files.entries()) {
-          const name = names[i];
-          const p = path.join(root, name);
-          writeExclusive(p, f.bytes);
-          written.push(p); paths[f.ext] = p;
-          const rec = { name, bytes: f.bytes.length, sha256: sha256(f.bytes), at: Date.now() };
-          ledger.push(rec); mine.set(name, { bytes: rec.bytes, sha256: rec.sha256 });
+        for (const s of sets) {
+          const paths = {};
+          for (const [i, f] of s.files.entries()) {
+            const name = s.names[i];
+            const p = path.join(root, name);
+            writeExclusive(p, f.bytes);
+            written.push(p); paths[f.ext] = p;
+            const rec = { name, bytes: f.bytes.length, sha256: sha256(f.bytes), at: Date.now() };
+            ledger.push(rec); mine.set(name, { bytes: rec.bytes, sha256: rec.sha256 });
+          }
+          saved.push({ base: s.base, paths });
         }
         writeLedger(ledger);
       } catch (e) {
         for (const p of written) { try { fs.unlinkSync(p); } catch {} mine.delete(path.basename(p)); }
         throw e;
       }
-      return { base, paths, evicted };
+      return { saved, evicted };
     },
     usage() { const l = readLedger(); return { files: l.length, bytes: l.reduce((n, e) => n + e.bytes, 0) }; },
   };

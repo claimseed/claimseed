@@ -1,0 +1,41 @@
+{% extends "base-portrait.html" %}
+{# The Advance Beneficiary Notice, form CMS-R-131, on one page in the form's order. Every printed word is the form's
+   (data/abn/stock-content.json, cms.cms-r-131-2026) or the notice's own (the notifier's blanks, the patient). The
+   signature and the date are drawn strokes (src/hand.js); a chosen option is a filled dot in its circle, which is the
+   form's Courier "o". #}
+{% macro line(segs) %}{% for g in segs %}{% if g.nowrap %}<span class="nw">{{ g.t }}</span>{% else %}{{ g.t }}{% endif %}{% endfor %}{% endmacro %}
+{% macro ink(h) %}<svg xmlns="http://www.w3.org/2000/svg" width="{{ h.width }}pt" height="{{ h.height }}pt" viewBox="0 0 {{ h.width }} {{ h.height }}">{{ h.paths | safe }}</svg>{% endmacro %}
+{# an option's circle is the form's own: a Courier "o"; a chosen one carries a filled dot in it #}
+{% macro circle(marked) %}<span class="circ{% if marked %} on{% endif %}">o</span>{% endmacro %}
+{% block extra_styles %}
+{% include "abn/style.css" %}
+{% endblock %}
+{% block body %}
+<div class="page{% if _d.compact %} compact{% endif %}">
+  <div class="top">
+    <div class="pt">{% for r in _d.patient %}<div class="pl"><span class="lb">{{ r.label }}</span>{% if r.note %} <span class="opt">{{ r.note }}</span>{% endif %}{% if r.value %} <span class="val">{{ r.value }}</span>{% endif %}</div>{% endfor %}</div>
+    <div class="nt">{% for l in _d.notifier %}<div>{{ line(l) }}</div>{% endfor %}</div>
+  </div>
+  <div class="tl"><span class="title">{{ _d.title }}</span><span class="specimen-badge">SPECIMEN</span></div>
+  {% if _d.opening %}<p class="open">{{ line(_d.opening[0]) }} <b>{{ line(_d.opening[1]) }}</b> {{ line(_d.opening[2]) }}</p>{% endif %}
+  <table class="items">
+    <tr class="hd">{% for h in _d.headings %}<th class="c{{ loop.index }}">{{ h }}</th>{% endfor %}</tr>
+    {% for r in _d.rows %}<tr><td class="c1">{{ line(r.item) }}</td><td class="c2">{{ line(r.reason) }}</td><td class="c3">{% if r.cost %}{{ r.cost }}{% endif %}</td></tr>{% endfor %}
+  </table>
+  {% if _d.what %}<div class="what"><div class="wh">{{ _d.what.heading }}</div>{% for b in _d.what.bullets %}<div class="bl"><span class="dot"></span>{{ line(b) }}</div>{% endfor %}</div>{% endif %}
+  <div class="opts">
+    {% if _d.chooseOne %}<div class="choose">{{ _d.chooseOne }}</div>{% endif %}
+    {% if _d.otherInsurance %}<div class="other">{{ line(_d.otherInsurance) }}</div>{% endif %}
+    {% for o in _d.options %}<div class="op">{{ circle(o.marked) }}<div class="ot"><b>{{ o.lead }}</b> {{ line(o.body) }}</div></div>{% endfor %}
+  </div>
+  <div class="addl"><div class="al">{{ _d.additionalLabel }}</div>{% if _d.additional %}<div class="at">{{ line(_d.additional) }}</div>{% endif %}</div>
+  <p class="closing">{{ line(_d.closing) }}</p>
+  <table class="sig"><tr>
+    <td class="s"><div class="sl"><b>{{ _d.signatureLabel }}</b></div><div class="ink">{% if _d.signature %}{{ ink(_d.signature) }}{% endif %}</div></td>
+    <td class="d"><div class="sl"><b>{{ _d.dateLabel }}</b> {{ _d.dateRest }}</div><div class="ink">{% if _d.date %}{{ ink(_d.date) }}{% endif %}</div></td>
+  </tr></table>
+  <p class="acc">{{ line(_d.accessibility) }}</p>
+  <p class="pra"><b>{{ _d.praLead }}</b> {{ line(_d.praText) }}</p>
+  <div class="foot"><span>{{ _d.foot[0] }}</span>{% if _d.foot[1] %}<span>{{ _d.foot[1] }}</span>{% endif %}</div>
+</div>
+{% endblock %}

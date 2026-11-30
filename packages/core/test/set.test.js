@@ -10,7 +10,8 @@ import { fileURLToPath } from 'url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { launchBrowser, findChrome, renderBatch, readManifest, REMITTANCE_TYPES } from '../src/index.js';
-import { listScenarios } from '../src/generate/index.js';
+import { listScenarios, loadScenario } from '../src/generate/index.js';
+import { scenarioRoles } from '../src/companions.js';
 import { variantIds } from '../src/variants.js';
 import { SET_NAMES, SET_STRINGS, SetError, loadSet, planSet, planWithCounts, floorsMissed, drawSalt, drawnMessage, checkSet, canaryOf } from '../src/set.js';
 import { generatePair } from '../src/generate/index.js';
@@ -41,15 +42,15 @@ const index = (j) => Number(j.seed.split('-').pop());
 const probe = (i) => crypto.createHash('sha256').update(`set-floor-probe-${i}`).digest('hex').slice(0, 32);
 const found = (want) => { for (let i = 0; i < 40; i++) { const s = probe(i); const { counts } = planWithCounts(spec, { remittanceTypes: REMITTANCE_TYPES, salt: s }); if ((floorsMissed(spec, counts).length === 0) === want) return s; } throw new Error('no salt found'); };
 
-test('the standard set: 1,887 documents, balanced by type, every scenario, a statement beside each EOB of an even or degraded seed, 835s where a type has one', () => {
+test('the standard set: 3,447 documents, balanced by type, every scenario, a statement beside each EOB of an even or degraded seed, a companion beside each notice that has one, 835s where a type has one', () => {
   assert.deepEqual(SET_NAMES, ['standard']);
   // the published values, written out, so the set file cannot change them unseen
   assert.deepEqual(spec.statements, { every: 2 });
   assert.deepEqual(spec.floors, { errorKind: 20, decoy: 20, statementKind: 20, statementClean: 20, statementVariant: 5, statementProvider: 2, insurerShare: 0.4 });
-  assert.equal(jobs.length, 1887);
-  const want = { msn: 20, 'itemized-bill': 50, 'ppo-eob': 32, 'hmo-eob': 32, 'commercial-eob': 32 };
+  assert.equal(jobs.length, 3447);
+  const want = { msn: 20, 'itemized-bill': 50, 'ppo-eob': 32, 'hmo-eob': 32, 'commercial-eob': 32, 'commercial-denial': 20, 'ma-denial': 20, abn: 20, gfe: 20, 'part-d-eob': 20 };
   assert.deepEqual(spec.types.map((t) => [t.type, t.seeds]), Object.entries(want));
-  const docs = jobs.filter((j) => j.part !== 'bill');
+  const docs = jobs.filter((j) => j.part !== 'bill' && !j.companion);
   for (const [type, seeds] of Object.entries(want)) {
     const mine = docs.filter((j) => j.type === type);
     assert.equal(mine.length, listScenarios(type).length * seeds, type);
@@ -72,6 +73,11 @@ test('the standard set: 1,887 documents, balanced by type, every scenario, a sta
   const byPreset = {}; for (const j of bills) if (j.degrade) byPreset[j.degrade] = (byPreset[j.degrade] || 0) + 1;
   assert.deepEqual(byPreset, { scan: 54, fax: 54, photo: 27, 'low-res': 27 });
   for (const p of spec.presets) assert.ok(docs.some((j) => j.degrade === p), `preset ${p} used`);
+  // each companion right after its notice, the same job (a degraded notice's companion takes its preset): 80, 60, 140, 120
+  const comps = jobs.filter((j) => j.companion);
+  assert.deepEqual(Object.fromEntries(['commercial-denial', 'ma-denial', 'abn', 'gfe'].map((t) => [t, comps.filter((j) => j.type === t).length])), { 'commercial-denial': 80, 'ma-denial': 60, abn: 140, gfe: 120 });
+  for (const [i, j] of jobs.entries()) if (j.companion) { const { companion: _c, ...b } = j; assert.deepEqual(jobs[i - 1], b); assert.deepEqual(scenarioRoles(j.type, loadScenario(j.type, j.scenario)), [j.companion]); }
+  for (const j of docs) if (scenarioRoles(j.type, loadScenario(j.type, j.scenario)).length) assert.ok(jobs[jobs.indexOf(j) + 1]?.companion, `${j.type} ${j.scenario} ${j.seed}: its companion follows`);
 });
 
 test('the statement variant: assigned from the salt alone, always one that applies, quotas and floors, a held-harmless statement kept clean', () => {
@@ -99,7 +105,7 @@ test('the statement variant: assigned from the salt alone, always one that appli
   assert.deepEqual(variants('hmo-eob'), { clean: 43, 'over-owed': 25, 'denied-line-billed': 9, 'payment-misposted': 25, 'paid-at-visit': 25, 'over-owed-with-payment': 25 });
   assert.deepEqual(variants('commercial-eob'), { clean: 73, 'over-owed': 34, 'denied-line-billed': 17, 'payment-misposted': 34, 'paid-at-visit': 25, 'over-owed-with-payment': 26 });
   // the kinds the floors hold the set to: every kind and decoy the published scenarios plant, written out
-  assert.deepEqual(planWithCounts(spec, { remittanceTypes: REMITTANCE_TYPES, salt: SALT }).counts.expected, {"errorKind":{"msn":["cost-sharing-error","coverage-denial","deductible-misapplied","duplicate-charge","fee-schedule-overcharge","math-error","preventive-cost-sharing","service-date-anomaly"],"itemized-bill":["assignment-violation","duplicate-charge","subtotals-mismatch"],"ppo-eob":["coverage-denial","deductible-misapplied","duplicate-charge","math-error","preventive-cost-sharing"],"hmo-eob":["cost-sharing-error","coverage-denial","duplicate-charge","math-error","oop-max-exceeded","service-date-anomaly"],"commercial-eob":["coverage-denial","emergency-authorization-denial","in-network-balance-bill","math-error","missing-required-section","preventive-cost-sharing","surprise-balance-bill"]},"decoy":{"msn":["charge-above-approved","repeat-service-different-date"],"itemized-bill":["charge-above-approved","repeat-service-different-date"],"ppo-eob":["approved-below-copay","charge-above-approved","partial-deductible","repeat-service-different-date"],"hmo-eob":["approved-below-copay","charge-above-approved","oop-cap-partial-share","repeat-service-different-date"],"commercial-eob":["appeal-rights-by-section","consented-balance","elective-authorization-denial","ground-ambulance-balance","oop-excludes-non-covered","out-of-network-balance","problem-visit-beside-listed"]}});
+  assert.deepEqual(planWithCounts(spec, { remittanceTypes: REMITTANCE_TYPES, salt: SALT }).counts.expected, {"errorKind":{"msn":["cost-sharing-error","coverage-denial","deductible-misapplied","duplicate-charge","fee-schedule-overcharge","math-error","preventive-cost-sharing","service-date-anomaly"],"itemized-bill":["assignment-violation","duplicate-charge","subtotals-mismatch"],"ppo-eob":["coverage-denial","deductible-misapplied","duplicate-charge","math-error","preventive-cost-sharing"],"hmo-eob":["cost-sharing-error","coverage-denial","duplicate-charge","math-error","oop-max-exceeded","service-date-anomaly"],"commercial-eob":["coverage-denial","emergency-authorization-denial","in-network-balance-bill","math-error","missing-required-section","preventive-cost-sharing","surprise-balance-bill"],"commercial-denial":["late-notice","missing-clinical-rationale","missing-required-section","misstated-rights","notice-vs-eob-mismatch","wrong-appeal-deadline"],"ma-denial":["altered-standard-form","late-notice","missing-clinical-rationale","missing-required-section","misstated-rights","wrong-appeal-deadline"],"abn":["abn-option-error","altered-standard-form","liability-without-valid-notice","missing-clinical-rationale","missing-required-section","routine-abn-prohibited","unspecified-reduction"],"gfe":["bill-exceeds-estimate","late-notice","missing-required-section","misstated-rights","self-pay-discount-not-applied","wrong-appeal-deadline"],"part-d-eob":["benefit-phase-error","deductible-misapplied","ira-insulin-cap-not-applied","late-notice","lis-copay-not-applied","math-error","missing-required-section","oop-max-exceeded","troop-miscount","vaccine-cost-sharing","wrong-part"]},"decoy":{"msn":["charge-above-approved","repeat-service-different-date"],"itemized-bill":["charge-above-approved","repeat-service-different-date"],"ppo-eob":["approved-below-copay","charge-above-approved","partial-deductible","repeat-service-different-date"],"hmo-eob":["approved-below-copay","charge-above-approved","oop-cap-partial-share","repeat-service-different-date"],"commercial-eob":["appeal-rights-by-section","consented-balance","elective-authorization-denial","ground-ambulance-balance","oop-excludes-non-covered","out-of-network-balance","problem-visit-beside-listed"],"commercial-denial":["appeal-window-over-minimum","codes-on-request-only","ebsa-not-state","fifth-month-deadline","no-amount-pre-service","noticed-extension","rule-relied-on-not-attached","two-level-appeal-split","voluntary-third-level"],"ma-denial":["cms-help-line-as-printed","fast-appeal-section-on-payment","medicaid-text-deleted","optional-header-fields","pa-extension-day-21","plan-branding","sixty-five-day-window","standard-day-14-no-pa"],"abn":["abn-covers-course","abn-estimate-above-charge","abn-expiry-2029","abn-ga-line-paid","abn-id-blank","abn-mid-course","abn-name-variant","abn-no-estimate-available","abn-phone-delivery","abn-shaded-header","abn-small-disclosure","abn-two-notifiers","abn-voluntary-no-option","abn-voluntary-unsigned"],"gfe":["discount-reflected","dispute-window-from-bill-date","electronic-delivery","line-over-total-under","no-omb-number","optional-model-field","overage-under-threshold","recurring-estimate","self-pay-with-coverage"],"part-d-eob":["insulin-capped-in-deductible","lis-lower-share","lis-no-deductible-stage","negative-price-change","plan-member-id","tricare-not-counted","vaccine-free-in-deductible","whole-dollar-amounts"]}});
   const pass = found(true);
   assert.deepEqual(floorsMissed(spec, planWithCounts(spec, { remittanceTypes: REMITTANCE_TYPES, salt: pass }).counts), []);
 });
@@ -149,10 +155,14 @@ test('the set file takes exactly the degraded presets degrade.js publishes', asy
 
 test('layout, preset, 835 and statement turn the same way for every scenario of a type, so none of them tells the scenario', () => {
   for (const type of new Set(jobs.map((j) => j.type))) {
-    const profile = (scenario) => jobs.filter((j) => j.type === type && j.scenario === scenario)
-      .map((j) => `${j.seed}|${j.layoutVariant ?? 'base'}|${j.degrade ?? 'clean'}|${[j.also ?? '-'].flat().join('+')}|${j.part ?? '-'}`).sort().join(',');
-    const profiles = new Set(listScenarios(type).map(profile));
+    // a notice's companion part goes with its notice kind, which the notice prints itself; every scenario of a kind
+    // with a companion has it on every seed, with the notice's preset
+    const profile = (scenario, withCompanion = false) => jobs.filter((j) => j.type === type && j.scenario === scenario && (withCompanion || !j.companion))
+      .map((j) => `${j.seed}|${j.layoutVariant ?? 'base'}|${j.degrade ?? 'clean'}|${[j.also ?? '-'].flat().join('+')}|${j.part ?? '-'}${withCompanion ? `|${j.companion ? 'companion' : '-'}` : ''}`).sort().join(',');
+    const profiles = new Set(listScenarios(type).map((s) => profile(s)));
     assert.equal(profiles.size, 1, `${type}: one profile for all scenarios`);
+    const withRoles = listScenarios(type).filter((s) => scenarioRoles(type, loadScenario(type, s)).length);
+    assert.ok(new Set(withRoles.map((s) => profile(s, true))).size <= 1, `${type}: one profile for the scenarios with a companion`);
   }
 });
 

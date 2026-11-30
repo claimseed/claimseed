@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "M-1": "42 CFR 422.582(b)",
+    "M-2": "Form CMS-10003-NDMCP instructions",
+    "M-3": "42 CFR 422.2267(b)(1); Form CMS-10003-NDMCP instructions",
+    "M-4": "42 CFR 422.590",
+    "M-5": "42 CFR 422.584(a)",
+    "M-6": "42 CFR 422.590; 42 CFR 422.592",
+    "M-7": "42 CFR 422.568(b)(1)",
+    "M-8": "42 CFR 422.572",
+    "M-9": "42 CFR 422.568(e); Form CMS-10003-NDMCP instructions",
+    "M-13": "Form CMS-10003-NDMCP instructions",
+    "M-14": "Form CMS-10003-NDMCP instructions",
+    "M-18": "42 CFR 422.592",
+    "DM1": "42 CFR 422.568(b)(1)",
+    "DM2": "42 CFR 422.568(b)(2)",
+    "DM3": "Form CMS-10003-NDMCP instructions",
+    "DM4": "42 CFR 422.582(b)",
+    "DM7a": "42 CFR 422.2267(b)(1)",
+    "DM7b": "Form CMS-10003-NDMCP instructions",
+    "DM11": "42 CFR 422.2267(b)(1)",
+    "FA": "42 CFR 422.584(a)"
+  }
+}

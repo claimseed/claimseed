@@ -2,17 +2,21 @@
 
 `@claimseed/core` renders synthetic US medical-billing specimen documents (Medicare Summary Notices, itemized provider
 bills, EOBs from fictional Medicare Advantage plans and a fictional self-funded employer plan, and the provider's
-statement for one EOB claim) as PDFs, each with machine-readable ground truth, and on request a notice's or EOB's X12
-835. A rules engine generates the names, identifiers, addresses, fictional phone numbers, dates, services and amounts
-from a seed (fictional people and facilities, public fee-schedule amounts, and Original Medicare Part B adjudication,
-a fictional Medicare Advantage plan's, or a fictional employer plan's, priced at 2026 Medicare amounts times published
-average commercial price ratios). The standard wording, the federal help lines the documents print and the fictional
-insurers' names are fixed. A scenario file decides which error, if any, is injected and which public rule it breaks.
-It is for testing extractors, bill-review tools and training pipelines; nothing in it is, or is derived from, a real
-document. The code is licensed under Apache-2.0, and the documents and answer keys it generates are released to the
-public domain under CC0 1.0. Sample documents with their answer keys are in
-[`claimseed-0.8.0-samples.zip`](https://github.com/claimseed/claimseed/releases/download/v0.8.0/claimseed-0.8.0-samples.zip),
-attached to the GitHub release v0.8.0.
+statement for one EOB claim) and five notices (employer-plan claim denial letters, Medicare Advantage denial notices,
+Advance Beneficiary Notices of Non-coverage, good faith estimates and Medicare Part D EOBs, some with a companion
+document made from the notice's own claim) as PDFs, each with machine-readable ground truth, and on request the X12 835
+of a Medicare Summary Notice or of a Medicare Advantage or commercial EOB. A rules engine generates the names,
+identifiers, addresses, fictional phone numbers, dates, services and amounts from a seed (fictional people and
+facilities, public fee-schedule amounts, and Original Medicare Part B adjudication, a fictional Medicare Advantage
+plan's, or a fictional employer plan's, priced at 2026 Medicare amounts times published average commercial price
+ratios). The standard wording, the fixed text of the CMS forms and models the notices print, the federal help lines the
+documents print and the fictional insurers' names are fixed. A scenario file decides which error, if any, is injected
+and which public rule it breaks. It is for testing extractors, bill-review tools and training pipelines; nothing in it
+is, or is derived from, a real document. The code is licensed under Apache-2.0, and the documents and answer keys it
+generates are released to the public domain under CC0 1.0. Sample documents with their answer keys, one of each notice
+among them, are in
+[`claimseed-0.9.0-samples.zip`](https://github.com/claimseed/claimseed/releases/download/v0.9.0/claimseed-0.9.0-samples.zip),
+attached to the GitHub release v0.9.0.
 
 ## CLI
 
@@ -35,21 +39,30 @@ npx @claimseed/core render msn baseline-clean --seed demo --out ./output --also 
 npx @claimseed/core render itemized-bill balance-billing --seed demo --out ./output
 npx @claimseed/core render ppo-eob baseline-clean --seed demo --out ./output   # also hmo-eob
 npx @claimseed/core render commercial-eob baseline-clean --seed demo --out ./output --insurer a   # or b; left out: from the seed
-npx @claimseed/core render ppo-eob baseline-clean --seed demo --out ./output --layout-variant p07   # not msn or commercial-eob
+# a layout variant; only itemized-bill, ppo-eob and hmo-eob take one
+npx @claimseed/core render ppo-eob baseline-clean --seed demo --out ./output --layout-variant p07
 # also a provider's statement for one claim, with a balance due above the EOB's member share (.bill.pdf and its key)
 npx @claimseed/core render ppo-eob baseline-clean --seed demo --out ./output --also bill --bill over-owed
+# a notice with its companion: also writes abn_baseline-clean_demo.msn.pdf and its answer key
+npx @claimseed/core render abn baseline-clean --seed demo --out ./output
+# a scanned-looking notice and companion: abn_baseline-clean_demo_scan.pdf, abn_baseline-clean_demo.msn_scan.pdf
+npx @claimseed/core render abn baseline-clean --seed demo --out ./output --degrade scan
+# a batch of notices; each companion is a document of its own, paired with its notice in pairs.jsonl
+npx @claimseed/core batch --types commercial-denial,ma-denial,abn,gfe,part-d-eob --seeds 2 --out ./set
 
 # a set: PDFs, answer keys and manifest.jsonl (SHA-256 of each file, the degradation preset or null, claimseed and Chrome versions) in a new DIR;
 # with --also 835 (msn, ppo-eob, hmo-eob and commercial-eob), each document also gets its .835, listed in the manifest with its SHA-256
 npx @claimseed/core batch --types msn,itemized-bill --seeds 50 --out ./set          # --scenarios all|S1,S2  --seed-prefix P  --degrade PRESET
-npx @claimseed/core batch --types ppo-eob,hmo-eob --seeds 20 --layout-variant seeded --out ./set   # or an id, or all; never with msn or commercial-eob
+# seeded, an id or all; only with itemized-bill, ppo-eob and hmo-eob
+npx @claimseed/core batch --types ppo-eob,hmo-eob --seeds 20 --layout-variant seeded --out ./set
 # blind: documents named by an opaque id, never the scenario, errors or seed; answer keys (and a batch's manifest) in a folder apart
 npx @claimseed/core render msn baseline-clean --seed demo --out ./output --blind-keys ./keys   # not ./output or a folder inside it
 npx @claimseed/core batch --types msn,itemized-bill --seeds 50 --out ./set --blind-keys ./keys
 npx @claimseed/core batch --types msn,itemized-bill --seeds 50 --out ./set --blind-keys ./keys --blind-salt SALT   # a key's salt: the same set
 # plus a provider's statement per EOB as its own blind document (over-owed where allowed, else clean); see pairs.jsonl
 npx @claimseed/core batch --types ppo-eob,hmo-eob --seeds 20 --out ./set --blind-keys ./keys --also bill --bill over-owed
-# the published set "standard": 1,887 blind documents fixed by its file (no type, scenario, seed, degrade, 835, statement or layout options)
+# the published set "standard": 3,447 blind documents, every one fixed by its file
+# (no type, scenario, seed, degrade, 835, statement or layout options)
 npx @claimseed/core batch --set standard --out ./documents --blind-keys ./keys   # --blind-salt SALT (from set.json): the same content again
 
 # score an extractor's report (see "Scoring an extractor" below)
@@ -71,9 +84,10 @@ which every render function goes through, whether it is reached from the CLI or 
 `render` (with or without `--degrade`), the library's `render()` and `renderDegraded()`, and the rendering MCP tools
 refuse a seed that ends, in any letter case, in a suffix claimseed adds to that type's file names, because its files
 could take another document's names: `_scan`, `_fax`, `_photo` or `_low-res` for every type; `.bill` for `ppo-eob`,
-`hmo-eob` and `commercial-eob`; `.a` or `.b` for `commercial-eob`; and `.` plus one of the type's layout variant ids
-(such as `.b01` on the itemized bill, `.p07` on the PPO EOB). The refusal repeats nothing typed. `generate` and
-`verify` do not check it.
+`hmo-eob` and `commercial-eob`; `.a` or `.b` for `commercial-eob`; `.` plus one of the type's layout variant ids
+(such as `.b01` on the itemized bill, `.p07` on the PPO EOB); and, for a notice type, its companion's role: `.eob` for
+`commercial-denial` and `ma-denial`, `.msn` for `abn` and `.bill` for `gfe`. The refusal repeats nothing typed.
+`generate` and `verify` do not check it.
 
 Text read from claimseed's PDFs with `pdftotext` from poppler 26.01.0 in its `-raw` mode can run two words together
 where a font's space is narrow, as in some headings and before one-letter words. The default and `-layout` modes of
@@ -90,6 +104,11 @@ const score = scoreExtraction(groundTruth, { fields: { /* path: value */ }, erro
 await renderBatch({ types: ['msn'], scenarios: 'all', seeds: 20, outDir: './set' });                 // { count, manifest }
 await render({ type: 'ppo-eob', scenario: 'baseline-clean', seed: 'demo', outDir: './out', layoutVariant: 'p07' });  // or 'seeded'
 ```
+
+For a notice with a companion, `render()` also returns `companions`, each with `role`, `type`, `groundTruth`, `bytes`
+and, when blind, `id`. `renderDegraded()` returns the companions' degraded copies the same way, each also with `pdf`,
+`images` and `files` when it writes them. `verifyFromSeed()` takes `document` (`notice`, or a companion's role such as
+`eob`) to score the notice or that companion against its key.
 
 `RENDERERS[type](data, stock, workDir, { band, title })` is the lower-level entry the CLI and `render()` use; it returns
 the path of a finished, stamped PDF inside `workDir`.
@@ -451,6 +470,57 @@ A statement has no layout variants of its own, and nothing can ask for one. The 
 EOB's insurer, apply to the EOB only. The published set "standard" carries statements (see "Blind documents and
 published sets"); `batch --set` takes no `--also` or `--bill`, because the set fixes them.
 
+## Notices and their companions
+
+Five types are notices; `docs/error-taxonomy.md` lists their error kinds and decoys.
+
+- `commercial-denial`: a claim denial letter (an adverse benefit determination) from a fictional self-funded employer
+  plan run by one of claimseed's fictional insurers, Fernhollow Health Plans or Quillmont Insurance Company, in that
+  insurer's own letter layout, following the ERISA claims rule (29 CFR 2560.503-1); no OMB number. A post-service
+  denial, a pre-service denial of a request to approve care in advance, or a final denial after an internal appeal. 11
+  scenarios, 6 error kinds, 9 decoys.
+- `ma-denial`: the Medicare Advantage Notice of Denial of Medical Coverage (or Payment), CMS form CMS-10003-NDMCP, with
+  the form's fixed text, headings, help block and OMB number; a fictional plan fills only its inserts. A service denial,
+  a reduction or stop of care, an expedited decision or a payment denial. 11 scenarios, 6 error kinds, 8 decoys.
+- `abn`: the Advance Beneficiary Notice of Non-coverage, CMS form CMS-R-131 (the 2026 English form), with its fixed text
+  and OMB number; a fictional doctor or supplier, or hospital outpatient department, fills only its blanks. 12
+  scenarios, 7 error kinds, 14 decoys.
+- `gfe`: a two-page No Surprises Act good faith estimate for an uninsured or self-pay patient from a fictional practice,
+  in the order of the CMS model; the wording is claimseed's own except the three federal contact details for disputes,
+  printed as the model prints them. No OMB number. 12 scenarios, 6 error kinds, 9 decoys.
+- `part-d-eob`: the six-page monthly Part D explanation of benefits of a fictional 2026 standard drug plan, in the order
+  of the CMS 2026 model, whose fixed text it prints word for word: this month's prescriptions, monthly and year-to-date
+  totals, the payment stage, drug list changes, and rights. Drugs by nonproprietary names only; no OMB number. 12
+  scenarios, 11 error kinds, 8 decoys.
+
+Some kinds always come with a companion, a document of another type made from the notice's own claim, with its own
+answer key. A post-service `commercial-denial` comes with the plan's `commercial-eob` (role `eob`), a payment
+`ma-denial` with the plan's `hmo-eob` (role `eob`), an `abn` from a doctor or supplier with the later claim's `msn`
+(role `msn`), and a `gfe` for scheduled care with the practice's later bill, a `self-pay-statement` (role `bill`), so a
+reader can check whether the bill exceeds the estimate by $400 or more. The rest stand alone: a hospital outpatient ABN,
+a pre-service or final denial, an expedited or service denial, an estimate asked for before any care was scheduled, and
+every Part D EOB.
+
+The first command below writes `abn_baseline-clean_demo.pdf`, its `.ground-truth.json` and the companion
+`abn_baseline-clean_demo.msn.pdf` with its key. Both keys are ground truth 1.8: every element of a notice is a named
+field (`documents[0].fields["<type>.<element>"]`, null when left out), each error and decoy names its field
+(`fieldRef`), the notice's key lists its companions (`companions`: role and file or id) and the companion's key names
+its notice.
+
+A batch writes a companion as its own document with its own manifest line (its type, `pairOf` the notice, `role`), and
+`pairs.jsonl` lists each `{ "notice": ..., "<role>": ... }`. Blind, each has its own opaque id. A degraded notice
+(`--degrade`, any preset) comes with its companion degraded in the same preset: `<name>_<preset>.pdf` and
+`<name>.<role>_<preset>.pdf`. `verify --answer-key KEY --output REPORT` scores a notice or a companion; `verify
+--manifest` counts every document of a set, companions included. Notices take no layout variant, 835, `--also bill` or
+`--insurer`.
+
+```
+npx @claimseed/core render abn baseline-clean --seed demo --out ./output
+npx @claimseed/core generate abn baseline-clean --seed demo
+npx @claimseed/core render abn baseline-clean --seed demo --out ./output --degrade scan
+npx @claimseed/core verify --answer-key ./output/abn_baseline-clean_demo.ground-truth.json --output report.json
+```
+
 ## Scenario files
 
 A scenario is one JSON file at `scenarios/<type>/<slug>.json`. It describes a *situation*, not a document: the
@@ -512,7 +582,7 @@ The Medicare Advantage EOBs take operations of their own, named with an `ma-` pr
 the errors `ma-duplicate-line`, `ma-shift-date`, `ma-deny-line`, `ma-break-claim-total`,
 `ma-cost-share-on-exempt-line`, `ma-reapply-deductible` and `ma-share-after-oop-max`, and the decoys
 `ma-repeat-service-other-date`, `ma-approved-below-copay`, `ma-charge-far-above-approved`, `ma-oop-cap-partial-share`
-and `ma-partial-deductible`. Such a scenario may set `maPriorOop`, what the member had paid out of pocket before
+and `ma-partial-deductible`. On the HMO EOB, `ma-deny-out-of-network` (args `claim` and `note`, with `note.text` and an optional `note.rule`) marks a one-line claim from a provider outside the plan's network as approved and paid at $0, with the member owing the whole charge and nothing counted toward the out-of-pocket maximum; the answer key lists it as a correct denial at severity `info` (kind `coverage-denial`). Such a scenario may set `maPriorOop`, what the member had paid out of pocket before
 the period, and, on the PPO, `maDeductibleMetBefore`, the part of it that went to the deductible.
 `docs/error-taxonomy.md` gives the kind each op reports and its rule; the MCP resource `catalog://mutations` lists
 the ops the published scenarios use, with the kinds they produce and the scenarios that use them.
@@ -532,24 +602,26 @@ decoys `ce-decoy-out-of-network-balance`, `ce-decoy-consented-balance`, `ce-deco
 
 ## Blind documents and published sets
 
-For tools that must not see answers, `--blind-keys KEYDIR` (on `render` and `batch`) and `blind: true` with
-`keysDir` (on `render` and `renderBatch`) name each document by an opaque id (`doc-` and 16 hexadecimal digits). Its
-specimen band, PDF title, file names, page-image markers and 835 carry that id, never the scenario, planted errors
-or seed. The specimen markers stay; only the scenario words are gone. Answer keys and a batch's manifest go to
-KEYDIR, never the documents' folder or one inside it. A degraded copy is blind too, with its own id.
+For tools that must not see answers, `--blind-keys KEYDIR` (on `render` and `batch`) and `blind: true` with `keysDir`
+(on `render` and `renderBatch`) name each document by an opaque id (`doc-` and 16 hexadecimal digits). Its specimen
+band, PDF title, file names, page-image markers and 835 carry that id, never the scenario, planted errors or seed. The
+specimen markers stay; only the scenario words are gone. Answer keys and a batch's manifest go to KEYDIR, never the
+documents' folder or one inside it. A degraded copy is blind too, with its own id, and so is a notice's companion.
 
 Content comes from a seed derived from a salt, 128 random bits drawn per set, recorded in every key, so nobody can
-rebuild a document from a guessed scenario and seed and match a printed claim number. `--blind-salt SALT` or
-`blind: { salt }` (32 lowercase hexadecimal digits from an earlier set's key) makes the same set again; documents
-are written in an order drawn from the salt. Keys (ground truth 1.5 for a blind document alone, 1.6 for either document of a Medicare Advantage pair and for every
-provider's statement, 1.7 for a commercial EOB) hold a `blind` object: `id`, `salt`, `seed` and `layoutVariant` as asked, `copyOf` on a
-degraded copy, `set` and `canary` in a published set (every manifest line carries the canary too). `verify
+rebuild a document from a guessed scenario and seed and match a printed claim number. `--blind-salt SALT` or `blind: {
+salt }` (32 lowercase hexadecimal digits from an earlier set's key) makes the same set again; documents are written in
+an order drawn from the salt. Keys (ground truth 1.5 for a blind document alone, 1.6 for either document of a Medicare
+Advantage pair and for every provider's statement, 1.7 for a commercial EOB, 1.8 for a notice and for its companion,
+whatever its type) hold a `blind` object: `id`, `salt`, `seed` and `layoutVariant` as asked, `copyOf` on a degraded
+copy, `set` and `canary` in a published set (every manifest line carries the canary too). `verify
 --manifest` scores a blind set exactly as an open set.
 
-`--set standard` (`set: 'standard'`) makes the published set "standard" of 1,887 blind documents (see the repository
-README): its set file's notices, bills and EOBs, the provider's statements beside its PPO, HMO and commercial EOBs,
-and the 835s of notices and EOBs. A set is always blind and its file fixes every document, so `--set` takes no
-`--types`, `--scenarios`, `--seeds`, `--seed-prefix`, `--degrade`, `--also`, `--bill` or `--layout-variant`.
+`--set standard` (`set: 'standard'`) makes the published set "standard" of 3,447 blind documents (see the repository
+README): its set file's documents of all ten types, the provider's statements beside its PPO, HMO and commercial EOBs,
+the companions of its notices, and the 835s of its Medicare Summary Notices and PPO, HMO and commercial EOBs. A set is
+always blind and its file fixes every document, so `--set` takes no `--types`, `--scenarios`, `--seeds`,
+`--seed-prefix`, `--degrade`, `--also`, `--bill` or `--layout-variant`.
 
 Floors are checked from the generator before anything is rendered: each error kind and each decoy kind of each type at
 least 20 times; on each EOB type's statements, `bill-vs-eob-mismatch`, `bill-payment-mismatch`, the `paid-at-visit`

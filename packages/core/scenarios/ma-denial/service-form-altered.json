@@ -1,0 +1,47 @@
+{
+  "type": "ma-denial",
+  "slug": "service-form-altered",
+  "status": "published",
+  "description": "This notice denies a standard request for a service that does not need prior authorization, decided 14 days after the plan received it, which is on time (a decoy). The form number and OMB line are missing from every page, the \"Get help & more information\" block is missing, and the standard appeal decision time reads 14 days for a service where the form allows 30. The expected conclusion is that the plan altered the standardized form and left out a required section.",
+  "kind": "service",
+  "request": "service",
+  "expedited": false,
+  "priorAuthorization": false,
+  "mutations": [
+    {
+      "op": "M-2"
+    },
+    {
+      "op": "M-3"
+    },
+    {
+      "op": "M-4",
+      "args": {
+        "days": 14
+      }
+    }
+  ],
+  "decoys": [
+    {
+      "op": "DM1"
+    }
+  ],
+  "sources": [
+    {
+      "what": "What the notice must contain and the form's instructions",
+      "source": "Form CMS-10003-NDMCP and its instructions; 42 CFR 422.568, https://www.cms.gov/medicare/appeals-grievances/managed-care/forms-notices"
+    },
+    {
+      "what": "Decision times for service and Part B drug requests",
+      "source": "42 CFR 422.568(b); 42 CFR 422.572, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-M"
+    },
+    {
+      "what": "The 65-day appeal window, the plan's reconsideration times, fast appeals and the independent review",
+      "source": "42 CFR 422.582; 42 CFR 422.584; 42 CFR 422.590; 42 CFR 422.592, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-M"
+    },
+    {
+      "what": "What a plan may change on a standardized form",
+      "source": "42 CFR 422.2267(b)(1), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-V/section-422.2267"
+    }
+  ]
+}

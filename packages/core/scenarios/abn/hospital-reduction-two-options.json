@@ -1,0 +1,37 @@
+{
+  "type": "abn",
+  "slug": "hospital-reduction-two-options",
+  "status": "published",
+  "description": "This ABN comes from a hospital's outpatient department and tells the patient that a course of therapy will be reduced. The item cell names the reduction with only a word, without saying how often the therapy is given now and how often it will be given after the change. Two options are marked, so the patient's choice is unclear. The expected conclusion is that the notice has two errors and does not shift the cost to the patient.",
+  "kind": "hospital-outpatient",
+  "notifier": "hospital",
+  "use": "mandatory",
+  "option": 1,
+  "signed": true,
+  "dates": "standalone",
+  "rows": [
+    {
+      "service": "97110",
+      "form": "reduction"
+    }
+  ],
+  "mutations": [
+    {
+      "op": "E30"
+    },
+    {
+      "op": "E1"
+    }
+  ],
+  "decoys": [],
+  "sources": [
+    {
+      "what": "What the notice must contain and how to fill it in",
+      "source": "Form CMS-R-131 and its instructions, https://www.cms.gov/medicare/forms-notices/beneficiary-notices-initiative/ffs-abn"
+    },
+    {
+      "what": "When a notice is required and when it is valid",
+      "source": "Medicare Claims Processing Manual, chapter 30, sections 40 and 50, https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/clm104c30.pdf"
+    }
+  ]
+}

@@ -15,9 +15,15 @@
 // when blind), and pairs.jsonl publishes which two belong together; it has its own manifest line (type
 // provider-statement, the EOB's scenario and seed, pairOf the EOB's file name without .pdf), and pairs.jsonl in outDir
 // lists each pair as { eob, bill } file names without .pdf (blind: the two ids), sorted, and nothing else.
+// A notice that always renders with a companion (companions.js: a post-service denial letter and its EOB) is two parts
+// the same way: the notice, then <notice>.<role> (blind: the companion's own id), counted against the limit, each with
+// its manifest line (the companion's: its own type, pairOf the notice's base, and its role), and pairs.jsonl lists
+// { notice, <role> }. A degraded copy of such a notice comes with a copy of each companion, the same preset, each named
+// as its document is with _<preset> (blind: each copy its own id), and the copies' keys name each other.
 import fs from 'fs'; import path from 'path'; import crypto from 'crypto';
 import { fileURLToPath } from 'url';
-import { listScenarios } from './generate/index.js';
+import { listScenarios, loadScenario } from './generate/index.js';
+import { scenarioRoles, expandParts, pairsLine } from './companions.js';
 import { RENDERERS } from './layouts.js';
 import { launchBrowser } from './browser.js';
 import { readRegularFile } from './safe-read.js';
@@ -60,7 +66,8 @@ export function planBatch({ types, scenarios = 'all', seeds = 10, seedPrefix = '
     for (const type of types) checkVariantOption(type, layoutVariant, { allowAll: true });
   }
   const perJob = layoutVariant === 'all' ? (t) => variantIds(t).length : () => 1;
-  const count = plan.reduce((n, [type, chosen]) => n + chosen.length * seeds * perJob(type), 0);
+  // a notice with companions is one part more for each (counted here, before anything is built)
+  const count = plan.reduce((n, [type, chosen]) => n + chosen.reduce((m, s) => m + seeds * perJob(type) * (1 + jobRoles({ type, scenario: s }).length), 0), 0);
   if (!count) throw new Error('batch: none of the named scenarios exists for the named types');
   if (count > MAX_BATCH) throw new Error(`batch: ${count} documents is over the limit of ${MAX_BATCH}`);
   const jobs = [];
@@ -69,8 +76,10 @@ export function planBatch({ types, scenarios = 'all', seeds = 10, seedPrefix = '
     if (layoutVariant === 'all') for (const id of variantIds(type)) jobs.push({ ...job, layoutVariant: id });
     else jobs.push(layoutVariant === null ? job : { ...job, layoutVariant });
   }
-  return jobs;
+  return expandParts(jobs, jobRoles);
 }
+// the companion roles a job's scenario names (none for every type before the notice types)
+export const jobRoles = (job) => scenarioRoles(job.type, loadScenario(job.type, job.scenario));
 
 export async function renderBatch(options) {
   if (options.set !== undefined && options.set !== null) return renderSet(options);
@@ -124,7 +133,7 @@ export async function writeJobs({ jobs, salt, outDir, keysDir = null, browser = 
   // pairs.jsonl (a batch with statements) is claimed first and the manifest second, each refusing a folder that already
   // holds one; when the manifest is refused, the empty pairs.jsonl just made goes again, so a refusal leaves nothing
   const pairsPath = path.join(outDir, 'pairs.jsonl');
-  let pairsFd = jobs.some((j) => j.part) ? fs.openSync(pairsPath, 'wx') : null;
+  let pairsFd = jobs.some((j) => j.part || j.companion) ? fs.openSync(pairsPath, 'wx') : null;
   let manifest;
   try { manifest = fs.openSync(manifestPath, 'wx'); }   // refuses a folder that already holds a batch
   catch (e) { if (pairsFd !== null) { fs.closeSync(pairsFd); fs.unlinkSync(pairsPath); } throw e; }
@@ -134,7 +143,38 @@ export async function writeJobs({ jobs, salt, outDir, keysDir = null, browser = 
     const chrome = typeof b.version === 'function' ? await b.version() : null;
     const held = new Map(); const pairs = [];   // a pair rendered for one part waits here for its other part's turn
     for (const [n, planned] of jobs.entries()) {
-      const { degrade, also, bill, part, ...job } = planned;
+      const { degrade, also, bill, part, companion, ...job } = planned;
+      // a notice with companions and each companion: one render, written at each part's turn
+      const roles = companion ? [] : jobRoles(job);
+      if (companion || roles.length) {
+        const k = JSON.stringify([job.type, job.scenario, job.seed, job.layoutVariant ?? null]);
+        const r = held.get(k) || await render({ ...job, browser: b, also, ...(salt ? { blind: { salt } } : {}) });
+        if (held.has(k)) held.delete(k); else held.set(k, r);   // a notice has one companion (schema 1.8: at most one)
+        const noticeName = salt ? r.id : `${job.type}_${job.scenario}_${job.seed}`;
+        // with `degrade`, every part is a copy of the same preset, each with its own type's settings and name
+        const copyName = (id, plain) => (degrade ? (salt ? blindCopyId(salt, id, degrade) : `${plain}_${degrade}`) : (salt ? id : plain));
+        const noticeBase = copyName(r.id, noticeName);
+        const roleBase = (x) => copyName(x.id, `${noticeName}.${x.role}`);
+        const c = companion ? r.companions.find((x) => x.role === companion) : null;
+        const base = c ? roleBase(c) : noticeBase;
+        let doc = c ? { bytes: c.bytes, groundTruth: c.groundTruth } : { bytes: r.bytes, groundTruth: r.groundTruth };
+        if (degrade) {
+          const copy = await degradeRendered(b, { ...job, ...(c ? { type: c.type } : {}), preset: degrade, clean: doc, pageImages: false });
+          copy.groundTruth.companions = c ? [{ role: copy.groundTruth.companions[0].role, with: noticeBase }] : r.companions.map((x) => ({ role: x.role, with: roleBase(x) }));
+          doc = { bytes: copy.bytes, groundTruth: copy.groundTruth };
+        }
+        if (set) doc.groundTruth.blind = { ...doc.groundTruth.blind, set: set.name, canary: set.canary };
+        const gt = Buffer.from(JSON.stringify(doc.groundTruth, null, 2));
+        fs.writeFileSync(path.join(outDir, `${base}.pdf`), doc.bytes, { flag: 'wx' });
+        fs.writeFileSync(path.join(keys, `${base}.ground-truth.json`), gt, { flag: 'wx' });
+        const { layoutVariant: _lv, ...fields } = job;
+        const line = { pdf: `${base}.pdf`, groundTruth: `${base}.ground-truth.json`, ...(salt ? { id: base } : {}), ...(set ? { set: set.name, canary: set.canary } : {}), ...fields,
+          ...(c ? { type: c.type, pairOf: noticeBase, role: companion } : {}), degradation: degrade, pages: doc.groundTruth.documents[0].pages, sha256: sha(doc.bytes), groundTruthSha256: sha(gt), claimseedVersion: VERSION, chrome };
+        fs.writeSync(manifest, JSON.stringify(line) + '\n');
+        if (c) pairs.push(pairsLine(noticeBase, companion, base));
+        onProgress(n + 1, jobs.length, base);
+        continue;
+      }
       if (part) {
         const k = JSON.stringify([job.type, job.scenario, job.seed, job.layoutVariant ?? null]);
         const r = held.get(k) || await render({ ...job, browser: b, also, bill, billOrClean: true, ...(salt ? { blind: { salt } } : {}) });
@@ -178,7 +218,9 @@ export async function writeJobs({ jobs, salt, outDir, keysDir = null, browser = 
       fs.writeSync(manifest, JSON.stringify(line) + '\n');
       onProgress(n + 1, jobs.length, base);
     }
-    if (pairsFd !== null) fs.writeSync(pairsFd, pairs.sort((x, y) => (x.eob < y.eob ? -1 : 1)).map((p) => JSON.stringify(p) + '\n').join(''));
+    // each line sorted by its first file name (a statement pair's EOB, a notice)
+    const first = (p) => Object.values(p)[0];
+    if (pairsFd !== null) fs.writeSync(pairsFd, pairs.sort((x, y) => (first(x) < first(y) ? -1 : 1)).map((p) => JSON.stringify(p) + '\n').join(''));
   } finally {
     fs.closeSync(manifest); if (pairsFd !== null) fs.closeSync(pairsFd);
     if (own) await b.close();

@@ -8,7 +8,9 @@
   "variantRepeated": "The layout-variant option was given more than once; give it only once",
   "variantEmpty": "The layout-variant option needs a value",
   "variantAllHere": "The layout variant all writes several documents, so it works only with render and batch",
-  "unknownArgument": "The call includes an argument that this tool does not take"
+  "unknownArgument": "The call includes an argument that this tool does not take",
+  "variantNotice": "Denial letters and notices, ABNs, good faith estimates and Part D EOBs take no layout variant",
+  "unknownScenario": "unknown scenario for {type}; the known scenarios are {scenarios}"
  },
  "developer": {
   "cliUsage": "Layout variant: a published id for the type, seeded (picked by seed) or all (one document per id)",

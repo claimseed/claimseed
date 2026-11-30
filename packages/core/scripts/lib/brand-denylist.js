@@ -32,6 +32,9 @@ export const BRANDS = [
   'livanta', 'kepro', 'acentra', 'maximus',
   // EHR / patient portals
   'epic systems', 'mychart', 'cerner', 'oracle health', 'meditech', 'athenahealth', 'allscripts',
+  // the drug products the Part D catalog binds by application number (it prints their nonproprietary names only), and
+  // their labelers as the FDA's NDC directory names them
+  'lantus', 'solostar', 'shingrix', 'sanofi', 'glaxosmithkline', 'gsk',
 ];
 // Known whole-word false positives that are accepted: "cvs file" (the version-control format), "the kaiser roll",
 // "wps file format", "Cerner Street", "novitas research" — none occurs in claimseed text; the short entries stay because

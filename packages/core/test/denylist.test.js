@@ -20,3 +20,15 @@ test('brand denylist does not fire on ordinary billing text', () => {
   for (const s of clean.filter((x) => x !== 'HCA')) assert.deepEqual(findBrands(s), [], `false positive on ${JSON.stringify(s)}`);
   assert.deepEqual(findBrands('HCA'), ['hca']);
 });
+
+test('the Part D catalog\'s product and labeler names are caught in every disguise, and nearby words are not', () => {
+  for (const name of ['Lantus', 'SoloStar', 'Shingrix', 'Sanofi', 'GlaxoSmithKline']) {
+    const half = Math.floor(name.length / 2); const [a, b] = [name.slice(0, half), name.slice(half)];
+    for (const s of [name, name.toUpperCase(), `${a} ${b}`, `${a}-${b}`, `${a}<b></b>${b}`, `${a}${U(0x200B)}${b}`, `${a}&#${b.charCodeAt(0)};${b.slice(1)}`,
+      [...name].map((c) => U(c.charCodeAt(0) + 0xFEE0)).join(''), `${name.toLowerCase()}2026`, `my${name.toLowerCase()}.com`])
+      assert.ok(findBrands(s).length > 0, `not caught: ${JSON.stringify(s)}`);
+  }
+  for (const s of ['GSK', 'gsk', 'G.S.K.', 'a GSK vaccine']) assert.ok(findBrands(s).length > 0, `not caught: ${s}`);
+  for (const s of ['insulin glargine', 'zoster vaccine recombinant, adjuvanted', 'a lantern', 'sanity check', 'shingles', 'disk space', 'Gaskell Street'])
+    assert.deepEqual(findBrands(s), [], `false positive on ${s}`);
+});

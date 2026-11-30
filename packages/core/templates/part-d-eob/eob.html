@@ -1,0 +1,90 @@
+{% extends "base-portrait.html" %}
+{# The monthly Part D EOB on six pages in the order of the CMS CY 2026 model: the cover, Chart 1, Chart 2, Chart 3,
+   Chart 4 and the rights page, one chart per page so no chart continues and no row breaks. Every printed word is the
+   model's fixed text (the stock's cms and cmsShort, from the snapshot), the clean side's own lines, or the EOB's
+   values. #}
+{% macro foot(n) %}{% if _d.footer or _d.pageNo %}<div class="foot"><span class="ft">{% if _d.footer %}{{ t(_d.footer) }}{% endif %}</span><span class="pn">{% if _d.pageNo %}{{ t(_d.pageNo[n]) }}{% endif %}</span></div>{% endif %}{% endmacro %}
+{% macro t(segs) %}{% if segs %}{% for g in segs %}{% if g.nowrap %}<span class="nw">{{ g.t }}</span>{% else %}{{ g.t }}{% endif %}{% endfor %}{% endif %}{% endmacro %}
+{% macro lines(ls) %}{% for l in ls %}<div>{{ t(l) }}</div>{% endfor %}{% endmacro %}
+{% block extra_styles %}
+{% include "part-d-eob/style.css" %}
+{% endblock %}
+{% block body %}
+<div class="page cover">
+  <div class="hdr"><div><div class="plan">{{ t(_d.planName) }}</div><div class="small">{{ t(_d.operatedBy) }}</div><div class="small">{{ t(_d.returnAddress) }}</div></div><span class="specimen-badge">SPECIMEN</span></div>
+  <div class="nab">{{ t(_d.notABill) }}</div>
+  <div class="cv">
+    <div class="mail">{{ lines(_d.mailing) }}</div>
+    <div class="nf"><div class="nfh">{{ t(_d.noticeFor) }}</div>
+      <div class="kv"><div class="k">{{ t(_d.L.memberIdLabel) }}</div><div>{{ t(_d.memberId) }}</div></div>
+      <div class="kv"><div class="k">{{ t(_d.L.noticeDateLabel) }}</div><div>{{ t(_d.noticeDate) }}</div></div>
+      <div class="kv"><div class="k">{{ t(_d.L.claimsForLabel) }}</div><div>{{ t(_d.claimsFor) }}</div></div></div>
+  </div>
+  <div class="title">{{ t(_d.title) }}</div>
+  <p>{{ t(_d.L.intro) }}</p>
+  <p>{{ t(_d.planDesign) }}</p>
+  {% for b in _d.bullets %}<div class="bul"><span class="dot"></span><div><b>{{ t(b.lead) }}</b> {{ t(b.text) }}</div></div>{% endfor %}
+  <div class="box ms"><div class="bh">{{ t(_d.msHeading) }}</div>{% for l in _d.memberServices %}<div{% if loop.index == 2 %} class="ph"{% endif %}>{{ t(l) }}</div>{% endfor %}</div>
+  <div class="two">
+    <div class="box"><div class="bh">{{ t(_d.L.langHeading) }}</div><div>{{ t(_d.languageBox) }}</div></div>
+    <div class="box"><div class="bh">{{ t(_d.L.largePrintHeading) }}</div><div>{{ t(_d.largePrint) }}</div></div>
+  </div>
+  <p class="small">{{ t(_d.itemized) }}</p>
+</div>
+<div class="page">
+  <div class="ch">{{ t(_d.L.chart1) }}</div><div class="cs">{{ t(_d.c1Sub) }}</div>
+  <div class="sum"><div class="bh">{{ t(_d.c1Totals) }}</div><div>{{ t(_d.oopAmount) }}</div><div>{{ t(_d.drugCostsAmount) }}</div></div>
+  <table class="c1">
+    <tr><th class="d">{% for l in _d.colDrug %}<div>{{ t(l) }}</div>{% endfor %}</th><th class="n">{{ t(_d.L.colYou) }}</th><th class="n">{{ t(_d.L.colPlan) }}</th><th class="n">{{ t(_d.L.colOther) }}</th><th class="n">{{ t(_d.L.colPrice) }}</th><th class="n">{{ t(_d.L.colChange) }}</th><th>{{ t(_d.L.colAlt) }}</th></tr>
+    {% for r in _d.rows %}<tr><td class="d"><div class="dn">{{ t(r.drug) }}</div><div>{{ t(r.fill) }}</div><div>{{ t(r.rx) }}</div></td><td class="n">{{ t(r.you) }}</td><td class="n">{{ t(r.plan) }}</td><td class="n">{{ t(r.other) }}{% if r.payer %}<div class="pb">{{ t(r.payer) }}</div>{% endif %}</td><td class="n">{{ t(r.price) }}</td><td class="n">{{ t(r.change) }}</td><td class="alt">{{ t(r.alt) }}</td></tr>{% endfor %}
+    <tr class="tot"><td class="d">{{ t(_d.c1Totals) }}</td><td class="n">{{ t(_d.tot.you) }}</td><td class="n">{{ t(_d.tot.plan) }}</td><td class="n">{{ t(_d.tot.other) }}</td><td class="n">{{ t(_d.tot.price) }}</td><td></td><td></td></tr>
+    {% if _d.note1 %}<tr class="nt"><td colspan="3"></td><td colspan="4">{{ t(_d.note1) }}</td></tr>{% endif %}
+  </table>
+  <div class="defs">{% for d in _d.defs1 %}<div class="def"><div class="bh">{{ t(d.h) }}</div><div>{{ t(d.t) }}</div></div>{% endfor %}</div>
+  {{ foot(0) }}
+</div>
+<div class="page">
+  <div class="ch">{{ t(_d.L.chart2) }}</div><div class="cs">{{ t(_d.L.c2Sub) }}</div>
+  <div class="sum"><div>{{ t(_d.c2Box) }}</div></div>
+  <table class="c2">
+    <tr><th></th><th class="n">{{ t(_d.L.colYou) }}</th><th class="n">{{ t(_d.L.colPlan) }}</th><th class="n">{{ t(_d.L.colOther) }}</th><th class="n">{{ t(_d.L.colTotal) }}</th></tr>
+    <tr><td>{{ t(_d.monthlyTotals) }}</td><td class="n">{{ t(_d.c2m.you) }}</td><td class="n">{{ t(_d.c2m.plan) }}</td><td class="n">{{ t(_d.c2m.other) }}{% if _d.c2label %}<div class="pb">{{ t(_d.c2label) }}</div>{% endif %}</td><td class="n">{{ t(_d.c2m.total) }}</td></tr>
+    <tr><td>{{ t(_d.ytdTotals) }}</td><td class="n">{{ t(_d.c2y.you) }}</td><td class="n">{{ t(_d.c2y.plan) }}</td><td class="n">{{ t(_d.c2y.other) }}</td><td class="n">{{ t(_d.c2y.total) }}</td></tr>
+    {% if _d.note2 %}<tr class="nt"><td colspan="3"></td><td colspan="2">{{ t(_d.note2) }}</td></tr>{% endif %}
+  </table>
+  <div class="defs">{% for d in _d.defs2 %}<div class="def"><div class="bh">{{ t(d.h) }}</div><div>{{ t(d.t) }}</div>{% if d.list %}<ul>{% for i in d.list %}<li>{{ t(i) }}</li>{% endfor %}</ul>{% endif %}</div>{% endfor %}</div>
+  <div class="two">
+    <div class="box"><div class="bh">{{ t(_d.L.incHeading) }}</div><ul>{% for i in _d.includes %}<li>{{ t(i) }}</li>{% endfor %}</ul></div>
+    <div class="box"><div class="bh">{{ t(_d.L.excHeading) }}</div><ul>{% for i in _d.excludes %}<li>{{ t(i) }}</li>{% endfor %}</ul></div>
+  </div>
+  <div class="box"><div class="bh">{{ t(_d.L.learnMore) }}</div><div>{{ t(_d.learnMore) }}</div></div>
+  {{ foot(1) }}
+</div>
+<div class="page">
+  <div class="ch">{{ t(_d.L.chart3) }}</div><div class="cs">{{ t(_d.L.c3Sub) }}</div>
+  <p>{{ t(_d.c3Intro) }}</p>
+  <div class="bh">{{ t(_d.ytdTotals) }}</div>
+  <table class="c3">
+    <tr><td class="rl"></td>{% for s in _d.stages %}<td class="yi">{% if s.current %}{{ t(_d.L.youreIn) }}{% endif %}</td>{% endfor %}</tr>
+    <tr><th class="rl"></th>{% for s in _d.stages %}<th{% if s.current %} class="cur"{% endif %}>{{ t(s.label) }}</th>{% endfor %}</tr>
+    <tr><td class="rl">{{ t(_d.L.rowOop) }}</td>{% for s in _d.stages %}<td{% if s.current %} class="cur"{% endif %}>{% if s.cell.amount %}<div class="amt">{{ t(s.cell.amount) }}</div>{% endif %}{% if s.cell.top %}<div>{{ t(s.cell.top) }}</div>{% endif %}{% if s.cell.text %}<div>{{ t(s.cell.text) }}</div>{% endif %}</td>{% endfor %}</tr>
+  </table>
+  <div class="two">
+    <div class="box nar">{% for l in _d.narrative %}<div{% if loop.first %} class="bh"{% endif %}>{{ t(l) }}</div>{% endfor %}</div>
+    <div class="box"><div class="bh">{{ t(_d.L.whatNextHead) }}</div><div>{{ t(_d.whatNext) }}</div></div>
+  </div>
+  <div class="bh ab">{{ t(_d.L.aboutHead) }}</div>
+  {% for a in _d.about %}<div class="abt"><b>{{ t(a.h) }}</b> {{ t(a.t) }}</div>{% endfor %}
+  {{ foot(2) }}
+</div>
+<div class="page">
+  <div class="ch">{{ t(_d.L.chart4) }}</div>
+  {% for l in _d.chart4 %}<p{% if loop.first or loop.index == 4 %} class="bh"{% endif %}>{{ t(l) }}</p>{% endfor %}
+  {{ foot(3) }}
+</div>
+<div class="page rp">
+  <div class="rt"><div class="rr"><div class="rc"><div class="rh">{{ t(_d.L.rHead) }}</div></div></div>
+  {% for b in _d.rights %}<div class="rr"><div class="rc rb"><div class="bh">{{ t(b.h) }}</div>{% for p in b.p %}<p>{{ t(p) }}</p>{% endfor %}</div></div>{% endfor %}</div>
+  {{ foot(4) }}
+</div>
+{% endblock %}

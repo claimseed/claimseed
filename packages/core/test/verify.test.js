@@ -202,6 +202,36 @@ test('an answer key is checked before scoring, and its error kinds never reach a
   }
 });
 
+test('an answer key whose error or decoy names no field of the key is refused; a field or a group of fields passes', () => {
+  const report = { fields: {}, errors: [] };
+  const fields = { 'gfe.issueDate': '01/02/2026', 'gfe.lines[0].description': 'x', 'gfe.lines[0].expectedCharge': 10, 'gfe.text.notice[0]': 'y' };
+  const refused = (k, re) => assert.throws(() => scoreExtraction(k, report), (e) => e.code === 'ANSWER_KEY' && re.test(e.message), JSON.stringify(k));
+  const doc = (errors, decoys) => ({ documents: [{ fields }], errors, ...(decoys ? { decoys } : {}) });
+  refused(doc([{ kind: 'late-estimate', fieldRef: 'gfe.noSuchPrintedValue' }]), /^answer key: error 1: fieldRef names no field of documents\[0\]\.fields, nor a group of them$/);
+  refused(doc([{ kind: 'late-estimate', fieldRef: 'gfe.issueDate' }, { kind: 'math-error', fieldRef: 'gfe.lines[0]', relatedFieldRef: 'gfe.totalExpected' }]), /^answer key: error 2: relatedFieldRef names no field/);
+  refused(doc([], [{ id: 'd1', fieldRef: 'gfe.lines[1]' }]), /^answer key: decoy 1: fieldRef names no field/);
+  refused(doc([{ kind: 'late-estimate', fieldRef: 'gfe.issue' }]), /error 1: fieldRef names no field/);   // a name's start is not a group
+  refused(doc([{ kind: 'late-estimate', fieldRef: 'gfe.lines[0].description.x' }]), /error 1: fieldRef names no field/);
+  // a field, a row, a list and a text kept in parts are names a key may use; a lineRef is not a field name
+  const ok = doc([{ kind: 'late-estimate', fieldRef: 'gfe.issueDate' }, { kind: 'math-error', fieldRef: 'gfe.lines[0]', relatedFieldRef: 'gfe.lines' }, { kind: 'x-y', fieldRef: 'gfe.text.notice', lineRef: 'claims[0].lines[0]' }], [{ id: 'd1', fieldRef: 'gfe.lines[0].expectedCharge' }]);
+  assert.equal(scoreExtraction(ok, report).errors.expected, 3);
+  // the refusal names positions, never the reference itself
+  assert.throws(() => scoreExtraction(doc([{ kind: 'late-estimate', fieldRef: 'zz-probe-91' }]), report), (e) => !e.message.includes('zz-probe-91'));
+});
+
+test('every answer key claimseed writes names only its own fields, on every type and scenario', () => {
+  const dir = path.join(here, '../scenarios');
+  for (const type of fs.readdirSync(dir).filter((d) => fs.statSync(path.join(dir, d)).isDirectory())) {
+    for (const f of fs.readdirSync(path.join(dir, type)).filter((x) => x.endsWith('.json'))) {
+      const scenario = f.replace(/\.json$/, '');
+      for (const seed of ['v-1', 'v-2']) {
+        const { groundTruth, companions } = generateData({ type, scenario, seed });
+        for (const gt of [groundTruth, ...(companions || []).map((c) => c.groundTruth)]) assert.doesNotThrow(() => scoreExtraction(gt, { fields: {}, errors: [] }), `${type}/${scenario}/${seed}`);
+      }
+    }
+  }
+});
+
 test('the extractor-output schema accepts what the scorer accepts', () => {
   const schema = JSON.parse(fs.readFileSync(path.join(here, '../../../schemas/extractor-output.schema.json'), 'utf-8'));
   const validate = new Ajv2020({ strict: false }).compile(schema);
@@ -221,6 +251,11 @@ test('the command line scores a report against a saved answer key or a seed, and
   fs.writeFileSync(path.join(dir, 'bad.json'), JSON.stringify({ fields: { x: { y: 1 } } }));
   const bad = spawnSync(process.execPath, [CLI, 'verify', '--answer-key', path.join(dir, 'key.json'), '--output', path.join(dir, 'bad.json')], { encoding: 'utf-8' });
   assert.equal(bad.status, 1); assert.match(bad.stderr, /extractor output: field 1/);
+  // a key edited to name a field it does not have is refused, not scored
+  const edited = key('gfe', 'late-estimate', 'cli-1'); edited.errors[0].fieldRef = 'gfe.noSuchPrintedValue';
+  fs.writeFileSync(path.join(dir, 'edited.json'), JSON.stringify(edited)); fs.writeFileSync(path.join(dir, 'gfe-out.json'), JSON.stringify(perfect(key('gfe', 'late-estimate', 'cli-1'))));
+  const e = spawnSync(process.execPath, [CLI, 'verify', '--answer-key', path.join(dir, 'edited.json'), '--output', path.join(dir, 'gfe-out.json')], { encoding: 'utf-8' });
+  assert.equal(e.status, 1); assert.match(e.stderr, /answer key: error 1: fieldRef names no field/); assert.ok(!e.stderr.includes('noSuchPrintedValue'));
 });
 
 test('the command line scores a commercial EOB from its type, scenario, seed and insurer', () => {

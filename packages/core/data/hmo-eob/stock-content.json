@@ -116,7 +116,8 @@
     "continuedFrom": "(continued)",
     "continuesOn": "Continued on next page",
     "notesTitle": "Notes",
-    "pageContinues": "More claims on the next page"
+    "pageContinues": "More claims on the next page",
+    "outOfNetworkStatus": "Not a plan provider"
   },
   "info": {
     "title": "About this notice",

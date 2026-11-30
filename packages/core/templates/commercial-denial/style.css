@@ -1,0 +1,20 @@
+    .page { padding: 0.5in 0.6in 0.8in 0.6in; }
+    body { font-size: 9.5pt; line-height: 1.35; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; padding-bottom: 6pt; margin-bottom: 10pt; }
+    .brand { display: flex; align-items: center; gap: 7pt; flex-shrink: 0; }
+    .mark svg { width: 32pt; height: 32pt; display: block; }
+    .iname { font-size: 14pt; font-weight: 700; white-space: nowrap; }
+    .title { font-size: 13pt; font-weight: 700; margin: 0 0 8pt 0; }
+    .who { display: flex; justify-content: space-between; gap: 18pt; margin-bottom: 8pt; }
+    .mail { line-height: 1.35; }
+    table.kv { border-collapse: collapse; }
+    table.kv td { padding: 1.5pt 10pt 1.5pt 0; vertical-align: top; font-size: 9pt; }
+    table.kv td.k { color: #444444; white-space: nowrap; }
+    table.kv td.v { font-weight: 600; }
+    .para { margin: 0 0 7pt 0; }
+    .small { font-size: 8.5pt; }
+    .sh { font-size: 10.5pt; font-weight: 700; margin: 10pt 0 5pt 0; }
+    .item { margin: 0 0 6pt 0; break-inside: avoid; }
+    .item .lbl { font-size: 8.5pt; font-weight: 700; }
+    .item .txt { margin: 0; }
+    .nw { white-space: nowrap; }

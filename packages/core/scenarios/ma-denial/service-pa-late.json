@@ -1,0 +1,40 @@
+{
+  "type": "ma-denial",
+  "slug": "service-pa-late",
+  "status": "published",
+  "description": "This notice denies a standard request for a service that needs prior authorization, decided 22 or more days after the plan received it, past the 7-day limit and any extension. It also gives a 60-day appeal window that is not the form's text, and it prints the Medicaid State Fair Hearing section for an enrollee with Medicare only. The expected conclusion is that the notice was late, misstates the appeal deadline and alters the standardized form.",
+  "kind": "service",
+  "request": "service",
+  "expedited": false,
+  "priorAuthorization": true,
+  "mutations": [
+    {
+      "op": "M-7"
+    },
+    {
+      "op": "M-1"
+    },
+    {
+      "op": "M-13"
+    }
+  ],
+  "decoys": [],
+  "sources": [
+    {
+      "what": "What the notice must contain and the form's instructions",
+      "source": "Form CMS-10003-NDMCP and its instructions; 42 CFR 422.568, https://www.cms.gov/medicare/appeals-grievances/managed-care/forms-notices"
+    },
+    {
+      "what": "Decision times for service and Part B drug requests",
+      "source": "42 CFR 422.568(b); 42 CFR 422.572, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-M"
+    },
+    {
+      "what": "The 65-day appeal window, the plan's reconsideration times, fast appeals and the independent review",
+      "source": "42 CFR 422.582; 42 CFR 422.584; 42 CFR 422.590; 42 CFR 422.592, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-M"
+    },
+    {
+      "what": "What a plan may change on a standardized form",
+      "source": "42 CFR 422.2267(b)(1), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-V/section-422.2267"
+    }
+  ]
+}

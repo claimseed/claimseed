@@ -147,5 +147,17 @@
       "100 Specimen Way",
       "Columbus, OH 43215"
     ]
+  },
+  "cms": {
+    "cms-msn-messages-2026-07-30": {
+      "15.4": "The information provided does not support the need for this service or item.",
+      "16.10": "Medicare does not pay for this item or service.",
+      "8.81": "If the provider knew Medicare would not pay for this item, and didn’t tell you in writing before providing it, you may be owed a refund. If you have already paid, and don’t hear anything about a refund within the next 30 days, contact your provider.",
+      "37.1": "This approved amount has been applied toward your deductible.",
+      "37.2": "({amount}) of this approved amount has been applied toward your deductible."
+    },
+    "cms-sample-part-b-msn-hhs": {
+      "deniedLead": "This service was denied."
+    }
   }
 }

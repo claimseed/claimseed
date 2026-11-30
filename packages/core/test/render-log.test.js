@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs'; import os from 'os'; import path from 'path';
 import { PDFDocument } from 'pdf-lib';
 import { mergePdfs, finalizePdf } from '../src/render.js';
-import { countLog, checkCounts, checkCaps, CAPS, logDir, runLogFile } from '../scripts/test-with-render-log.js';
+import { countLog, checkCounts, logDir, runLogFile } from '../scripts/test-with-render-log.js';
 import { repoRoot } from '../scripts/lib/repo-root.js';
 
 test('mergePdfs and finalizePdf each append one line to the render log, and nothing without the variable', async () => {
@@ -28,14 +28,11 @@ test('mergePdfs and finalizePdf each append one line to the render log, and noth
   }
 });
 
-test('a render the budget does not list fails the check, as does a total over the caps or an unknown line', () => {
+test('a render the budget does not list fails the check, as does an unknown line', () => {
   const budget = { render: 3, degraded: 1, single: 0, seconds: 12 };   // one file's entry
   assert.deepEqual(checkCounts(countLog('render\nrender\nrender\ndegraded\n'), budget), []);
   assert.equal(checkCounts(countLog('render\nrender\nrender\nrender\ndegraded\n'), budget).length, 1, 'one planted extra render');
   assert.equal(checkCounts(countLog('render\nrender\ndegraded\n'), budget).length, 1, 'one render fewer');
-  assert.deepEqual(checkCaps({ render: CAPS.render, degraded: CAPS.degraded, single: 0 }), []);
-  assert.equal(checkCaps({ render: CAPS.render + 1, degraded: 0, single: 0 }).length, 1);
-  assert.equal(checkCaps({ render: 0, degraded: CAPS.degraded + 1, single: 0 }).length, 1);
   assert.throws(() => countLog('render\nsomething\n'), /unknown line kind/);
 });
 

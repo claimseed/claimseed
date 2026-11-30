@@ -65,7 +65,7 @@ test('the blind tools are listed with their own descriptions, no app view, and s
       assert.deepEqual(Object.keys(rb.inputSchema.properties).sort(), ['also', 'bill', 'from_page', 'include_pdf', 'layout_variant', 'preset', 'preview', 'scenario', 'seed', 'type']);
       assert.deepEqual(rb.inputSchema.properties.preset.enum, ['scan', 'fax', 'photo', 'low-res']);
       assert.deepEqual(Object.keys(gk.inputSchema.properties), ['id']); assert.equal(gk.inputSchema.properties.id.pattern, BLIND_ID.source);
-      assert.deepEqual(Object.keys(rb.outputSchema.properties).sort(), RESULT_KEYS);
+      assert.deepEqual(Object.keys(rb.outputSchema.properties).sort(), [...RESULT_KEYS, 'companions'].sort());   // companions: a notice's only
       assert.equal(gk.annotations.readOnlyHint, true); assert.equal(rb.annotations.readOnlyHint, env.CLAIMSEED_WORKSPACE === ''); assert.equal(rb.annotations.openWorldHint, false);
       // an undeclared argument is refused, never ignored; a malformed or unknown id is refused without being repeated
       const salt = '0123456789abcdef0123456789abcdef';

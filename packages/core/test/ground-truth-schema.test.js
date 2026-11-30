@@ -10,6 +10,8 @@ import addFormats from 'ajv-formats';
 import { generateData, listScenarios } from '../src/generate/index.js';
 import { RENDERERS } from '../src/layouts.js';
 import { findChrome } from '../src/browser.js';
+import { NOTICE_TYPES } from './fixtures/new-type-keys.js';
+import { collisionProblems } from './lib/collisions.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const schema = JSON.parse(fs.readFileSync(path.join(here, '../../../schemas/ground-truth.schema.json'), 'utf-8'));
@@ -23,6 +25,19 @@ test('generate output validates for every scenario and every fieldRef resolves',
     assert.ok(validate(groundTruth), `${type}/${scenario} ${seed}: ${JSON.stringify(validate.errors)}`);
     const keys = Object.keys(groundTruth.documents[0].fields);
     const matches = (ref) => keys.some((k) => k === ref || k.startsWith(ref + '.'));
+    // a notice type's entries are each located: a field (a row, a group or a list included), a line of the claims
+    // block, or both; none is document-level, and no report could credit the wrong one
+    if (NOTICE_TYPES.includes(type)) {
+      const inside = (ref) => keys.some((k) => k === ref || k.startsWith(ref + '.') || k.startsWith(ref + '['));
+      for (const x of [...groundTruth.errors, ...(groundTruth.decoys || [])]) {
+        assert.ok(x.fieldRef || x.lineRef, `${type}/${scenario}: ${x.kind} has no location`);
+        for (const r of ['fieldRef', 'relatedFieldRef']) if (x[r]) assert.ok(inside(x[r]), `${type}/${scenario}: ${r} ${x[r]} matches no field`);
+        for (const r of ['lineRef', 'relatedLineRef']) if (x[r]) assert.ok(resolve(groundTruth.claims, x[r]) !== undefined, `${type}/${scenario}: ${r} ${x[r]} does not resolve in claims`);
+      }
+      assert.deepEqual(collisionProblems(groundTruth), [], `${type}/${scenario}`);
+      for (const k of keys) assert.ok(k.startsWith(`${type}.`) || k === 'metadata.pageCount', `${type}/${scenario}: field ${k} outside the type`);
+      continue;
+    }
     for (const e of groundTruth.errors) {
       // a document-level entry (a section the document leaves out) has no location; only that kind may lack one
       if (e.fieldRef === null && e.lineRef === null) { assert.equal(e.kind, 'missing-required-section', `${type}/${scenario}: ${e.kind} has no location`); continue; }

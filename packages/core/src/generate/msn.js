@@ -8,6 +8,11 @@ function longDate(iso) { const [y, m, d] = iso.split('-').map(Number); return `$
 function shortDate(iso) { const [y, m, d] = iso.split('-'); return `${m}/${d}/${y}`; }
 function addDays(iso, n) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 const r2 = (x) => Math.round(x * 100) / 100;
+const money = (x) => `$${r2(x).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+const fill = (t, vars) => t.replace(/\{([A-Za-z]+)\}/g, (m, k) => (vars[k] ?? m));
+// The CMS texts an MSN beside an advance notice prints, verbatim from the snapshots: stock `cms`, one group per
+// snapshot file, holds the message list's numbered messages and the sample MSN's bold lead-in of a denied line.
+const cmsText = (cms, k) => { const v = Object.values(cms).map((g) => g[k]).find((x) => typeof x === 'string'); if (v === undefined) throw new Error(`msn: no CMS text ${k}`); return v; };
 
 // Standard MSN note texts are CMS language; claimseed's wording here is its own paraphrase keyed by situation.
 const NOTE_TEXT = {
@@ -17,22 +22,31 @@ const NOTE_TEXT = {
   denied: (reason) => reason,
 };
 
-export function assembleMsn({ rng, beneficiary, adjudicated, period, dateOfNotice, year, groundTruthErrors }) {
+// companion: an MSN beside an advance notice. Its deductible notes are CMS's 37.1 and 37.2, and a line marked with an
+// outcome (msn-companion.js) prints that outcome's CMS message; every other note prints as on any MSN.
+export function assembleMsn({ rng, beneficiary, adjudicated, period, dateOfNotice, year, groundTruthErrors, stock = {}, companion = false }) {
   const notes = []; const noteByKey = {};
-  const letterFor = (key, text) => {
-    if (!noteByKey[key]) { const letter = String.fromCharCode(65 + notes.length); noteByKey[key] = letter; notes.push({ letter, text }); }
+  const letterFor = (key, text, lead) => {
+    if (!noteByKey[key]) { const letter = String.fromCharCode(65 + notes.length); noteByKey[key] = letter; notes.push(lead ? { letter, lead, text } : { letter, text }); }
     return noteByKey[key];
+  };
+  const msg = (k) => cmsText(stock.cms || {}, k);
+  const OWN = { 'ga-denied': () => letterFor('ga-denied', msg('15.4'), msg('deniedLead')), gz: () => letterFor('gz', msg('8.81')), gy: () => letterFor('gy', msg('16.10')) };
+  const deductibleNote = (l) => {
+    if (!companion) return letterFor('ded', NOTE_TEXT.deductible);
+    if (l.toDeductible === l.allowed) return letterFor('37.1', msg('37.1'));
+    const amount = money(l.toDeductible); return letterFor(`37.2:${amount}`, fill(msg('37.2'), { amount }));
   };
   const providersSeen = new Map();
   const claims = adjudicated.claims.map((c) => {
     const lineItems = c.lines.map((l) => {
       const letters = [];
-      if (l.toDeductible > 0) letters.push(letterFor('ded', NOTE_TEXT.deductible));
+      if (l.toDeductible > 0) letters.push(deductibleNote(l));
       if (l.labNoCostShare && l.approved) letters.push(letterFor('lab', NOTE_TEXT.labNoCostShare));
       if (l.preventiveNoCostShare && l.approved) letters.push(letterFor('prev', NOTE_TEXT.preventive));
-      if (!l.approved) letters.push(letterFor('deny:' + (l.denialNote?.text || 'x'), NOTE_TEXT.denied(l.denialNote?.text || 'This service was denied.')));
+      if (!l.approved) letters.push(companion && OWN[l.outcome] ? OWN[l.outcome]() : letterFor('deny:' + (l.denialNote?.text || 'x'), NOTE_TEXT.denied(l.denialNote?.text || 'This service was denied.')));
       return {
-        dateOfService: shortDate(l.dateOfService), cptCode: l.code, description: l.lay + (l.units > 1 ? ` (${l.units} units)` : ''),
+        dateOfService: shortDate(l.dateOfService), cptCode: l.modifiers?.length ? `${l.code}-${l.modifiers.join('')}` : l.code, description: l.lay + (l.units > 1 ? ` (${l.units} units)` : ''),
         serviceApproved: l.approved ? 'YES' : 'NO', amountProviderCharged: l.charged, medicareApprovedAmount: l.allowed,
         amountMedicarePaid: l.paid, maxYouMayBeBilled: l.patientMayBeBilled, noteLetters: letters,
       };

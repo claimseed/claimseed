@@ -49,6 +49,9 @@ test('printed lines: side-by-side pieces are judged as the line they print on; c
   // the document's own values and numbers separate pieces; a reviewed sentence wrapped over two lines is covered on both
   assert.deepEqual(judge([...run(40, 290, 'Member name Rose Young Member since 2019 Plan Tessara')], ['Rose Young']), []);
   assert.deepEqual(judge([...run(40, 290, 'Thank you for being a member of'), ...run(40, 302, 'Tessara. Please look it over and keep it with your health records.')]), []);
+  // a plan name in quotation marks is the plan name; the words around it are still judged
+  assert.deepEqual(judge([...run(40, 290, 'See “How to ask for an appeal with Tessara Complete (HMO)” on the next page.')]), []);
+  assert.deepEqual(judge([...run(40, 290, 'We mailed your refund to “Tessara Complete (HMO)” members today')]), ['we mailed your refund to members today']);
 });
 
 function scratchCopy() {

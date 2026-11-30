@@ -143,13 +143,15 @@ async function main() {
         const r = await renderDegraded({ type, scenario, seed, preset: degrade, outDir, also, bill: flag('bill', null), layoutVariant, blind: set, keysDir, insurer: flag('insurer', null) });
         console.log(blind ? wroteBlind(r.pdf, r.bytes.length) : `wrote ${r.pdf} (${r.bytes.length} bytes), its ground truth${r.remittance !== null ? ', its 835' : ''} and ${r.images.length} page image(s)`);
         if (r.bill) console.log(blind ? wroteBlind(r.bill.pdf, r.bill.bytes.length) : `wrote ${r.bill.pdf} (${r.bill.bytes.length} bytes), its ground truth and ${r.bill.images.length} page image(s)`);
+        for (const c of r.companions || []) console.log(blind ? wroteBlind(c.pdf, c.bytes.length) : `wrote ${c.pdf} (${c.bytes.length} bytes), its ground truth and ${c.images.length} page image(s)`);
         continue;
       }
       const { render } = await import('./index.js');
-      const { pdf, bytes, bill } = await render({ type, scenario, seed, outDir, also, bill: flag('bill', null), layoutVariant, blind: set, keysDir, insurer: flag('insurer', null) });
+      const { pdf, bytes, bill, companions = [] } = await render({ type, scenario, seed, outDir, also, bill: flag('bill', null), layoutVariant, blind: set, keysDir, insurer: flag('insurer', null) });
       const with835 = also === '835' || (Array.isArray(also) && also.includes('835'));
       console.log(blind ? wroteBlind(pdf, bytes.length) : `wrote ${pdf} (${bytes.length} bytes) and ground truth${with835 ? ' and its 835' : ''}`);
       if (bill) console.log(blind ? wroteBlind(bill.pdf, bill.bytes.length) : `wrote ${bill.pdf} (${bill.bytes.length} bytes) and ground truth`);
+      for (const c of companions) console.log(blind ? wroteBlind(c.pdf, c.bytes.length) : `wrote ${c.pdf} (${c.bytes.length} bytes) and ground truth`);
     }
     return;
   }

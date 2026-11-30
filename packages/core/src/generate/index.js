@@ -16,6 +16,17 @@ import { scalarText } from '../scalar-text.js';
 import { applyMutations, applyDecoys, settleTotals } from './mutations.js';
 import { resolveVariant, variantRecord } from '../variants.js';
 import { assembleMsn } from './msn.js';
+import { outcomeEntries } from './msn-companion.js';
+import { flattenFields } from './fields.js';
+import { scenarioRoles, companionRng, asCompanion } from '../companions.js';
+import { generateCommercialDenial, DENIAL_TYPE } from './commercial-denial.js';
+import { generateMaDenial, checkMaDenialScenario, MA_DENIAL_TYPE, TEXT as MA_DENIAL_TEXT } from './ma-denial.js';
+import { generateAbn, checkAbnScenario, ABN_TYPE } from './abn.js';
+import { generateGfe, checkGfeScenario, GFE_TYPE } from './gfe.js';
+import { generatePartD, checkPartDScenario, PARTD_TYPE } from './part-d.js';
+import { assembleSelfPayStatement, selfPayKey, SELF_PAY_TYPE } from './self-pay-statement.js';
+import { partFields } from './fixed-parts.js';
+export { flattenFields };
 import { assembleItemizedBill } from './itemized-bill.js';
 import { assembleStatement, STATEMENT_TYPE, PAIRED_TYPES, BILL_VARIANTS, pairMessage } from './provider-statement.js';
 import { generateCommercial, COMMERCIAL_TYPE, printedFields, checkInsurer } from './commercial-eob.js';
@@ -37,6 +48,7 @@ export function loadScenario(type, slug) {
   if (!fs.existsSync(p)) throw new Error('scenario not found');
   const s = JSON.parse(fs.readFileSync(p, 'utf-8'));
   if (!Array.isArray(s.sources) || s.sources.length === 0) throw new Error('scenario has no sources[] — required');
+  scenarioRoles(type, s);   // a companion role the type does not have is refused
   return s;
 }
 // One assembler per document type. An assembler receives { rng, beneficiary, adjudicated, period, dateOfNotice, year,
@@ -93,8 +105,9 @@ export function generatePair({ type, scenario, seed = 'claimseed', overrides = {
 }
 
 export function generateData(options) {
-  const { data, groundTruth } = generateDocument(options);
-  return { data, groundTruth };
+  const { data, groundTruth, companions } = generateDocument(options);
+  // a notice's companions ([{ role, type, data, groundTruth }]), when its generator draws them (no existing type does)
+  return companions ? { data, groundTruth, companions } : { data, groundTruth };
 }
 // generateData's work, with what a document paired with it (a provider's statement) is built from: the beneficiary,
 // the Part B claims the plan re-adjudicated (their providers) and the notice date. Nothing here draws more.
@@ -109,13 +122,28 @@ export function generateDocument({ type, scenario, seed = 'claimseed', overrides
   checkInsurer({ type, insurer: overrides.insurer }, 'generate');   // the commercial EOB's only, whatever the type
   const sc = { ...loadScenario(type, scenario), ...overrides };
   if (type === COMMERCIAL_TYPE) return commercialDocument({ type, scenario, sc, seed, insurer: overrides.insurer ?? null });
+  if (type === DENIAL_TYPE) return denialDocument({ type, scenario, sc, seed });
+  if (type === MA_DENIAL_TYPE) return maDenialDocument({ type, scenario, sc, seed });
+  if (type === ABN_TYPE) return abnDocument({ type, scenario, sc, seed });
+  if (type === GFE_TYPE) return gfeDocument({ type, scenario, sc, seed });
+  if (type === PARTD_TYPE) return partDDocument({ type, scenario, sc, seed });
   checkScenario(type, sc);
   const rng = makeRng(seed, type, scenario);
   const place = makePlace(rng);
   const beneficiary = makeBeneficiary(rng, place, { referenceSurname: !!sc.referenceSurname });
   if (sc.qmb) beneficiary.qmb = true;
-  const year = sc.year || Number(sc.period.start.slice(0, 4));
   const claims = makeEncounters(rng, place, { claimCount: sc.claimCount, claimShapes: sc.claimShapes, periodStart: sc.period.start, periodEnd: sc.period.end });
+  return partBDocument({ type, scenario, sc, seed, rng, beneficiary, claims, variant });
+}
+// The Medicare document of a set of claims already drawn (the encounters, before adjudication): adjudicated under
+// Part B, run through the scenario's operations and assembled by the type's assembler, with its answer key. The rng
+// continues the caller's stream, so a document built here draws exactly as generateDocument's own. A companion (a
+// notice's MSN or MA EOB) is built here from the notice's claim.
+// companion: an MSN beside an advance notice (its marked lines print their CMS messages and key as the MSN type does).
+export function partBDocument({ type, scenario, sc, seed, rng, beneficiary, claims, variant = null, companion = false }) {
+  if (companion && type !== 'msn') throw new Error('partBDocument: MSN only');
+  checkScenario(type, sc);
+  const year = sc.year || Number(sc.period.start.slice(0, 4));
   const adjudicated = adjudicatePartB(claims, { year, deductibleMetBefore: sc.deductibleMetBefore ?? 0, rng });
   const assemble = ASSEMBLERS[type]; if (!assemble) throw new Error('no assembler for type');
   // The Medicare Advantage layouts (assemble.maOps) re-adjudicate the claims under the plan, so they run their own
@@ -125,13 +153,14 @@ export function generateDocument({ type, scenario, seed = 'claimseed', overrides
     const ctx = { type, claims: adjudicated.claims, params: adjudicated.params, period: sc.period, deductibleMetBefore: sc.deductibleMetBefore ?? 0 };
     const planted = applyMutations(ctx, sc.mutations || []); const placed = applyDecoys(ctx, sc.decoys || [], planted);
     settleTotals(ctx);   // a shifted claim total, on the lines as every operation left them
+    if (companion) planted.push(...outcomeEntries(adjudicated));
     errors = planted.map((e) => ({ documentId: `${type}-1`, ...e }));
     decoys = placed.map((d) => ({ id: d.id, kind: d.kind, documentId: `${type}-1`, ...d }));
   }
   const dateOfNotice = sc.dateOfNotice || (() => { const d = new Date(sc.period.end + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + intBetween(rng, 5, 12)); return d.toISOString().slice(0, 10); })();
   const stockPath = path.join(DATA_DIR_FOR_STOCK, type, 'stock-content.json');
   const stock = fs.existsSync(stockPath) ? JSON.parse(fs.readFileSync(stockPath, 'utf-8')) : {};
-  const data = assemble({ rng, beneficiary, adjudicated, period: sc.period, dateOfNotice, year, groundTruthErrors: errors, stock, catalogByCode: CATALOG_BY_CODE,
+  const data = assemble({ rng, beneficiary, adjudicated, period: sc.period, dateOfNotice, year, groundTruthErrors: errors, stock, catalogByCode: CATALOG_BY_CODE, ...(companion ? { companion } : {}),
     ...(assemble.maOps ? { mutations: sc.mutations || [], decoys: sc.decoys || [], maState: { maPriorOop: sc.maPriorOop, maDeductibleMetBefore: sc.maDeductibleMetBefore } } : {}) });
   if (assemble.maOps) {
     errors = data._groundTruthErrors.map((e) => ({ documentId: `${type}-1`, ...e }));
@@ -174,12 +203,16 @@ export function generateDocument({ type, scenario, seed = 'claimseed', overrides
 // protection, recognized amount), the accumulators before and after, the insurer and each printed claim's payee.
 function commercialDocument({ type, scenario, sc, seed, insurer }) {
   const g = generateCommercial({ scenario, sc, seed, insurer });
-  const { data } = g;
-  data.scenario = scenario;
+  g.data.scenario = scenario;
+  return { data: g.data, groundTruth: commercialKey(g, { scenario: `${type}.${scenario}`, seed, sources: sc.sources }), context: { commercial: g } };
+}
+// The answer key of a commercial EOB drawn by generateCommercial (its own document, or a denial letter's companion).
+export function commercialKey(g, { scenario, seed, sources }) {
+  const type = COMMERCIAL_TYPE; const { data } = g;
   const errors = g.errors.map((e) => ({ documentId: `${type}-1`, ...e })); const decoys = g.decoys.map((d) => ({ id: d.id, kind: d.kind, documentId: `${type}-1`, ...d }));
   const pf = printedFields(data);   // what the page prints, in its words
   const groundTruth = {
-    schemaVersion: '1.7', seed: String(seed), scenario: `${type}.${scenario}`,
+    schemaVersion: '1.7', seed: String(seed), scenario,
     documents: [{ id: `${type}-1`, type, layout: type, pages: null, format: 'pdf', degradation: null, degradationParams: null, sha256: null,
       fields: flattenFields(pf), entities: {
         patient: { name: data.patient.name, address: `${data.mailing.street}, ${data.mailing.cityStateZip}` },
@@ -192,27 +225,164 @@ function commercialDocument({ type, scenario, sc, seed, insurer }) {
     plan: { design: g.design, tier: g.tier, insurer: g.insurer.id, sponsor: g.sponsor.name, before: g.before, after: g.adjudicated.accumulators, stateLaw: g.adjudicated.stateLaw,
       providerNotices: g.adjudicated.claims.flatMap((c, ci) => c.providerNotices.map((n) => ({ claimNumber: g.keyClaims.find((k) => k.encounter === ci && k.payee.key === n.payee).claimNumber, ...n }))) },
     errors, decoys, documentGaps: [], adversarial: false,
-    sources: [...(sc.sources || [])],
+    sources: [...(sources || [])],
     pricing: { status: 'commercial reference data', year: COMMERCIAL_CATALOG.year },
   };
-  return { data, groundTruth, context: { commercial: g } };
+  return groundTruth;
 }
-// Internal keys that are not printed and so never appear in fields.
-const INTERNAL_TOP_LEVEL = new Set(['carrier', 'scenario', 'hasDenial']);
+// The ERISA denial letter (commercial-denial.js): answer key 1.8, its printed elements as `commercial-denial.<element>`,
+// the notice's facts, and on a post-service letter the clean commercial EOB of the same claim as its companion.
+function denialDocument({ type, scenario, sc, seed }) {
+  const roles = scenarioRoles(type, sc);
+  const g = generateCommercialDenial({ scenario, sc, seed, companionRng: companionRng(seed, type, scenario, 'eob') });
+  const { data } = g; data.scenario = scenario;
+  const fields = { ...Object.fromEntries(Object.entries(data.letter).map(([k, v]) => [`${type}.${k}`, v])), 'metadata.pageCount': null };
+  const ins = g.notice.administrator; const d = g.claim.data;
+  const groundTruth = {
+    schemaVersion: '1.8', seed: String(seed), scenario: `${type}.${scenario}`,
+    documents: [{ id: `${type}-1`, type, layout: type, pages: null, format: 'pdf', degradation: null, degradationParams: null, sha256: null, fields,
+      entities: { patient: { name: d.patient.name, address: `${d.mailing.street}, ${d.mailing.cityStateZip}` },
+        providers: [{ name: g.provider }], payer: { name: ins, planType: 'self-funded employer plan' },
+        identifiers: { memberId: d.patient.memberId, ...(data.letter.claimNumber ? { claimNumber: data.letter.claimNumber } : {}) } } }],
+    notice: g.notice, companions: [],
+    errors: g.errors.map((e) => ({ documentId: `${type}-1`, ...e })), decoys: g.decoys.map((x) => ({ id: x.id, kind: x.kind, documentId: `${type}-1`, ...x })),
+    documentGaps: [], adversarial: false, sources: [...sc.sources],
+  };
+  const out = { data, groundTruth, context: { commercial: g.claim } };
+  if (roles.includes('eob')) {
+    d.scenario = scenario;
+    out.companions = [{ role: 'eob', type: COMMERCIAL_TYPE, data: d, groundTruth: asCompanion(commercialKey(g.claim, { scenario: `${type}.${scenario}`, seed, sources: sc.sources })) }];
+    groundTruth.companions = [{ role: 'eob', with: null }];
+  }
+  return out;
+}
+// The integrated denial notice (ma-denial.js): answer key 1.8, its printed elements as `ma-denial.<element>` (the two
+// long fixed texts in parts), the notice's facts, and on a payment notice its companion: the HMO EOB of the same
+// month, built from the notice's companion stream with the denied out-of-network line as claim 0, keyed by its own
+// type's rules.
+const MA_PARTS = ['howToAppeal', 'otherFormat'];
+function maDenialDocument({ type, scenario, sc, seed }) {
+  const roles = scenarioRoles(type, sc);
+  checkMaDenialScenario(sc);
+  let eob = null;
+  if (roles.includes('eob')) {
+    const rng = companionRng(seed, type, scenario, 'eob');
+    const month = intBetween(rng, 2, 10); const mm = String(month).padStart(2, '0');
+    const period = { start: `2026-${mm}-01`, end: new Date(Date.UTC(2026, month, 0)).toISOString().slice(0, 10) };
+    const esc = { ...loadScenario('hmo-eob', 'baseline-clean'), referenceSurname: false, claimCount: 3, claimShapes: ['RAD'], period,
+      mutations: [{ op: 'ma-deny-out-of-network', args: { claim: 0, note: MA_DENIAL_TEXT.eobNote } }], decoys: [] };
+    const place = makePlace(rng); const beneficiary = makeBeneficiary(rng, place);
+    const claims = makeEncounters(rng, place, { claimCount: esc.claimCount, claimShapes: esc.claimShapes, periodStart: period.start, periodEnd: period.end });
+    eob = partBDocument({ type: 'hmo-eob', scenario, sc: esc, seed, rng, beneficiary, claims });
+    eob.period = period;   // the month the EOB covers: the notice's request arrives within it
+  }
+  const g = generateMaDenial({ scenario, sc, seed, eob });
+  const { data } = g; data.scenario = scenario;
+  const fields = {};
+  for (const [k, v] of Object.entries(data.notice)) Object.assign(fields, MA_PARTS.includes(k) ? partFields(`${type}.${k}`, v) : { [`${type}.${k}`]: v });
+  fields['metadata.pageCount'] = null;
+  const b = g.beneficiary;
+  const groundTruth = {
+    schemaVersion: '1.8', seed: String(seed), scenario: `${type}.${scenario}`,
+    documents: [{ id: `${type}-1`, type, layout: type, pages: null, format: 'pdf', degradation: null, degradationParams: null, sha256: null, fields,
+      entities: { patient: { name: b.name }, providers: g.provider ? [{ name: g.provider }] : [],
+        payer: { name: MA_DENIAL_TEXT.contacts.mail[0], planType: 'Medicare Advantage HMO' }, identifiers: { memberId: b.memberId } } }],
+    notice: g.notice, companions: [],
+    errors: g.errors.map((e) => ({ documentId: `${type}-1`, ...e })), decoys: g.decoys.map((x) => ({ id: x.id, kind: x.kind, documentId: `${type}-1`, ...x })),
+    documentGaps: [], adversarial: false, sources: [...sc.sources],
+  };
+  const out = { data, groundTruth, context: { beneficiary: b } };
+  if (eob) {
+    eob.data.scenario = scenario; eob.groundTruth.scenario = `${type}.${scenario}`;
+    out.companions = [{ role: 'eob', type: 'hmo-eob', data: eob.data, groundTruth: asCompanion(eob.groundTruth) }];
+    groundTruth.companions = [{ role: 'eob', with: null }];
+  }
+  return out;
+}
+// The Advance Beneficiary Notice (abn.js): answer key 1.8, its printed fields as `abn.<field>` (the PRA statement in
+// parts), the notice's facts, and on a professional notice its companion: the MSN of the same claims, adjudicated
+// from the notice's companion stream with the listed lines' outcomes marked, keyed by its own type's rules.
+function abnDocument({ type, scenario, sc, seed }) {
+  scenarioRoles(type, sc); checkAbnScenario(sc);
+  const buildMsn = sc.kind !== 'professional' ? null : ({ beneficiary, claims, period, deductibleMetBefore }) => {
+    const msc = { ...loadScenario('msn', 'baseline-clean'), referenceSurname: false, claimCount: claims.length, period, deductibleMetBefore, mutations: [], decoys: [] };
+    return partBDocument({ type: 'msn', scenario, sc: msc, seed, rng: companionRng(seed, type, scenario, 'msn'), beneficiary, claims, companion: true });
+  };
+  const g = generateAbn({ scenario, sc, seed, buildMsn });
+  const { data } = g; data.scenario = scenario;
+  const fields = {};
+  for (const [k, v] of Object.entries(g.fields)) Object.assign(fields, k === 'text.disclosure' ? partFields(`${type}.${k}`, v) : { [`${type}.${k}`]: v });
+  fields['metadata.pageCount'] = null;
+  const b = g.beneficiary;
+  const groundTruth = {
+    schemaVersion: '1.8', seed: String(seed), scenario: `${type}.${scenario}`,
+    documents: [{ id: `${type}-1`, type, layout: type, pages: null, format: 'pdf', degradation: null, degradationParams: null, sha256: null, fields,
+      entities: { patient: { name: b.name, address: b.addressLines.slice(1).join(', ') },
+        providers: [{ name: g.notifier.name, npi: g.notifier.npi, address: g.notifier.addressLines.join(', '), participating: true }],
+        payer: { name: 'Medicare', planType: 'Original Medicare Part B' }, identifiers: {} } }],
+    notice: g.notice, companions: [],
+    errors: g.errors.map((e) => ({ documentId: `${type}-1`, ...e })), decoys: g.decoys.map((x) => ({ id: x.id, kind: x.kind, documentId: `${type}-1`, ...x })),
+    documentGaps: [], adversarial: false, sources: [...sc.sources],
+  };
+  const out = { data, groundTruth, context: { beneficiary: b } };
+  if (g.msn) {
+    const m = g.msn; m.data.scenario = scenario; m.groundTruth.scenario = `${type}.${scenario}`;
+    out.companions = [{ role: 'msn', type: 'msn', data: m.data, groundTruth: asCompanion(m.groundTruth) }];
+    groundTruth.companions = [{ role: 'msn', with: null }];
+  }
+  return out;
+}
+// The Good Faith Estimate (gfe.js): answer key 1.8, its printed fields as `gfe.<field>`, the estimate's facts, and on
+// a scheduled estimate its companion: the practice's self-pay statement of the same claim, assembled from the
+// estimate's companion stream, keyed with no errors or decoys (the estimate is the notice under test).
+function gfeDocument({ type, scenario, sc, seed }) {
+  scenarioRoles(type, sc); checkGfeScenario(sc);
+  let st = null;
+  const buildStatement = sc.kind !== 'scheduled' ? null : (claim) => {
+    const data = assembleSelfPayStatement({ rng: companionRng(seed, type, scenario, 'bill'), claim }); data.scenario = scenario;
+    st = { data, groundTruth: selfPayKey({ data, claim, seed, scenario: `${type}.${scenario}`, sources: sc.sources }) };
+    return st;
+  };
+  const g = generateGfe({ scenario, sc, seed, buildStatement });
+  const { data } = g; data.scenario = scenario;
+  const fields = { ...Object.fromEntries(Object.entries(g.fields).map(([k, v]) => [`${type}.${k}`, v])), 'metadata.pageCount': null };
+  const groundTruth = {
+    schemaVersion: '1.8', seed: String(seed), scenario: `${type}.${scenario}`,
+    documents: [{ id: `${type}-1`, type, layout: type, pages: null, format: 'pdf', degradation: null, degradationParams: null, sha256: null, fields,
+      entities: { patient: { name: g.patient.name, dob: g.patient.dob }, providers: [{ name: g.provider.name, npi: g.provider.npi, address: g.provider.addressLines.join(', ') }],
+        identifiers: { taxId: g.provider.tin } } }],
+    notice: g.notice, companions: [],
+    errors: g.errors.map((e) => ({ documentId: `${type}-1`, ...e })), decoys: g.decoys.map((x) => ({ id: x.id, kind: x.kind, documentId: `${type}-1`, ...x })),
+    documentGaps: [], adversarial: false, sources: [...sc.sources],
+  };
+  const out = { data, groundTruth, context: {} };
+  if (st) {
+    out.companions = [{ role: 'bill', type: SELF_PAY_TYPE, data: st.data, groundTruth: st.groundTruth }];
+    groundTruth.companions = [{ role: 'bill', with: null }];
+  }
+  return out;
+}
+// The monthly Part D EOB (part-d.js): answer key 1.8, its printed fields as `part-d-eob.<field>`, the month's facts;
+// no companion.
+function partDDocument({ type, scenario, sc, seed }) {
+  scenarioRoles(type, sc); checkPartDScenario(sc);
+  const g = generatePartD({ scenario, sc, seed });
+  const { data } = g; data.scenario = scenario;
+  const fields = { ...Object.fromEntries(Object.entries(g.fields).map(([k, v]) => [`${type}.${k}`, v])), 'metadata.pageCount': null };
+  const groundTruth = {
+    schemaVersion: '1.8', seed: String(seed), scenario: `${type}.${scenario}`,
+    documents: [{ id: `${type}-1`, type, layout: type, pages: null, format: 'pdf', degradation: null, degradationParams: null, sha256: null, fields,
+      entities: { patient: { name: g.member.name }, providers: [{ name: g.plan.name }], identifiers: { memberId: g.fields.memberId } } }],
+    notice: g.notice, companions: [],
+    errors: g.errors.map((e) => ({ documentId: `${type}-1`, ...e })), decoys: g.decoys.map((x) => ({ id: x.id, kind: x.kind, documentId: `${type}-1`, ...x })),
+    documentGaps: [], adversarial: false, sources: [...sc.sources],
+  };
+  return { data, groundTruth, context: {} };
+}
 const DEFAULT_FIELD_PATHS = { line: (i, j) => `claims[${i}].lineItems[${j}]`, totals: (i, field) => `claims[${i}].claimTotal.${field}` };
 function fieldRefFor(lineRef, fp) {
   if (!lineRef) return null;
   let m = /^claims\[(\d+)\]\.lines\[(\d+)\]$/.exec(lineRef); if (m) return fp.line(Number(m[1]), Number(m[2]));
   m = /^claims\[(\d+)\]\.totals\.(\w+)$/.exec(lineRef); if (m) return fp.totals(Number(m[1]), m[2]);
   return null;
-}
-export function flattenFields(data, prefix = '', out = {}) {
-  for (const [k, v] of Object.entries(data)) {
-    if (k.startsWith('_') || (!prefix && INTERNAL_TOP_LEVEL.has(k))) continue;
-    const key = prefix ? `${prefix}.${k}` : k;
-    if (Array.isArray(v)) v.forEach((x, i) => (typeof x === 'object' && x !== null ? flattenFields(x, `${key}[${i}]`, out) : (out[`${key}[${i}]`] = x)));
-    else if (v && typeof v === 'object') flattenFields(v, key, out);
-    else out[key] = v;
-  }
-  return out;
 }

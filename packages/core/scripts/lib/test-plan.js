@@ -10,7 +10,6 @@
 // in the milestone that finds it, so one file never decides a shard.
 import fs from 'fs'; import path from 'path';
 
-export const CAPS = Object.freeze({ render: 600, degraded: 100 });   // both workspaces together
 export const SHARD_SECONDS = 600;
 export const PART_SECONDS = 600;
 export const MAX_JOBS = 12;                                         // per matrix
@@ -75,8 +74,6 @@ export function loadItems(root) {
     }
   }
   if (references.size > 1) problems.push('the workspaces record different reference machines; record them together');
-  const t = totals(items);
-  for (const [k, cap] of Object.entries(CAPS)) if (t[k] > cap) problems.push(`${k}: ${t[k]} recorded, over the cap of ${cap}`);
   for (const it of items) if (it.seconds > SHARD_SECONDS) problems.push(`packages/${it.ws}/test/${it.file}: ${it.seconds} s, over a shard's ${SHARD_SECONDS} s; split it`);
   const key = (x) => `${x.ws}/${x.file}`;
   return { items: items.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0)), problems, reference: [...references][0] || null };

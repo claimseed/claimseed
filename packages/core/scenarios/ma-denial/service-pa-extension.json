@@ -1,0 +1,38 @@
+{
+  "type": "ma-denial",
+  "slug": "service-pa-extension",
+  "status": "published",
+  "description": "This notice denies a standard request for a service that needs prior authorization, decided 21 days after the plan received it. The plan sent a written extension of up to 14 days within the first 7 days, so the decision on day 21 is on time (a decoy). Its \"What happens next?\" section tells the enrollee to send the case to the independent reviewer themselves, when the plan must send it automatically. The expected conclusion is that the notice misstates the enrollee's review rights.",
+  "kind": "service",
+  "request": "service",
+  "expedited": false,
+  "priorAuthorization": true,
+  "mutations": [
+    {
+      "op": "M-6"
+    }
+  ],
+  "decoys": [
+    {
+      "op": "DM2"
+    }
+  ],
+  "sources": [
+    {
+      "what": "What the notice must contain and the form's instructions",
+      "source": "Form CMS-10003-NDMCP and its instructions; 42 CFR 422.568, https://www.cms.gov/medicare/appeals-grievances/managed-care/forms-notices"
+    },
+    {
+      "what": "Decision times for service and Part B drug requests",
+      "source": "42 CFR 422.568(b); 42 CFR 422.572, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-M"
+    },
+    {
+      "what": "The 65-day appeal window, the plan's reconsideration times, fast appeals and the independent review",
+      "source": "42 CFR 422.582; 42 CFR 422.584; 42 CFR 422.590; 42 CFR 422.592, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-M"
+    },
+    {
+      "what": "What a plan may change on a standardized form",
+      "source": "42 CFR 422.2267(b)(1), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-V/section-422.2267"
+    }
+  ]
+}

@@ -188,7 +188,7 @@ export function assembledLines(pages, { grams, verified, values = new Set(), ban
   const multi = [...values].filter((v) => words(v) >= 2).map((v) => v.split(' ')).sort((a, b) => b.length - a.length);
   const single = new Set([...values].filter((v) => words(v) === 1));
   const bandWords = norm(band).split(' ').filter(Boolean);
-  const planWords = PLAN_NAMES.map((n) => n.split(/\s+/)); const bare = (t) => t.replace(/[,.;:()]+$/g, '');
+  const planWords = PLAN_NAMES.map((n) => n.split(/\s+/)); const bare = (t) => t.replace(/^[“‘"']+|[,.;:()”’"']+$/g, '');   // a name in quotation marks is the name
   const found = [];
   pages.forEach((ws, p) => {
     for (let i = 0; i < ws.length; i++) for (const pn of planWords) if (i + pn.length <= ws.length && pn.every((x, j) => bare(ws[i + j].t) === bare(x))) { for (let j = 0; j < pn.length; j++) ws[i + j].plan = true; break; }

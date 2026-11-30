@@ -1,0 +1,161 @@
+{
+  "title": "Good Faith Estimate of Expected Charges",
+  "preparedBy": "Prepared by {practice}",
+  "labels": {
+    "patientName": "Patient name",
+    "patientDob": "Date of birth",
+    "accountLast4": "Account number (last 4 digits)",
+    "coverage": "What you told us about insurance",
+    "primaryService": "Primary service",
+    "serviceDate": "Scheduled service date",
+    "notScheduled": "Not yet scheduled",
+    "schedulingDate": "Date the service was scheduled",
+    "requestDate": "Date you asked for this estimate",
+    "issueDate": "Date of this estimate",
+    "delivery": "How we gave you this estimate",
+    "provider": "Provider information",
+    "providerName": "Provider name",
+    "providerType": "Type of provider",
+    "providerLocation": "Provider location",
+    "npi": "National Provider Identifier (NPI)",
+    "tin": "Taxpayer identification number",
+    "contact": "Billing contact",
+    "lineDetails": "Expected charges by service",
+    "colService": "Service",
+    "colCode": "Code type and number",
+    "colDiagnosis": "Diagnosis code",
+    "colQuantity": "Quantity",
+    "colStandard": "Standard charge",
+    "colExpected": "Expected charge",
+    "total": "Total expected from this provider",
+    "tbd": "TBD",
+    "recurring": "Scope of recurring care",
+    "disclaimers": "Important disclaimers",
+    "separate": "Care to be scheduled separately",
+    "colSeparateItem": "Item or service",
+    "colSeparateHow": "How to get an estimate"
+  },
+  "coverage": {
+    "uninsured": "You told us you do not have any health coverage.",
+    "groupNoClaim": "You told us you have coverage through an employer's group health plan and asked us not to file a claim for this care, so you will pay it."
+  },
+  "delivery": {
+    "inPerson": "We gave you this estimate in person, as you asked.",
+    "mail": "We mailed this estimate to you, as you asked.",
+    "email": "We sent this estimate to you by email, as you asked.",
+    "portal": "We posted this estimate to our patient portal, as you asked."
+  },
+  "shapes": {
+    "physical-therapy": {
+      "primaryService": "Physical therapy for low back pain",
+      "providerType": "Physical therapy practice",
+      "names": [
+        "{prefix} Physical Therapy",
+        "{prefix} Back and Motion Therapy"
+      ],
+      "lines": {
+        "97161": "First physical therapy evaluation of the low back",
+        "97110": "Therapeutic exercise for the back, per 15 minutes",
+        "97140": "Hands-on therapy for the back, per 15 minutes"
+      }
+    },
+    "psychotherapy": {
+      "primaryService": "Talk therapy sessions for anxiety",
+      "providerType": "Psychotherapy practice",
+      "names": [
+        "{prefix} Counseling",
+        "{prefix} Therapy and Counseling"
+      ],
+      "lines": {
+        "90791": "First evaluation with your therapist",
+        "90837": "Talk therapy session, 60 minutes"
+      },
+      "separate": {
+        "item": "Medication evaluation with a psychiatrist",
+        "howToObtain": "Ask the psychiatrist you choose for a good faith estimate when you schedule, or ask us for a list of psychiatrists you can call."
+      }
+    },
+    "office-labs": {
+      "primaryService": "Diabetes check-up visit with blood tests done in the office",
+      "providerType": "Primary care practice",
+      "names": [
+        "{prefix} Family Medicine",
+        "{prefix} Family Practice"
+      ],
+      "lines": {
+        "99213": "Office visit with your doctor",
+        "80053": "Blood chemistry panel",
+        "83036": "Average blood sugar test (A1c)",
+        "85025": "Complete blood count test"
+      }
+    },
+    "knee-injection": {
+      "primaryService": "Steroid injection into the right knee for arthritis",
+      "providerType": "Orthopedic practice",
+      "names": [
+        "{prefix} Orthopedics",
+        "{prefix} Bone and Joint Clinic"
+      ],
+      "lines": {
+        "20610": "Injection into the right knee joint",
+        "J3301": "Steroid drug (triamcinolone), per 10 mg"
+      }
+    },
+    "cerumen": {
+      "primaryService": "Removing hardened earwax from both ears",
+      "providerType": "Primary care practice",
+      "names": [
+        "{prefix} Family Doctors",
+        "{prefix} Primary Care"
+      ],
+      "lines": {
+        "69210": "Removing hardened earwax, both ears"
+      },
+      "separate": {
+        "item": "Hearing test with an audiologist",
+        "howToObtain": "Ask the audiologist you choose for a good faith estimate when you schedule, or ask us for a list of audiologists you can call."
+      }
+    },
+    "plantar-wart": {
+      "primaryService": "Treatment to destroy a wart on the sole of the foot",
+      "providerType": "Podiatry practice",
+      "names": [
+        "{prefix} Foot Care",
+        "{prefix} Podiatry"
+      ],
+      "lines": {
+        "17110": "Destroying the wart on the sole of the foot"
+      }
+    }
+  },
+  "contactLine": "Billing questions: call {phone} or email {email}",
+  "contactEmail": "billing@{prefix}.example",
+  "discount": "Every self-pay patient gets a {percent}% discount, whatever their income. The expected charges in this estimate already include it.",
+  "recurring": "This estimate covers {count} sessions, {frequency}, from {start} through {end}.",
+  "frequencies": {
+    "once": "once a week",
+    "twice": "twice a week"
+  },
+  "separate": {
+    "disclaimer": "The care listed below is expected to be scheduled separately. You will get a separate good faith estimate for each item when it is scheduled or when you ask for one. This estimate does not include the service and diagnosis codes, expected charges or provider identifiers for those items; the separate estimates will include them."
+  },
+  "disclaimers": {
+    "additionalItems": "Your provider may recommend other items or services as part of your care. Anything not listed in this estimate would need a separate good faith estimate.",
+    "estimateOnly": "This is only an estimate. The items, services and charges you actually receive may be different.",
+    "dispute": {
+      "heading": "Your right to dispute the bill",
+      "threshold": "If the bill from this provider is at least {amount} more than the total expected charges in this estimate, you may dispute the bill.",
+      "window": "You must start the dispute within {days} calendar days of receiving the bill.",
+      "windowFromBillDate": "You must start the dispute within {days} calendar days of the date on the bill.",
+      "info": "To learn about the dispute process and how to get the form to start one, visit {url}, email {email}, or call the No Surprises Help Desk at {phone}.",
+      "quality": "Starting a dispute will not affect the quality of the care you receive, and we cannot act against you for starting one."
+    },
+    "notContract": "This estimate is not a contract. It does not require you to get care from any provider listed in it."
+  },
+  "errorVariants": {
+    "thresholdPercent": "If the bill from this provider is at least {percent} percent more than the total expected charges in this estimate, you may dispute the bill.",
+    "thresholdCombined": "If the bills from all providers combined are at least {amount} more than the total expected charges in this estimate, you may dispute them.",
+    "notContractBinding": "This estimate is a binding quote, and you agree to pay the charges listed in it.",
+    "notContractMustUse": "You must get the care in this estimate from the providers listed in it."
+  }
+}

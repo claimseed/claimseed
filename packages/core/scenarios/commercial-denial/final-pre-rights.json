@@ -1,0 +1,53 @@
+{
+  "type": "commercial-denial",
+  "slug": "final-pre-rights",
+  "status": "published",
+  "description": "This letter holds a final denial, after an internal appeal, of a pre-service request for knee surgery as not medically necessary. It says the plan relied on an internal rule and offers a free copy, which is correct (a decoy). It carries five errors: no statement of the right to sue, no plan provision named, an external review deadline of 60 days instead of four months, expedited external review in 45 days instead of 72 hours, and a fee on the voluntary appeal level. Each of the five should be flagged.",
+  "kind": "final",
+  "claimType": "pre-service",
+  "basis": "medical-necessity",
+  "appeal": {
+    "levels": 1,
+    "voluntary": true
+  },
+  "mutations": [
+    {
+      "op": "E3"
+    },
+    {
+      "op": "E7"
+    },
+    {
+      "op": "E15a"
+    },
+    {
+      "op": "E15b"
+    },
+    {
+      "op": "E17a"
+    }
+  ],
+  "decoys": [
+    {
+      "op": "DE2"
+    }
+  ],
+  "sources": [
+    {
+      "what": "Required contents of a final denial letter after an internal appeal, including the statement on voluntary alternatives",
+      "source": "29 CFR 2560.503-1(j); 29 CFR 2590.715-2719(b)(2)(ii)(E)(3), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1 and https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-L/part-2590/subpart-C/section-2590.715-2719"
+    },
+    {
+      "what": "Time limits for the plan to decide a claim and an appeal, and the one extension allowed",
+      "source": "29 CFR 2560.503-1(f), (i), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1"
+    },
+    {
+      "what": "Time to ask for an appeal, the number of mandatory appeal levels, voluntary levels and no fees for appeals",
+      "source": "29 CFR 2560.503-1(h)(3)(i), (c)(2), (c)(3), (b)(3), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-G/part-2560/section-2560.503-1"
+    },
+    {
+      "what": "External review of medical-necessity denials: who may ask, by when, and the expedited review",
+      "source": "29 CFR 2590.715-2719(d), https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XXV/subchapter-L/part-2590/subpart-C/section-2590.715-2719"
+    }
+  ]
+}

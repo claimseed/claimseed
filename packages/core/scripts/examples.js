@@ -76,7 +76,7 @@ try {
   for (const ex of mine) {
     // examples of a type with an 835 (the MSN and the EOBs) also carry it, compared byte for byte (it is plain text)
     const extra = [...(REMITTANCE_TYPES.includes(ex.type) ? ['835'] : []), ...(ex.bill ? ['bill'] : [])];
-    const { bytes, groundTruth, remittance, bill } = await render({ ...ex, browser, also: extra.length ? extra : null });
+    const { bytes, groundTruth, remittance, bill, companions = [] } = await render({ ...ex, browser, also: extra.length ? extra : null });
     const name = stem(ex);
     const pdf = path.join(work, name + '.pdf'); fs.writeFileSync(pdf, bytes);
     const { pages, textSha256, text } = textHash(pdf);
@@ -90,8 +90,16 @@ try {
       statement = { file: name + '.bill.pdf', title: sg.documents[0].fields['metadata.title'] ?? null, variant: sg.pair.variant, pages: h.pages, errors: sg.errors.map((e) => e.kind), decoys: (sg.decoys || []).map((d) => d.kind), textSha256: h.textSha256, groundTruthSha256: groundTruthHash(sg) };
       if (outDir) { fs.copyFileSync(sp, path.join(outDir, name + '.bill.pdf')); fs.writeFileSync(path.join(outDir, name + '.bill.ground-truth.json'), JSON.stringify(sg, null, 2)); }
     }
+    // each companion a notice renders with: its own page words and key, hashed the same way (<name>.<role>.pdf)
+    const comps = companions.map((c) => {
+      const cp = path.join(work, `${name}.${c.role}.pdf`); fs.writeFileSync(cp, c.bytes);
+      const h = textHash(cp); const cg = c.groundTruth;
+      if (wordsDir) fs.writeFileSync(path.join(wordsDir, `${name}.${c.role}.words.txt`), h.text + '\n');
+      if (outDir) { fs.copyFileSync(cp, path.join(outDir, `${name}.${c.role}.pdf`)); fs.writeFileSync(path.join(outDir, `${name}.${c.role}.ground-truth.json`), JSON.stringify(cg, null, 2)); }
+      return { role: c.role, type: c.type, file: `${name}.${c.role}.pdf`, pages: h.pages, errors: cg.errors.map((e) => e.kind), decoys: (cg.decoys || []).map((d) => d.kind), textSha256: h.textSha256, groundTruthSha256: groundTruthHash(cg) };
+    });
     results.push({ ...ex, file: name + '.pdf', pages, errors: groundTruth.errors.map((e) => e.kind), decoys: (groundTruth.decoys || []).map((d) => d.kind), textSha256, groundTruthSha256: groundTruthHash(groundTruth),
-      remittanceSha256: remittance === null ? null : sha(remittance), ...(statement ? { statement } : {}) });
+      remittanceSha256: remittance === null ? null : sha(remittance), ...(statement ? { statement } : {}), ...(comps.length ? { companions: comps } : {}) });
     if (outDir) { fs.copyFileSync(pdf, path.join(outDir, name + '.pdf')); fs.writeFileSync(path.join(outDir, name + '.ground-truth.json'), JSON.stringify(groundTruth, null, 2)); if (remittance !== null) fs.writeFileSync(path.join(outDir, name + '.835'), remittance); }
     process.stderr.write(`examples: ${name} (${pages} pages)\n`);
   }
@@ -125,6 +133,7 @@ function readme(rs) {
   const list = (ks) => ks.map((k) => `\`${k}\``).join(', ');
   const rows = rs.filter((r) => !r.layoutVariant).map((r) => `| \`${r.type}${r.insurer ? `.${r.insurer}` : ''}\` | \`${r.scenario}\` | ${r.pages} | ${r.errors.length ? list(r.errors) : r.decoys.length ? 'none (decoys only)' : 'none (clean)'} | ${r.decoys.length ? list(r.decoys) : ''} | ${loadScenario(r.type, r.scenario).description.replace(/\|/g, '\\|')} |`);
   const srows = rs.filter((r) => r.statement).map((r) => `| \`${r.type}${r.insurer ? `.${r.insurer}` : ''}\` | \`${r.scenario}\` | ${r.statement.title ?? ''} | \`${r.statement.variant}\` | ${r.statement.pages} | ${r.statement.errors.length ? list(r.statement.errors) : 'none'} | ${r.statement.decoys.length ? list(r.statement.decoys) : ''} |`);
+  const crows = rs.filter((r) => r.companions).flatMap((r) => r.companions.map((c) => `| \`${r.type}\` | \`${r.scenario}\` | \`${c.role}\` | \`${c.type}\` | ${c.pages} | ${c.errors.length ? list(c.errors) : 'none'} | ${c.decoys.length ? list(c.decoys) : 'none'} |`));
   const vrows = rs.filter((r) => r.layoutVariant).map((r) => {
     const v = resolveVariant(r.type, r.layoutVariant, SEED); const st = v.styleDef;
     return `| \`${r.type}\` | \`${r.layoutVariant}\` | \`${r.scenario}\` | ${r.pages} | ${v.columns.join(', ')} | \`${v.labels}\` | ${st.font}, ${st.density}, ${st.palette} | \`${v.breaks}\` |`;
@@ -162,10 +171,18 @@ ${EXAMPLE_TEXT.statementsIntro}
 | --- | --- | --- | --- | --- | --- | --- |
 ${srows.join('\n')}
 
+## Companions
+
+${EXAMPLE_TEXT.companionsIntro}
+
+| Notice | Scenario | Role | Companion type | Pages | Expected findings | Decoys |
+| --- | --- | --- | --- | --- | --- | --- |
+${crows.join('\n')}
+
 ## Layout variants
 
 One document per layout variant id of the itemized bill and the two Medicare Advantage EOBs, on the type's scenarios
-in turn; the Medicare Summary Notice and the commercial EOB take no layout variant and are not listed. The ids, and what each one fixes,
+in turn; ${EXAMPLE_TEXT.noLayoutVariants}. The ids, and what each one fixes,
 are defined in \`packages/core/data/<type>/variants.json\`, with the wording sets in \`labels.json\` beside it.
 
 | Type | Variant id | Scenario | Pages | Column order | Wording set | Style (font, density, palette) | Continued tables |

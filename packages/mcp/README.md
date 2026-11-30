@@ -66,8 +66,8 @@ boundary, which is why the flags above take away its network, its capabilities a
 
 | Tool | What it does |
 | --- | --- |
-| `list_document_types` | The types (`msn`, `itemized-bill`, `ppo-eob`, `hmo-eob`, `commercial-eob`), each with a title, a description, its page orientation and its scenarios. |
-| `describe_document_type` | Every scenario of one type: description, period (none for `commercial-eob`, whose dates come from the seed), claim count, the expected findings (kind, severity, rule), which are the planted errors and any correct denials (`coverage-denial`, severity `info`), and its public sources, plus the type's layout variant ids (an empty list for `msn`, which has one layout, and for `commercial-eob`, whose insurer sets its layout). |
+| `list_document_types` | The ten types (`msn`, `itemized-bill`, `ppo-eob`, `hmo-eob`, `commercial-eob`, `commercial-denial`, `ma-denial`, `abn`, `gfe`, `part-d-eob`), each with a title, a description, its page orientation and its scenarios. |
+| `describe_document_type` | Every scenario of one type: description, period (none for a notice or for `commercial-eob`, whose dates come from the seed), claim count (null for a notice), the expected findings (kind, severity, rule), which are the planted errors and any correct denials (`coverage-denial`, severity `info`), and its public sources, plus the type's layout variant ids (an empty list for `msn`, which has one layout, for `commercial-eob`, whose insurer sets its layout, and for a notice, which takes no variant). |
 | `generate_data` | The data and ground truth of one document, without rendering; nothing is written. Takes `layout_variant`. |
 | `render_document` | Renders one document and returns its pages as images, its ground truth, the PDF's SHA-256 and page count; with a workspace, also writes the PDF and its ground-truth JSON there and returns both paths. With `also: "835"`, also the X12 835 remittance of the same claims (Medicare Summary Notice, Medicare Advantage EOBs and commercial EOB). With `layout_variant`, one of the type's layout variants; with `insurer`, the commercial EOB's insurer (`a` or `b`). |
 | `degrade_document` | Like `render_document`, but for a scanned-looking copy of the document: a flatbed scan, a fax, a phone photo or a low-resolution copy (`preset`). The copy is an image-only PDF with the specimen band and watermark drawn on top of the degraded pages; its ground truth has the same fields, errors and decoys, plus `degradation` and the seeded settings in `degradationParams`. Its structured result names the preset in `degradation` (null in a `render_document` result). Takes `layout_variant` like `render_document`. |
@@ -81,8 +81,9 @@ type, scenario and seed always give the same data, and on Linux with the same Ch
 `itemized-bill`, `ppo-eob` and `hmo-eob`: an id from the type's list in `describe_document_type` (`b01`-`b12`,
 `p01`-`p12`, `h01`-`h12`), or `seeded` to pick one from the seed. A variant prints the same data with another
 column order, header wording, style and way of marking a continued table; the ground truth names it
-(`documents[0].layoutVariant`, schema 1.4) and, with a workspace, the file names carry its id after the seed. Left
-out, the document keeps the standard layout, unchanged. `msn` and `commercial-eob` take no variant; a value for either, an unknown id, an id of another type and `all` are
+(`documents[0].layoutVariant`, schema 1.4) and, with a workspace, the file names carry its id after the seed. Left out,
+the document keeps the standard layout, unchanged. Only `itemized-bill`, `ppo-eob` and `hmo-eob` take a variant; a value
+for any other type, an unknown id, an id of another type and `all` are
 refused with an error that repeats nothing sent.
 
 `generate_data`, `render_document`, `degrade_document` and `verify_document` also take `insurer` for `commercial-eob`:
@@ -120,6 +121,15 @@ names. An insurer for another type, or any other value, is refused with an error
   that is correct. `over-owed-with-payment`: the decoy and the `over-owed` error on one statement. A variant
   applies only where the billed claim allows it; `denied-line-billed`, for example, needs a denied line on that
   claim.
+
+A notice's companion, the document of another type made from the notice's own claim, comes back beside the notice in the
+result's `companions` from `render_document`, `degrade_document` (a degraded copy, with the same preset), `render_blind`
+(under its own id, its key from `get_answer_key`) and `generate_data`. With a workspace, the companion is always saved
+beside the notice's files and the two answer keys name each other's files. Without one, its PDF counts toward the limit
+for one result (`CLAIMSEED_MCP_PREVIEW_KB`, default 800 KB as base64): it is embedded only when it fits in what is left,
+and otherwise it is left out and the result says so, with its size and the limit. A degraded copy is often more than
+1 MB as base64, so a degraded companion is usually left out without a workspace. `verify_document` scores a companion
+with `document` set to its role (`eob`, `msn` or `bill`), and the notice with `notice`.
 
 `degrade_document` takes `type`, `scenario`, `seed`, `preset` (one of `scan`, `fax`, `photo` or `low-res`), `preview`,
 `from_page`, `include_pdf`, `layout_variant` and `insurer`. It makes no 835 and no provider's statement.
@@ -200,8 +210,9 @@ nothing, but stop the tunnel when you are done.
 - **Time and load.** One shared browser per server process; `CLAIMSEED_MCP_CONCURRENCY` renders at once (default 2,
   at most 4) and up to 4 more waiting, after which a render is refused as busy. A render that takes longer than
   `CLAIMSEED_MCP_TIMEOUT_MS` (default 30000) fails and the browser is restarted (a degraded copy takes up to about
-  three times as long as a clean render: about 8 to 9 s for a six-page notice, more on a slow or busy machine, where
-  you should raise the limit); a render running beside it at that moment fails too and can be retried. The browser
+  three times as long as a clean render: about 8 to 9 s for a six-page notice and about 10 s for a notice with a
+  companion, since both are copied; more on a slow or busy machine, where you should raise the limit); a render running
+  beside it at that moment fails too and can be retried. The browser
   closes after a minute without renders. A protocol message over 4 MB closes the server.
 - **Rendering is locked down** as in `@claimseed/core`: HTML is printed from memory with JavaScript off, a strict
   CSP, request interception and a dead proxy (see `SECURITY.md`). Run the Docker image with the flags above.

@@ -1,0 +1,41 @@
+    .page { padding: 0.3in 0.45in 0.6in 0.45in; }
+    body { font-size: 12pt; line-height: 1.13; letter-spacing: 0; color: #111111; }
+    .top { display: flex; justify-content: space-between; font-size: 11pt; line-height: 1.2; }
+    .pt { width: 50%; } .nt { width: 47%; }
+    .lb { font-weight: 700; } .opt { font-style: italic; } .val { padding-left: 3pt; }
+    .tl { display: flex; justify-content: center; align-items: center; gap: 10pt; margin: 9pt 0 6pt 0; }
+    .title { font-size: 14pt; font-weight: 700; }
+    .open { margin: 0 0 6pt 0; }
+    table.items { width: 100%; border-collapse: collapse; margin: 0 0 7pt 0; }
+    table.items th, table.items td { border: 0.75pt solid #111111; padding: 2pt 4pt; vertical-align: top; text-align: left; }
+    table.items th { background: #dadada; font-weight: 700; }
+    table.items td { font-size: 10.5pt; line-height: 1.12; height: 28pt; }
+    .c1 { width: 41%; } .c2 { width: 39%; } .c3 { width: 20%; }
+    .wh { font-size: 13pt; font-weight: 700; margin: 0 0 2pt 0; }
+    .bl { display: flex; }
+    .bl .dot { flex: none; width: 4pt; height: 4pt; margin: 6pt 7pt 0 5pt; border-radius: 2pt; background: #111111; }
+    .opts { border: 1.4pt solid #111111; padding: 4pt 6pt; margin: 7pt 0 6pt 0; }
+    .choose { font-weight: 700; } .other { margin: 0 0 3pt 0; }
+    .op { display: flex; gap: 4pt; margin: 3pt 0 0 0; }
+    .circ { flex: none; align-self: flex-start; font-family: 'Courier Prime', monospace; font-size: 20pt; line-height: 14pt; height: 14pt; width: 13pt; text-align: center; }
+    .circ.on { background: radial-gradient(circle at 50% 47%, #111111 0 2.3pt, transparent 2.6pt); }
+    .addl { border-bottom: 0.75pt solid #111111; min-height: 28pt; margin: 0 0 5pt 0; }
+    .al { font-size: 9pt; font-weight: 700; } .at { font-size: 10.5pt; line-height: 1.15; }
+    .closing { font-size: 11pt; line-height: 1.15; margin: 0 0 4pt 0; }
+    table.sig { width: 100%; border-collapse: collapse; margin: 0 0 5pt 0; }
+    table.sig td { border: 0.75pt solid #111111; vertical-align: top; padding: 1pt 4pt; height: 34pt; }
+    table.sig td.s { width: 70%; } table.sig td.d { width: 30%; }
+    .sl { font-size: 9pt; } .ink { padding: 1pt 0 0 6pt; }
+    .acc { font-size: 8pt; line-height: 1.15; margin: 0 0 3pt 0; }
+    .pra { font-size: 6pt; line-height: 1.15; margin: 0; }
+    .foot { position: absolute; left: 0.45in; right: 0.45in; bottom: 0.36in; display: flex; justify-content: space-between; font-size: 7.5pt; border-top: 0.5pt solid #111111; padding-top: 2pt; }
+    .nw { white-space: nowrap; }
+    .compact { font-size: 11pt; padding-top: 0.25in; }
+    .compact .top { font-size: 10pt; }
+    .compact table.items td, .compact .at { font-size: 10pt; height: auto; }
+    .compact .closing { font-size: 10pt; }
+    .compact .what .wh { font-size: 12pt; }
+    .compact .tl { margin: 6pt 0 4pt 0; }
+    .compact .opts { margin: 5pt 0 4pt 0; }
+    .compact .addl { min-height: 22pt; }
+    .compact table.sig td { height: 30pt; }

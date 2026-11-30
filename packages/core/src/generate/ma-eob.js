@@ -56,7 +56,7 @@ export function adjudicateMa(claims, plan, { oopUsedBefore = 0, deductibleMetBef
 function maClaimModel(maClaims, rendered) {
   return maClaims.map((c, i) => { const t = c.printedTotals || c.totals; return { claimNumber: rendered[i].claimNumber, provider: c.provider.name, dateOfService: c.dateOfService,
     lines: c.lines.map((l) => ({ code: l.code, units: l.units, dateOfService: l.dateOfService, charged: l.charged, allowed: l.approved, approved: !l.denied, paid: l.planShare, toDeductible: l.deductibleApplied,
-      coinsurance: l.coinsurance, copay: l.copay, nonCovered: 0, patientMayBeBilled: l.yourShare })),
+      coinsurance: l.coinsurance, copay: l.copay, nonCovered: l.liable ? l.yourShare : 0, patientMayBeBilled: l.yourShare })),
     totals: { charged: t.charged, allowed: t.approved, paid: t.planShare, patientMayBeBilled: t.yourShare } }; });
 }
 // The Part B mutation ops act on the Part B adjudication, which these documents re-adjudicate, so generateData hands
@@ -155,7 +155,7 @@ export function assembleHmoEob({ rng, beneficiary, adjudicated, period, dateOfNo
   const notes = []; const noteIds = {};
   const addNote = (id, text) => { if (!noteIds[id]) { noteIds[id] = true; notes.push({ id, text }); } return id; };
   const claims = ma.claims.map((c) => ({
-    providerName: c.provider.nameUpper, networkStatus: 'Plan provider', claimNumber: claimNumber(rng, 'ma'), section: 'medical',
+    providerName: c.provider.nameUpper, networkStatus: c.outOfNetwork ? stock.claims.outOfNetworkStatus : 'Plan provider', claimNumber: claimNumber(rng, 'ma'), section: 'medical',
     lineItems: c.lines.map((l) => { const [id, text] = noteFor(l, plan, denialIds); addNote(id, text); return {
       description: l.lay, dateOfService: shortDate(l.dateOfService), billingCode: l.code, providersCharged: l.charged, planApproved: l.approved,
       amountPlanPaid: l.planShare, maxYouMayBeBilled: l.yourShare, notes: [id] }; }),
@@ -164,7 +164,9 @@ export function assembleHmoEob({ rng, beneficiary, adjudicated, period, dateOfNo
   // the month and the year to date come from the adjudicated line sums, so a planted claim-total error stays in its row
   const monthly = ma.claims.reduce((t, c) => ({ providersCharged: r2(t.providersCharged + c.totals.charged), planApproved: r2(t.planApproved + c.totals.approved), amountPlanPaid: r2(t.amountPlanPaid + c.totals.planShare), maxYouMayBeBilled: r2(t.maxYouMayBeBilled + c.totals.yourShare) }), { providersCharged: 0, planApproved: 0, amountPlanPaid: 0, maxYouMayBeBilled: 0 });
   const priorMonths = Number(period.start.split('-')[1]) - 1; const priorFactor = priorMonths * (0.5 + rng() * 0.8);
-  const priorYour = flags.ytdFromPrior ? state.oopUsedBefore : r2(ma.oopUsed - monthly.maxYouMayBeBilled);
+  // the month's share that counts toward the out-of-pocket maximum: an out-of-network liability does not
+  const liable = r2(ma.claims.reduce((t, c) => t + c.lines.reduce((u, l) => u + (l.liable ? l.yourShare : 0), 0), 0));
+  const priorYour = flags.ytdFromPrior ? state.oopUsedBefore : r2(ma.oopUsed - r2(monthly.maxYouMayBeBilled - liable));
   const priorApproved = r2(Math.max(monthly.planApproved * priorFactor, priorYour * 1.5));
   const ytd = { providersCharged: r2(monthly.providersCharged + priorApproved * (monthly.providersCharged / Math.max(monthly.planApproved, 0.01))),
     planApproved: r2(monthly.planApproved + priorApproved), amountPlanPaid: r2(monthly.amountPlanPaid + priorApproved - priorYour), maxYouMayBeBilled: r2(monthly.maxYouMayBeBilled + priorYour) };

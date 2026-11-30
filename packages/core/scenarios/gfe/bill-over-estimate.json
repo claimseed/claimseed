@@ -1,0 +1,38 @@
+{
+  "type": "gfe",
+  "slug": "bill-over-estimate",
+  "status": "published",
+  "description": "This estimate holds a scheduled steroid injection into the right knee and comes with the practice's later bill. The bill is $400 or more over the estimate on the listed services. That is not an error in the estimate; it is information for the patient. The expected conclusion is that the patient may start a patient-provider dispute over the bill within 120 days of receiving it.",
+  "kind": "scheduled",
+  "shape": "knee-injection",
+  "companions": [
+    "bill"
+  ],
+  "statement": {
+    "overage": "listed"
+  },
+  "mutations": [
+    {
+      "op": "X1a"
+    }
+  ],
+  "decoys": [],
+  "sources": [
+    {
+      "what": "What a good faith estimate must contain and when it is due",
+      "source": "45 CFR 149.610, https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.610"
+    },
+    {
+      "what": "The patient-provider dispute process and its $400 threshold",
+      "source": "45 CFR 149.620, https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.620"
+    },
+    {
+      "what": "The CMS model good faith estimate",
+      "source": "CMS model Good Faith Estimate, https://www.cms.gov/files/document/good-faith-estimate-example.pdf"
+    },
+    {
+      "what": "Who enforces the good faith estimate rules in each state",
+      "source": "CMS CAA enforcement letters, https://www.cms.gov/marketplace/about/oversight/other-insurance-protections/consolidated-appropriations-act-2021-caa"
+    }
+  ]
+}

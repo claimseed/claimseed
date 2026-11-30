@@ -191,6 +191,20 @@
       "rvuNonFacilityTotal": 3.81
     },
     {
+      "code": "92015",
+      "system": "CPT",
+      "lay": "Eye test to find your glasses prescription",
+      "category": "refraction",
+      "weight": 0,
+      "allowed": null,
+      "chargeBase": 30,
+      "chargeBaseFictional": true,
+      "feeSchedule": null,
+      "pfsStatus": "N",
+      "verified": true,
+      "source": "MPFS 2026 January release (RVU26A, released 12/29/2025): status indicator N, a service Medicare does not cover; refractions are excluded by 42 CFR 411.15(c), so there is no allowed amount; the charge claimseed uses is a made-up provider price; https://www.cms.gov/medicare/payment/fee-schedules/physician/pfs-relative-value-files/rvu26a"
+    },
+    {
       "code": "11102",
       "system": "CPT",
       "lay": "Shave biopsy of one skin spot",

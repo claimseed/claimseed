@@ -16,8 +16,15 @@ export function adjudicatePartB(claims, { year, deductibleMetBefore = 0, markup 
   const out = [];
   for (const claim of claims) {
     const lines = claim.lines.map((ln) => {
-      const allowed = r2(ln.allowedEach * ln.units);
+      // a service Medicare never covers has no allowed amount: it is priced from its (fictional) charge base and is
+      // only ever on a line denied before adjudication
+      const noFee = ln.allowedEach === null || ln.allowedEach === undefined;
+      if (noFee && !(ln.preDenied && Number.isFinite(ln.chargeBase))) throw new Error(`service ${ln.code} has no allowed amount`);
+      const allowed = r2((noFee ? ln.chargeBase : ln.allowedEach) * ln.units);
       const charged = r2(allowed * markup(rng));
+      // a line denied under a notice the patient was given (or not): nothing approved, no deductible taken, the
+      // patient liable for the charge or for nothing
+      if (ln.preDenied) return { ...ln, charged, allowed: 0, toDeductible: 0, coinsurance: 0, paid: 0, patientMayBeBilled: ln.preDenied.liable ? charged : 0, approved: false };
       let toDeductible = 0, coinsurance = 0, paid = 0;
       if (ln.preventiveNoCostShare) { paid = allowed; }
       else if (ln.labNoCostShare) { paid = allowed; }

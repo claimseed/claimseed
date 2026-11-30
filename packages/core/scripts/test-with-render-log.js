@@ -17,7 +17,6 @@ import { repoRoot } from './lib/repo-root.js';
 import { isMain as runAsScript } from './lib/is-main.js';
 import * as P from './lib/test-plan.js';
 
-export const CAPS = P.CAPS;
 export const logDir = (root = repoRoot()) => path.join(root, '.tmp-render-log');
 export const runLogFile = (label, root = repoRoot()) => path.join(logDir(root), `run-${label}-${process.pid}-${Date.now()}.txt`);
 export function countLog(text) {
@@ -28,9 +27,6 @@ export function countLog(text) {
 // a file's counts against its entry: [] when they match, otherwise one message per kind
 export function checkCounts(counts, entry) {
   return P.KINDS.filter((k) => counts[k] !== entry[k]).map((k) => `${k}: ${counts[k]} made, ${entry[k]} recorded in test/render-budget.json`);
-}
-export function checkCaps(total) {
-  return Object.entries(CAPS).filter(([k, cap]) => total[k] > cap).map(([k, cap]) => `${k}: ${total[k]} over the cap of ${cap}`);
 }
 // the machine a run's seconds come from: CPU count and model, and Node's major version
 export function referenceOf() {

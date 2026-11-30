@@ -1,0 +1,64 @@
+{
+  "type": "part-d-eob",
+  "slug": "extra-help",
+  "status": "published",
+  "description": "This EOB covers May for an Extra Help member in Stage 2, past $615 already, who fills only generic drugs. The out-of-pocket figure counts only what the member paid, leaving out Extra Help, and one generic is charged more than the highest Extra Help copay of $12.65. A generic that costs less than the copay, because 25% of its low price is less, and a Stage 1 cell that reads \"not applicable\" are correct (decoys). The expected conclusion is that out-of-pocket costs should include Extra Help's payments and the generic should cost no more than the copay.",
+  "month": 5,
+  "stage": 2,
+  "extraHelp": true,
+  "fills": [
+    {
+      "drug": "generic"
+    },
+    {
+      "drug": "generic"
+    },
+    {
+      "drug": "generic"
+    }
+  ],
+  "mutations": [
+    {
+      "op": "E12-b"
+    },
+    {
+      "op": "E12-c",
+      "args": {
+        "row": 1
+      }
+    }
+  ],
+  "decoys": [
+    {
+      "op": "D2",
+      "args": {
+        "row": 2
+      }
+    },
+    {
+      "op": "D11"
+    }
+  ],
+  "sources": [
+    {
+      "what": "Required contents and due date of the Part D Explanation of Benefits",
+      "source": "42 CFR 423.128(e), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.128"
+    },
+    {
+      "what": "Standard Part D benefit, its deductible and its out-of-pocket threshold",
+      "source": "42 CFR 423.104, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.104"
+    },
+    {
+      "what": "No deductible and capped cost sharing for insulin, and no cost sharing for recommended adult vaccines",
+      "source": "42 CFR 423.120, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.120"
+    },
+    {
+      "what": "Cost sharing for members who get Extra Help",
+      "source": "42 CFR 423.782, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.782"
+    },
+    {
+      "what": "CMS model Part D Explanation of Benefits for 2026",
+      "source": "CMS model Part D EOB, CY 2026, https://www.cms.gov/files/zip/cy-2026-part-d-eob.zip"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "type": "gfe",
+  "slug": "recurring-over-twelve-months",
+  "status": "published",
+  "description": "This estimate holds a requested price for a course of physical therapy for low back pain; nothing is booked yet. One estimate covers more than 12 months of sessions, and the dispute threshold is misstated. The patient has employer coverage but asked that no claim be filed, which is correct (a decoy). The expected conclusion is that one recurring estimate may cover at most 12 months and the threshold should be $400 more than the estimate for this provider.",
+  "kind": "requested",
+  "shape": "physical-therapy",
+  "recurring": true,
+  "mutations": [
+    {
+      "op": "E11a"
+    },
+    {
+      "op": "E8a"
+    }
+  ],
+  "decoys": [
+    {
+      "op": "D14"
+    }
+  ],
+  "sources": [
+    {
+      "what": "What a good faith estimate must contain and when it is due",
+      "source": "45 CFR 149.610, https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.610"
+    },
+    {
+      "what": "The patient-provider dispute process and its $400 threshold",
+      "source": "45 CFR 149.620, https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.620"
+    },
+    {
+      "what": "The CMS model good faith estimate",
+      "source": "CMS model Good Faith Estimate, https://www.cms.gov/files/document/good-faith-estimate-example.pdf"
+    },
+    {
+      "what": "Who enforces the good faith estimate rules in each state",
+      "source": "CMS CAA enforcement letters, https://www.cms.gov/marketplace/about/oversight/other-insurance-protections/consolidated-appropriations-act-2021-caa"
+    }
+  ]
+}

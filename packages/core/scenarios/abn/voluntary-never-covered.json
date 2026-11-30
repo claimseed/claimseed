@@ -1,0 +1,52 @@
+{
+  "type": "abn",
+  "slug": "voluntary-never-covered",
+  "status": "published",
+  "description": "This ABN comes from an eye doctor's practice and comes with the patient's later MSN. It lists an eye test to find a glasses prescription, which Medicare never covers by law, so the notice is voluntary. The MSN shows the eye exam paid and the eye test denied. No option is marked and the notice has no signature or date, which a voluntary notice does not need (decoys). The notice holds no errors. The expected conclusion is that the patient pays for the eye test whether or not the notice was signed.",
+  "kind": "professional",
+  "notifier": "eye",
+  "use": "voluntary",
+  "option": null,
+  "signed": false,
+  "dates": "before",
+  "companions": [
+    "msn"
+  ],
+  "visit": [
+    "92014",
+    "92015"
+  ],
+  "rows": [
+    {
+      "line": 1,
+      "outcome": "gy"
+    }
+  ],
+  "mutations": [],
+  "decoys": [
+    {
+      "op": "D9a"
+    },
+    {
+      "op": "D9b"
+    }
+  ],
+  "sources": [
+    {
+      "what": "What the notice must contain and how to fill it in",
+      "source": "Form CMS-R-131 and its instructions, https://www.cms.gov/medicare/forms-notices/beneficiary-notices-initiative/ffs-abn"
+    },
+    {
+      "what": "When a notice is required and when it is valid",
+      "source": "Medicare Claims Processing Manual, chapter 30, sections 40 and 50, https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/clm104c30.pdf"
+    },
+    {
+      "what": "How the MSN shows a service given after a notice",
+      "source": "Medicare Claims Processing Manual, chapter 21; the MSN message list, https://www.cms.gov/medicare/coverage/summary-notice"
+    },
+    {
+      "what": "Who pays when Medicare denies care as not reasonable and necessary",
+      "source": "Social Security Act section 1879; 42 CFR 411.404, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-411/subpart-K"
+    }
+  ]
+}

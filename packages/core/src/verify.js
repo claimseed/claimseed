@@ -6,6 +6,7 @@ import { checkInsurer } from './generate/commercial-eob.js';
 import { generateData, generatePair } from './generate/index.js';
 import { pairMessage } from './generate/provider-statement.js';
 import { scalarText } from './scalar-text.js';
+import { COMPANION_ROLES, NOTICE_ROLE, rolesOf } from './companions.js';
 import { PRESETS } from './presets.js';
 import { SET_STRINGS } from './set.js';
 
@@ -79,11 +80,12 @@ export function sameValue(expected, got) {
 }
 
 const locs = (x) => [x.fieldRef, x.lineRef, x.relatedFieldRef, x.relatedLineRef].filter((r) => typeof r === 'string' && r);
-// A reported location matches when it names the same line or total, or a field inside it.
+// A reported location matches when it names the same line or total, or a field inside it, or an element of a list it
+// names (a long fixed text kept in parts, a list of labels).
 function sameLocation(keyItem, reported) {
   const want = locs(keyItem); const got = [reported.fieldRef, reported.lineRef].filter((r) => typeof r === 'string' && r);
   if (!want.length) return got.length === 0;
-  return got.some((g) => want.some((w) => g === w || g.startsWith(`${w}.`)));
+  return got.some((g) => want.some((w) => g === w || g.startsWith(`${w}.`) || g.startsWith(`${w}[`)));
 }
 const rate = (n, d) => (d ? Math.round((n / d) * 10000) / 10000 : null);
 const listed = (a) => a.slice(0, LIMITS.listed);
@@ -94,6 +96,7 @@ const listed = (a) => a.slice(0, LIMITS.listed);
 // or miscounting somewhere inside the scoring.
 const NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const isScalar = (v) => v === null || typeof v === 'string' || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v));
+const NO_FIELD = '{item} {n}: {ref} names no field of documents[0].fields, nor a group of them';
 const refsOk = (x) => ['fieldRef', 'lineRef', 'relatedFieldRef', 'relatedLineRef'].every((r) => x[r] === undefined || x[r] === null || typeof x[r] === 'string');
 export function checkAnswerKey(k) {
   const bad = (msg) => { throw Object.assign(new Error(`answer key: ${msg}`), { code: 'ANSWER_KEY' }); };
@@ -102,6 +105,16 @@ export function checkAnswerKey(k) {
   Object.values(k.documents[0].fields).forEach((v, i) => { if (!isScalar(v)) bad(`field ${i + 1}: value must be a string, finite number, boolean or null`); });
   k.errors.forEach((e, i) => { if (!isPlain(e) || typeof e.kind !== 'string' || !NAME.test(e.kind) || !refsOk(e)) bad(`error ${i + 1}: needs a kind of lower-case letters, digits and hyphens, and string references`); });
   (k.decoys || []).forEach((d, i) => { if (!isPlain(d) || typeof d.id !== 'string' || !NAME.test(d.id) || !refsOk(d)) bad(`decoy ${i + 1}: needs an id of lower-case letters, digits and hyphens, and string references`); });
+  // the fields an error or a decoy names are fields of the key, or a group of them (a row, a list, a text kept in
+  // parts): a reference to no field could never be matched, and would count a right report as a miss
+  const groups = new Set();
+  for (const f of Object.keys(k.documents[0].fields)) {
+    groups.add(f);
+    for (let i = 0; i < f.length; i++) if (f[i] === '.' || f[i] === '[') groups.add(f.slice(0, i));
+  }
+  for (const [item, list] of [['error', k.errors], ['decoy', k.decoys || []]]) list.forEach((x, i) => {
+    for (const ref of ['fieldRef', 'relatedFieldRef']) if (typeof x[ref] === 'string' && x[ref] !== '' && !groups.has(x[ref])) bad(NO_FIELD.replace('{item}', item).replace('{n}', i + 1).replace('{ref}', ref));
+  });
 }
 
 // Score `output` (already checked) against an answer key (a ground-truth object).
@@ -223,11 +236,22 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const SEED = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 // `document: 'bill'` scores the report against the provider's statement rendered beside the EOB (render with also bill),
 // rebuilt with the statement variant `bill`, instead of against the EOB.
-export function verifyFromSeed({ type, scenario, seed = 'claimseed', output, layoutVariant = null, document = 'eob', bill = 'clean', insurer = null }) {
+// `document` names the document the report is on; omitted, the type's own. On an existing type, eob is its own
+// document and bill the provider's statement beside it. On a notice type, notice is its own document and a companion
+// is named by its role (eob, msn, bill). Anything else is refused with a fixed message, before anything is generated.
+export function verifyFromSeed({ type, scenario, seed = 'claimseed', output, layoutVariant = null, document = undefined, bill = 'clean', insurer = null }) {
   if (!SLUG.test(scalarText(type)) || !SLUG.test(scalarText(scenario)) || !SEED.test(scalarText(seed))) throw new Error('verify: invalid type, scenario or seed');
-  if (document !== 'eob' && document !== 'bill') throw new Error(pairMessage('verifyDocument', 'verify'));
+  const notice = Object.prototype.hasOwnProperty.call(COMPANION_ROLES, type); const roles = rolesOf(type);
+  if (notice) { if (!(document === undefined || document === NOTICE_ROLE || roles.includes(document))) throw new Error(pairMessage('verifyCompanion', 'verify').replace('{roles}', [NOTICE_ROLE, ...roles].join(', '))); }
+  else if (!(document === undefined || document === 'eob' || document === 'bill')) throw new Error(pairMessage('verifyDocument', 'verify'));
   const ins = checkInsurer({ type, insurer }, 'verify');
   checkOutput(output);
-  const { groundTruth } = document === 'bill' ? generatePair({ type, scenario, seed, layoutVariant, ...(ins ? { overrides: { insurer: ins } } : {}), bill, who: 'verify' }).statement : generateData({ type, scenario, seed, layoutVariant, ...(ins ? { overrides: { insurer: ins } } : {}) });
+  const opts = { type, scenario, seed, layoutVariant, ...(ins ? { overrides: { insurer: ins } } : {}) };
+  let groundTruth;
+  if (!notice && document === 'bill') ({ groundTruth } = generatePair({ ...opts, bill, who: 'verify' }).statement);
+  else if (notice && roles.includes(document)) ({ groundTruth } = (generateData(opts).companions || []).find((c) => c.role === document) || {});
+  else ({ groundTruth } = generateData(opts));
+  // a notice kind without that companion (a standalone notice) has no document of that role
+  if (!groundTruth) throw new Error(pairMessage('verifyCompanion', 'verify').replace('{roles}', [NOTICE_ROLE, ...roles].join(', ')));
   return scoreExtraction(groundTruth, output);
 }

@@ -2,9 +2,11 @@
  "note": "One entry per test file: the stamped PDFs it makes, its subprocesses included (render, degraded, single: edited by hand with the change that makes them, checked on every run), and its seconds on the reference machine, run alone (the planning weight, rewritten by scripts/test-with-render-log.js --record)",
  "reference": "2 x Intel(R) Xeon(R) Processor @ 2.10GHz, node 22",
  "files": {
+  "blind-pair-save.test.js": { "render": 10, "degraded": 0, "single": 0, "seconds": 30 },
   "blind.test.js": { "render": 5, "degraded": 1, "single": 0, "seconds": 21 },
   "commercial.test.js": { "render": 0, "degraded": 0, "single": 0, "seconds": 5 },
   "limits.test.js": { "render": 0, "degraded": 0, "single": 0, "seconds": 1 },
+  "notices.test.js": { "render": 15, "degraded": 8, "single": 0, "seconds": 40 },
   "pair.test.js": { "render": 6, "degraded": 0, "single": 0, "seconds": 13 },
   "preview.test.js": { "render": 9, "degraded": 0, "single": 25, "seconds": 64 },
   "resources.test.js": { "render": 0, "degraded": 0, "single": 0, "seconds": 1 },

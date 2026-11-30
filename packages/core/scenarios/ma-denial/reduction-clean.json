@@ -1,0 +1,27 @@
+{
+  "type": "ma-denial",
+  "slug": "reduction-clean",
+  "status": "published",
+  "description": "This notice stops or reduces a course of care the plan had approved. It gives the date the change takes effect and a full reason that names the coverage rule, the Evidence of Coverage sections and the information that could change the decision. The notice holds no errors. The expected conclusion is that the notice is complete and correct.",
+  "kind": "reduction",
+  "mutations": [],
+  "decoys": [],
+  "sources": [
+    {
+      "what": "What the notice must contain and the form's instructions",
+      "source": "Form CMS-10003-NDMCP and its instructions; 42 CFR 422.568, https://www.cms.gov/medicare/appeals-grievances/managed-care/forms-notices"
+    },
+    {
+      "what": "Decision times for service and Part B drug requests",
+      "source": "42 CFR 422.568(b); 42 CFR 422.572, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-M"
+    },
+    {
+      "what": "The 65-day appeal window, the plan's reconsideration times, fast appeals and the independent review",
+      "source": "42 CFR 422.582; 42 CFR 422.584; 42 CFR 422.590; 42 CFR 422.592, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-M"
+    },
+    {
+      "what": "What a plan may change on a standardized form",
+      "source": "42 CFR 422.2267(b)(1), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-V/section-422.2267"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "type": "part-d-eob",
+  "slug": "chart3-out-of-step",
+  "status": "published",
+  "description": "This EOB covers June for a member without Extra Help in Stage 2, with the shingles vaccine and insulin, both with the manufacturer discount. Chart 3's year-to-date out-of-pocket figure differs from Chart 2's, the vaccine is charged to the member, Chart 3 shows four stages with an old coverage gap, and both notes saying how much of Other Payments counts are missing. There are no decoys. The expected conclusion is that Chart 3 should match Chart 2 and show three stages, the vaccine should cost $0, and the notes should print.",
+  "month": 6,
+  "stage": 2,
+  "fills": [
+    {
+      "drug": "vaccine"
+    },
+    {
+      "drug": "insulin",
+      "days": 30
+    }
+  ],
+  "mutations": [
+    {
+      "op": "E1-a"
+    },
+    {
+      "op": "E7",
+      "args": {
+        "row": 0
+      }
+    },
+    {
+      "op": "E4"
+    },
+    {
+      "op": "E10-m"
+    }
+  ],
+  "decoys": [],
+  "sources": [
+    {
+      "what": "Required contents and due date of the Part D Explanation of Benefits",
+      "source": "42 CFR 423.128(e), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.128"
+    },
+    {
+      "what": "Standard Part D benefit, its deductible and its out-of-pocket threshold",
+      "source": "42 CFR 423.104, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.104"
+    },
+    {
+      "what": "No deductible and capped cost sharing for insulin, and no cost sharing for recommended adult vaccines",
+      "source": "42 CFR 423.120, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.120"
+    },
+    {
+      "what": "Cost sharing for members who get Extra Help",
+      "source": "42 CFR 423.782, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.782"
+    },
+    {
+      "what": "CMS model Part D Explanation of Benefits for 2026",
+      "source": "CMS model Part D EOB, CY 2026, https://www.cms.gov/files/zip/cy-2026-part-d-eob.zip"
+    }
+  ]
+}

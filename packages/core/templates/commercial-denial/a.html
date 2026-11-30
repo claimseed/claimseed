@@ -1,0 +1,28 @@
+{% extends "base-portrait.html" %}
+{# Insurer A: the insurer's mark and an address block, a box of claim details, then numbered sections. The pages are
+   planned in render-commercial-denial.js; each page holds the blocks planned for it. #}
+{% import "commercial-denial/parts.html" as p %}
+{% block extra_styles %}
+{% include "commercial-denial/style.css" %}
+    .hdr { border-bottom: 3pt solid {{ stock.colors.primary }}; }
+    .iname, .title, .sh { color: {{ stock.colors.primary }}; }
+    .details table.kv { width: 100%; }
+    .details { background: {{ stock.colors.panelBg }}; border-left: 3pt solid {{ stock.colors.accent }}; padding: 5pt 9pt; margin: 4pt 0 8pt 0; }
+{% endblock %}
+{% block body %}
+{% for pg in _d.pages %}
+<div class="page">
+  {% if loop.first %}
+  <div class="hdr">
+    <div class="brand"><span class="mark">{{ _d._mark | safe }}</span><span class="iname">{{ _d.insurerName }}</span> <span class="specimen-badge">SPECIMEN</span></div>
+  </div>
+  <div class="title">{{ _d.letter.noticeKind }}</div>
+  <div class="who">
+    <div class="mail"><div>{{ _d.mailing.name }}</div><div>{{ _d.mailing.street }}</div><div>{{ _d.mailing.cityStateZip }}</div></div>
+    {{ p.kv(_d.top) }}
+  </div>
+  {% endif %}
+  {% for b in pg %}{% if b.type == 'kv' and b.details %}<div class="details">{{ p.kv(b) }}</div>{% else %}{{ p.block(b, _d) }}{% endif %}{% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

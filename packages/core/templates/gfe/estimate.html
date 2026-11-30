@@ -1,0 +1,39 @@
+{% extends "base-portrait.html" %}
+{# The Good Faith Estimate on two pages, in the CMS model's order. Every printed word is the estimate's stock
+   (data/gfe/stock-content.json) or its own values; the three federal contact details are reference-data/gfe's. #}
+{% macro line(segs) %}{% if segs %}{% for g in segs %}{% if g.nowrap %}<span class="nw">{{ g.t }}</span>{% else %}{{ g.t }}{% endif %}{% endfor %}{% endif %}{% endmacro %}
+{% macro kvs(rows) %}<table class="kv">{% for r in rows %}<tr><td class="k">{{ r.label }}</td><td class="v">{{ line(r.value) }}</td></tr>{% endfor %}</table>{% endmacro %}
+{% block extra_styles %}
+{% include "gfe/style.css" %}
+{% endblock %}
+{% block body %}
+<div class="page">
+  <div class="hdr"><div class="prep">{{ _d.preparedBy }}</div><span class="specimen-badge">SPECIMEN</span></div>
+  <div class="title">{{ _d.title }}</div>
+  <div class="two"><div class="col">{{ kvs(_d.patient) }}</div><div class="col">{{ kvs(_d.service) }}</div></div>
+  <div class="h2">{{ _d.providerHeading }}</div>
+  {{ kvs(_d.provider) }}
+  <div class="h2">{{ _d.lineHeading }}</div>
+  <table class="lines">
+    <tr><th class="c-s">{{ _d.cols.service }}</th><th>{{ _d.cols.code }}</th><th>{{ _d.cols.diagnosis }}</th><th class="n">{{ _d.cols.quantity }}</th>{% if _d.showStandard %}<th class="n">{{ _d.cols.standard }}</th>{% endif %}<th class="n">{{ _d.cols.expected }}</th></tr>
+    {% for l in _d.lines %}<tr><td class="c-s">{{ l.description }}</td><td>{% if l.code %}{{ l.code }}{% endif %}</td><td>{{ l.diagnosis }}</td><td class="n">{{ l.quantity }}</td>{% if _d.showStandard %}<td class="n">{{ l.standard }}</td>{% endif %}<td class="n">{{ l.expected }}</td></tr>{% endfor %}
+    <tr class="tot"><td colspan="{{ 5 if _d.showStandard else 4 }}">{{ _d.totalLabel }}</td><td class="n">{{ _d.total }}</td></tr>
+  </table>
+  {% if _d.discount %}<p class="note">{{ line(_d.discount) }}</p>{% endif %}
+  {% if _d.recurring %}<div class="h3">{{ _d.recurringHeading }}</div><p>{{ line(_d.recurring) }}</p>{% endif %}
+  {% if _d.separate %}
+  <div class="h2">{{ _d.separate.heading }}</div>
+  {% if _d.separate.disclaimer %}<p class="disc">{{ line(_d.separate.disclaimer) }}</p>{% endif %}
+  <table class="lines sep"><tr><th class="c-s">{{ _d.separate.colItem }}</th><th>{{ _d.separate.colHow }}</th></tr>
+    {% for it in _d.separate.items %}<tr><td class="c-s">{{ it.item }}</td><td>{{ line(it.how) }}</td></tr>{% endfor %}</table>
+  {% endif %}
+</div>
+<div class="page">
+  <div class="hdr"><div class="prep">{{ _d.preparedBy }}</div><span class="specimen-badge">SPECIMEN</span></div>
+  <div class="h2">{{ _d.disclaimersHeading }}</div>
+  <p>{{ line(_d.additional) }}</p>
+  {% if _d.estimateOnly %}<p>{{ line(_d.estimateOnly) }}</p>{% endif %}
+  {% if _d.dispute %}<div class="h3">{{ _d.dispute.heading }}</div>{% for p in _d.dispute.parts %}<p>{{ line(p) }}</p>{% endfor %}{% endif %}
+  {% if _d.notContract %}<p>{{ line(_d.notContract) }}</p>{% endif %}
+</div>
+{% endblock %}

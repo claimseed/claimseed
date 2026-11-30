@@ -29,6 +29,29 @@ export function commercialDataProblems(dir = path.join(ROOT, 'packages/core/refe
   return [...(unverified.length ? [`unverified commercial data: ${unverified.join('; ')}`] : []), ...(clas.length ? [`commercial places the plans may not use: ${clas.join('; ')}`] : [])];
 }
 for (const m of commercialDataProblems()) { console.error(m); bad++; }
+// Every value the generators take from the public record carries `verified` where it is kept: any object in a
+// reference-data file that has a `verified` key must hold `verified: true`, and each year of the federal holidays
+// names its source and the date it was read (dir: the reference-data folder)
+export function verifiedValueProblems(dir = path.join(ROOT, 'packages/core/reference-data')) {
+  const out = [];
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.json') ? [path.join(d, e.name)] : []));
+  for (const f of walk(dir)) {
+    const rel = path.relative(dir, f);
+    const visit = (v, at) => {
+      if (Array.isArray(v)) { v.forEach((x, i) => visit(x, `${at}[${i}]`)); return; }
+      if (!v || typeof v !== 'object') return;
+      if (Object.prototype.hasOwnProperty.call(v, 'verified') && v.verified !== true) out.push(`unverified value in ${rel}: ${at || '(top)'}`);
+      for (const [k, x] of Object.entries(v)) visit(x, at ? `${at}.${k}` : k);
+    };
+    visit(JSON.parse(fs.readFileSync(f, 'utf-8')), '');
+  }
+  const hol = path.join(dir, 'federal-holidays.json');
+  if (fs.existsSync(hol)) for (const [y, v] of Object.entries(JSON.parse(fs.readFileSync(hol, 'utf-8')).years)) {
+    if (!Array.isArray(v.source) || !v.source.length || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(v.asOf)) || v.verified !== true) out.push(`federal holidays ${y}: source, asOf and verified required`);
+  }
+  return out;
+}
+for (const m of verifiedValueProblems()) { console.error(m); bad++; }
 for (const type of fs.readdirSync(path.join(ROOT, 'packages/core/scenarios'))) for (const f of fs.readdirSync(path.join(ROOT, 'packages/core/scenarios', type))) {
   const s = JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/core/scenarios', type, f), 'utf-8'));
   if (s.status === 'engine-test') { console.error(`engine-test scenario still present: ${type}/${f}`); bad++; }
@@ -86,14 +109,14 @@ export function dataFilesNamed(core) {
 if (!isMain) { /* imported by a test: the checks below run only as a script */ } else {
 {
   const core = path.join(ROOT, 'packages/core');
-  let RENDERERS = {};
-  try { ({ RENDERERS } = await import('../src/layouts.js')); } catch (e) { console.error(`the layouts do not load from this checkout: ${String(e.message).split('\n')[0]}`); bad++; }
+  let RENDERERS = {}; let COMPANION_RENDERERS = {};
+  try { ({ RENDERERS, COMPANION_RENDERERS } = await import('../src/layouts.js')); } catch (e) { console.error(`the layouts do not load from this checkout: ${String(e.message).split('\n')[0]}`); bad++; }
   const pkg = JSON.parse(fs.readFileSync(path.join(core, 'package.json'), 'utf-8'));
   for (const m of releaseWorkflowProblems(fs.readFileSync(path.join(ROOT, '.github/workflows/release.yml'), 'utf-8'))) { console.error(m); bad++; }
   { const dir = path.join(ROOT, '.github/workflows'); const names = fs.readdirSync(dir).sort();
     for (const m of folderProblems(names)) { console.error(m); bad++; }
     const wf = (f) => fs.readFileSync(path.join(dir, f), 'utf-8'); for (const m of workflowProblems({ ci: wf('ci.yml'), tests: wf('tests.yml'), release: wf('release.yml') })) { console.error(m); bad++; } }
-  for (const m of packagingProblems({ files: pkg.files, dockerignore: fs.readFileSync(path.join(ROOT, '.dockerignore'), 'utf-8'), types: Object.keys(RENDERERS), dataFiles: dataFilesNamed(core) })) { console.error(m); bad++; }
+  for (const m of packagingProblems({ files: pkg.files, dockerignore: fs.readFileSync(path.join(ROOT, '.dockerignore'), 'utf-8'), types: [...new Set([...Object.keys(RENDERERS), ...Object.keys(COMPANION_RENDERERS)])], dataFiles: dataFilesNamed(core) })) { console.error(m); bad++; }
 }
 // The package as npm would publish it must load, generate every document type and an 835, and print every template
 // part (capture mode, no browser) of every type and of one layout variant per varied type: pack it, unpack it beside
@@ -113,10 +136,16 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'claimseed-pack-render-')); c
 printHooks.capture = () => {};
 try {
   for (const type of Object.keys(m.RENDERERS)) for (const layoutVariant of [null, m.variantIds(type)[0] || null]) {
-    const { data } = m.generateData({ type, scenario: 'baseline-clean', seed: 'pack', layoutVariant });
+    const scenario = m.listScenarios(type).includes('baseline-clean') ? 'baseline-clean' : m.listScenarios(type)[0];   // a notice type has no baseline
+    const { data } = m.generateData({ type, scenario, seed: 'pack', layoutVariant });
     const stock = JSON.parse(fs.readFileSync(${JSON.stringify(path.join(tmp, 'package/data'))} + '/' + type + '/stock-content.json', 'utf-8'));
     await m.RENDERERS[type](data, stock, work, { title: 't', band: 'b' });
   }
+  // the companion-only self-pay statement, from a claim of its own
+  const L = await import(${JSON.stringify(path.join(tmp, 'package/src/layouts.js'))}); const S = await import(${JSON.stringify(path.join(tmp, 'package/src/generate/self-pay-statement.js'))});
+  const claim = { patient: { name: 'p', dob: '1960-01-02' }, provider: { name: 'n', npi: '9000000003', tin: '00-0000000', addressLines: ['a', 'b'], phone: '602-555-0100' }, accountNumber: '9900000000', dateOfService: '2026-06-01', lines: [{ code: '99213', description: 'd', units: 1, charge: 100 }] };
+  const sps = JSON.parse(fs.readFileSync(${JSON.stringify(path.join(tmp, 'package/data'))} + '/self-pay-statement/stock-content.json', 'utf-8'));
+  await L.COMPANION_RENDERERS['self-pay-statement'](S.assembleSelfPayStatement({ rng: () => 0.5, claim }), sps, work, { title: 't', band: 'b' });
 } finally { printHooks.capture = null; fs.rmSync(work, { recursive: true, force: true }); }
 for (const type of m.REMITTANCE_TYPES) await m.remittanceFor({ type, scenario: 'baseline-clean', seed: 'pack' });`;
     execFileSync(process.execPath, ['--input-type=module', '-e', script], { stdio: ['ignore', 'ignore', 'pipe'] });

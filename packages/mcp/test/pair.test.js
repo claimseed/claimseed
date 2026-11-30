@@ -27,7 +27,15 @@ test('the render and verify tools take also as one value or a list, bill and doc
     const { tools } = await c.listTools(); const tool = (n) => tools.find((t) => t.name === n).inputSchema.properties;
     for (const n of ['render_document', 'render_blind']) { assert.deepEqual(tool(n).bill.enum, [...BILL_VARIANTS]); assert.equal(tool(n).bill.description, T.bill); assert.ok(tool(n).also.anyOf, n); }
     assert.equal(tool('render_document').also.description, T.alsoRender); assert.equal(tool('render_blind').also.description, T.alsoBlind);
-    assert.deepEqual(tool('verify_document').document.enum, ['eob', 'bill']);
+    assert.deepEqual(tool('verify_document').document.enum, ['eob', 'bill', 'notice', 'msn']);
+    // on an existing type only eob (its own document, also when omitted) and bill name a document
+    for (const document of ['notice', 'msn']) {
+      const v = await call(c, 'verify_document', { type: 'msn', scenario: 'baseline-clean', seed: 'p', document, output: { errors: [] } });
+      assert.equal(v.isError, true, document); assert.ok(said(v).includes(PAIR_STRINGS.messages.verifyDocument.replace('{who}', 'verify')), said(v));
+    }
+    const own = await call(c, 'verify_document', { type: 'msn', scenario: 'baseline-clean', seed: 'p', output: { errors: [] } });
+    const eob = await call(c, 'verify_document', { type: 'msn', scenario: 'baseline-clean', seed: 'p', document: 'eob', output: { errors: [] } });
+    assert.ok(!own.isError, said(own)); assert.deepEqual(own.structuredContent, eob.structuredContent);
     const r = await call(c, 'render_document', { type: 'msn', scenario: 'baseline-clean', seed: 'p', also: 'bill' });
     assert.equal(r.isError, true); assert.match(said(r), new RegExp(PAIR_STRINGS.messages.pairTypes.replace('{who}', 'render').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     const d = await call(c, 'render_blind', { type: 'ppo-eob', scenario: 'baseline-clean', seed: 'p', also: 'bill', preset: 'scan' });

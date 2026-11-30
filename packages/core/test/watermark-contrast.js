@@ -10,8 +10,8 @@
 // weakest-tenth floor's contrast). spanX and spanY are the counted bins' share of the page, and rowsCrossed counts a
 // printed row only inside a counted bin down; so a watermark clipped or missing anywhere on the page reads short.
 // A degraded copy carries the watermark twice: once inside its picture (degraded with the page) and once stamped on
-// top. On the scan and low-res presets the two nearly coincide, so those copies read higher than a clean page; on the
-// photo preset they do not, which makes it the weakest.
+// top. On the scan preset (whose stamp is carried as the scan carried the page) and the low-res preset the two coincide,
+// so those copies read higher than a clean page; on the photo preset they do not, which makes it the weakest.
 import fs from 'fs'; import os from 'os'; import path from 'path';
 import { PDFDocument } from 'pdf-lib';
 import { withPdfPage } from '../src/index.js';

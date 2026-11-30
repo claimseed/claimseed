@@ -1,0 +1,32 @@
+{% extends "base-portrait.html" %}
+{# Insurer B: a coloured band, a two-column panel of claim details, and the rights in boxed sections. The pages are
+   planned in render-commercial-denial.js; each page holds the blocks planned for it. #}
+{% import "commercial-denial/parts.html" as p %}
+{% block extra_styles %}
+{% include "commercial-denial/style.css" %}
+    .band { background: {{ stock.colors.primary }}; color: #FFFFFF; padding: 7pt 10pt; margin-bottom: 10pt; }
+    .band .hdr { padding: 0; margin: 0; }
+    .band .iname { color: #FFFFFF; }
+    .title { color: {{ stock.colors.primary }}; }
+    .band .mark svg { background: #FFFFFF; border-radius: 4pt; padding: 2pt; }
+    .sh { background: {{ stock.colors.panelBg }}; border-left: 4pt solid {{ stock.colors.accent }}; padding: 3pt 8pt; color: {{ stock.colors.primary }}; }
+    .details { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14pt; border: 0.75pt solid {{ stock.colors.primary }}; padding: 5pt 8pt; margin: 4pt 0 8pt 0; }
+    .details table.kv td.k { white-space: normal; width: 38%; }
+{% endblock %}
+{% block body %}
+{% for pg in _d.pages %}
+<div class="page">
+  {% if loop.first %}
+  <div class="band"><div class="hdr">
+    <div class="brand"><span class="mark">{{ _d._mark | safe }}</span><span class="iname">{{ _d.insurerName }}</span> <span class="specimen-badge">SPECIMEN</span></div>
+  </div></div>
+  <div class="title">{{ _d.letter.noticeKind }}</div>
+  <div class="who">
+    <div class="mail"><div>{{ _d.mailing.name }}</div><div>{{ _d.mailing.street }}</div><div>{{ _d.mailing.cityStateZip }}</div></div>
+    {{ p.kv(_d.top) }}
+  </div>
+  {% endif %}
+  {% for b in pg %}{% if b.type == 'kv' and b.details %}<div class="details">{{ p.kv({ rows: b.left }) }}{{ p.kv({ rows: b.right }) }}</div>{% else %}{{ p.block(b, _d) }}{% endif %}{% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

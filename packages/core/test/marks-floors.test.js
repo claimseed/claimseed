@@ -10,11 +10,15 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs'; import os from 'os'; import path from 'path';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { fileURLToPath } from 'url';
 import { findChrome, launchBrowser, render, finalizePdf, degradePdf, degradationParams } from '../src/index.js';
 import { drawWatermark, markHeights, WATERMARK_OPACITY } from '../src/render.js';
 import { copyMarks } from '../src/degrade.js';
 import { watermarkContrast, belowFloors, FLOORS } from './watermark-contrast.js';
 import { bandsOf } from './helpers.js';
+import { COMPANION_RENDERERS } from '../src/layouts.js';
+import { assembleSelfPayStatement } from '../src/generate/self-pay-statement.js';
+import { makeRng } from '../src/generate/rng.js';
 
 const skip = !findChrome() && !process.env.CI && 'no Chrome (set CLAIMSEED_CHROME); never skipped in CI';
 let browser; let dir;
@@ -26,14 +30,34 @@ const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
 const CASES = [['msn', 'combined-three-errors', {}], ['itemized-bill', 'duplicate-charge', {}], ['ppo-eob', 'baseline-clean', {}], ['hmo-eob', 'baseline-clean', {}],
   ['commercial-eob', 'baseline-clean', { insurer: 'a' }], ['commercial-eob', 'baseline-clean', { insurer: 'b' }],
-  ['itemized-bill', 'baseline-clean', { layoutVariant: 'seeded' }], ['ppo-eob', 'baseline-clean', { layoutVariant: 'seeded' }], ['hmo-eob', 'baseline-clean', { layoutVariant: 'seeded' }]];
+  ['itemized-bill', 'baseline-clean', { layoutVariant: 'seeded' }], ['ppo-eob', 'baseline-clean', { layoutVariant: 'seeded' }], ['hmo-eob', 'baseline-clean', { layoutVariant: 'seeded' }],
+  // the ERISA denial letter in each insurer's family (the seed draws the insurer), the post-service one with its EOB
+  ['commercial-denial', 'post-clean', { seed: 's4', family: 'a' }], ['commercial-denial', 'final-pre-clean', { seed: 's1', family: 'b' }],
+  // the integrated denial notice, a payment one with its HMO EOB
+  ['ma-denial', 'payment-clean', {}],
+  // the advance beneficiary notice, a professional one with its MSN
+  ['abn', 'baseline-clean', {}],
+  // the good faith estimate, a scheduled one with its self-pay statement
+  ['gfe', 'decoys-only', {}],
+  // the monthly Part D EOB
+  ['part-d-eob', 'baseline-clean', {}]];
 
+// the companion-only self-pay statement, from a claim of its own
+async function selfPayBytes() {
+  const claim = { patient: { name: 'Marks Q. Patient', dob: '1962-03-04' }, provider: { name: 'Marks Practice', npi: '9000000003', tin: '00-0000000', addressLines: ['1 Fixture Way', 'Tucson, AZ 85701'], phone: '520-555-0101' },
+    accountNumber: '9900000001', dateOfService: '2026-06-15', lines: [{ code: '20610', description: 'injection', units: 1, charge: 240 }] };
+  const stock = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../data/self-pay-statement/stock-content.json'), 'utf-8'));
+  const pdf = await COMPANION_RENDERERS['self-pay-statement'](assembleSelfPayStatement({ rng: makeRng('marks-t'), claim }), stock, fs.mkdtempSync(path.join(dir, 's-')), { title: 'marks-t', band: 'marks-t', browser });
+  return fs.readFileSync(pdf);
+}
 test('every clean document and statement: the band and the watermark on every page above their floors', { skip, timeout: 600000 }, async () => {
-  for (const [type, scenario, o] of CASES) {
+  for (const [type, scenario, o] of [...CASES, ['self-pay-statement', null, {}]]) {
     const paired = ['ppo-eob', 'hmo-eob', 'commercial-eob'].includes(type) && !o.layoutVariant;
-    const r = await render({ type, scenario, seed: 'marks-t', ...o, ...(paired ? { also: ['bill'] } : {}), outDir: fs.mkdtempSync(path.join(dir, 'r-')), browser });
-    const name = `${type}${o.insurer ? `.${o.insurer}` : ''}${o.layoutVariant ? ' variant' : ''}`;
-    for (const [what, bytes] of [[name, r.bytes], ...(paired ? [[`${name} statement`, r.bill.bytes]] : [])]) {
+    const { family, ...opts } = o;
+    const r = type === 'self-pay-statement' ? { bytes: await selfPayBytes() } : await render({ type, scenario, seed: 'marks-t', ...opts, ...(paired ? { also: ['bill'] } : {}), outDir: fs.mkdtempSync(path.join(dir, 'r-')), browser });
+    const name = `${type}${o.insurer ? `.${o.insurer}` : ''}${family ? `.${family}` : ''}${o.layoutVariant ? ' variant' : ''}`;
+    if (family) assert.equal(r.groundTruth.notice.administrator.startsWith(family === 'a' ? 'Fernhollow' : 'Quillmont'), true, name);
+    for (const [what, bytes] of [[name, r.bytes], ...(paired ? [[`${name} statement`, r.bill.bytes]] : []), ...(r.companions || []).map((c) => [`${name} ${c.role}`, c.bytes])]) {
       const bands = await bandsOf(bytes);
       bands.forEach((b, i) => {
         const where = `${what} p${i + 1}`;

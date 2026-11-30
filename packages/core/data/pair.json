@@ -51,6 +51,7 @@
   "billAmount": "{who}: a statement amount must be a whole number of cents in the range the variant allows for this claim.",
   "billDegraded": "{who}: this tool does not make a degraded copy of a provider's statement; the CLI and the library do, with `render --degrade` or `batch --degrade` and `--also bill`.",
   "verifyDocument": "{who}: document must be eob or bill.",
+  "verifyCompanion": "{who}: for this notice type, document must be one of {roles}.",
   "seedSuffix": "{who}: this seed ends in a suffix that claimseed adds to file names for this document type, so its files could take another document's file names; use a seed without that ending."
  },
  "schema": {
@@ -64,7 +65,7 @@
   "statementSaved": "Provider's statement: {pdf}; ground truth: {key}",
   "statementEmbedded": "Provider's statement: PDF embedded in this result; ground truth in the structured result's bill",
   "statementBlind": "Provider's statement: {id} ({bytes} bytes); get_answer_key returns its key by this id",
-  "verifyDocument": "Which document the report is on: eob (the default) for the EOB, or bill for the provider's statement rendered with it.",
+  "verifyDocument": "Which document the report is on, by default the type's own. On a notice type: notice for the notice itself, or a companion's role (eob for the EOB beside a denial letter or notice, msn for the MSN beside an ABN, bill for the provider's statement beside a good faith estimate); on other types: eob for the type's own document, or bill for the provider's statement rendered with an EOB.",
   "verifyBill": "When document is bill, the variant the provider's statement was rendered with (default clean)."
  },
  "commercialRules": {

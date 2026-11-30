@@ -1,0 +1,66 @@
+{
+  "type": "part-d-eob",
+  "slug": "stage-2-below-deductible",
+  "status": "published",
+  "description": "This EOB covers February for a member without Extra Help, with generic drugs and a flu vaccine row. The member's out-of-pocket costs are still below the $615 deductible, yet the EOB says Stage 2; the flu vaccine, which Part B covers, is listed on the Part D EOB; and one row does not add up because its Plan Paid is wrong. One row in whole dollars without cents is correct (a decoy). The expected conclusion is that the EOB should say Stage 1, leave off the flu vaccine, and show a Plan Paid amount that adds up.",
+  "month": 2,
+  "stage": 1,
+  "fills": [
+    {
+      "drug": "generic"
+    },
+    {
+      "drug": "flu"
+    },
+    {
+      "drug": "generic"
+    }
+  ],
+  "mutations": [
+    {
+      "op": "E2-s2"
+    },
+    {
+      "op": "E8",
+      "args": {
+        "row": 1
+      }
+    },
+    {
+      "op": "E9-row",
+      "args": {
+        "row": 0
+      }
+    }
+  ],
+  "decoys": [
+    {
+      "op": "D12",
+      "args": {
+        "row": 2
+      }
+    }
+  ],
+  "sources": [
+    {
+      "what": "Required contents and due date of the Part D Explanation of Benefits",
+      "source": "42 CFR 423.128(e), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.128"
+    },
+    {
+      "what": "Standard Part D benefit, its deductible and its out-of-pocket threshold",
+      "source": "42 CFR 423.104, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.104"
+    },
+    {
+      "what": "No deductible and capped cost sharing for insulin, and no cost sharing for recommended adult vaccines",
+      "source": "42 CFR 423.120, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-C/section-423.120"
+    },
+    {
+      "what": "Cost sharing for members who get Extra Help",
+      "source": "42 CFR 423.782, https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.782"
+    },
+    {
+      "what": "CMS model Part D Explanation of Benefits for 2026",
+      "source": "CMS model Part D EOB, CY 2026, https://www.cms.gov/files/zip/cy-2026-part-d-eob.zip"
+    }
+  ]
+}
